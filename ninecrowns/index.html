@@ -1864,7 +1864,8 @@ const chanceFor = id => (save.pity[id] || 0) >= CFG.pity.hard ? 1 : Math.min(1, 
 const exChance = id => (save.pityEx[id] || 0) >= CFG.pity.exHard ? 1 : Math.min(1, (CFG.pity.exCh + (save.pityEx[id] || 0)*CFG.pity.exInc)*LUCK());
 const pct = v => Math.round(v*100) + '%';
 const byId = id => save.inv.find(i => i.id === id);
-function equipped(slot){ const id = save.eq[slot]; if(id == null) return null; const it = byId(id); if(!it){ delete save.eq[slot]; return null; } return it; }
+let NC_EQ_OV = null;   /* 28/11: quando desenha o boneco de um amigo, usa o equipamento DELE */
+function equipped(slot){ if(NC_EQ_OV) return NC_EQ_OV[slot] || null; const id = save.eq[slot]; if(id == null) return null; const it = byId(id); if(!it){ delete save.eq[slot]; return null; } return it; }
 const ncDual = () => save.cls === 'assassin';   /* 25/11 (Arnold): a Assassina usa 2 adagas, uma em cada mão (save.eq.off = mão esquerda) */
 const NC_OFF_K = .5;   /* a adaga da mão esquerda soma metade dos atributos dela */
 const isEquipped = it => save.eq[it.slot] === it.id || (it.slot === 'weapon' && save.eq.off === it.id);
@@ -4734,6 +4735,13 @@ function mxTintMat(base, tier, rigid){
     if(tier >= 5){ m.emissive = c.clone().multiplyScalar(.12 + (tier - 5)*.06); m.userData.baseE = m.emissive.clone(); } }
   return m;
 }
+/* 28/11/2026 (Arnold: na tela de um, o amigo aparecia com as roupas de quem olhava): cada um manda o próprio equipamento e a aparência */
+function ncGearPack(){ const g = {hh:save.hideHelm ? 1 : 0, aa:save.arqArma || '', lk:save.look || {}, e:{}};
+  ['weapon', 'off', 'shield', 'amulet'].concat(ARMOR).forEach(s => { const it = equipped(s); if(it) g.e[s] = {tier:it.tier, wtype:it.wtype, v:it.v, up:it.up || 0, sa:it.sa || null, slot:s, id:-1}; }); return g; }
+function ncGearRemote(q){ const k = JSON.stringify(q.g); if(q.gK === k) return; q.gK = k;
+  const pv = {cls:save.cls, hh:save.hideHelm, aa:save.arqArma, lk:save.look};
+  try{ save.cls = q.h.cls; save.hideHelm = !!q.g.hh; save.arqArma = q.g.aa || save.arqArma; save.look = q.g.lk || {}; NC_EQ_OV = q.g.e || {}; mxGear(q.h); }
+  catch(_){} finally{ NC_EQ_OV = null; save.cls = pv.cls; save.hideHelm = pv.hh; save.arqArma = pv.aa; save.look = pv.lk; } }
 function mxGear(h){
   const x = h.mx; if(!x) return; const d = x.d;
   x.extra.forEach(o => { if(o.parent) o.parent.remove(o); if(o.material && o.material.dispose && !o.userData.shared) o.material.dispose(); }); x.extra = [];
@@ -9556,6 +9564,7 @@ function renderTravel(){
 document.addEventListener('click', e => { const b = e.target.closest('[data-travel]'); if(!b) return; const id = +b.dataset.travel;
   if(mode === 'stage'){ togglePause(false); travelTo(id, 'F'); } else startStage(id); });
 function startStage(id, onlyBoss, world, o){
+  try{ ncCoop.shared = false; ncCoop.rems = {}; ncCoop.susp = []; }catch(_){}   /* 28/11: cada fase começa com os próprios monstros; o grupo volta a compartilhar no próximo aviso do anfitrião */
   ncStageTok++;
   try{ ncSetTgt(null); }catch(_){}
   try{ if(ncCoop.ch && ncCoop.isLead()) setTimeout(() => ncCoop.send('go', {st:id, at:ncCoop.at, lead:ncCoop.id}), 400); }catch(_){}
@@ -10584,7 +10593,7 @@ var ncCoop = {
     try{ banner('Grupo', 'Indo com o líder para a fase'); }catch(_){} },
   onState(p){ if(!p || !p.id || p.id === this.id) return; const q = this.peers[p.id] || (this.peers[p.id] = {id:p.id});
     if(q.d && q.h && p.hv != null && q.d.hv != null && p.hv !== q.d.hv && p.st === q.d.st){ const dv = p.hv - q.d.hv; try{ floatText(q.h.root.position, (dv > 0 ? '+' : '') + dv, dv > 0 ? 'heal' : 'hurt'); }catch(_){} }   /* dano/cura que o amigo recebeu */
-    q.d = p; q.t = performance.now(); },
+    if(p.g) q.g = p.g; q.d = p; q.t = performance.now(); },
   partyN(){ if(!this.ch || mode !== 'stage' || !curStage) return 1; const now = performance.now(); let n = 1; for(const k in this.peers){ const d = this.peers[k].d; if(d && d.st === curStage.id && now - this.peers[k].t < 6000 && this.near(d) && this.pty.mem.includes(k)) n++; } return n; },
   near(d){ return P && d && d.x != null && Math.hypot(d.x - P.pos.x, d.z - P.pos.z) < 30; },
   partyDraw(){ let el = document.getElementById('ncParty'); const list = Object.values(this.peers).filter(q => q.d && performance.now() - q.t < 6000 && this.pty.mem.includes(q.id));   // 22/11: só quem está no seu grupo
@@ -10616,13 +10625,15 @@ var ncCoop = {
     this.sendT -= dt;
     if(inStage && this.sendT <= 0){ this.sendT = .2;   // 5 avisos por segundo: cabe no plano grátis com 4 jogadores
       if(P.swingT > this.lastSw + .001 || P.castT > .17){ this.atkN++; } this.lastSw = P.swingT;
-      this.send('st', {id:this.id, cls:save.cls, nm:ncName(), st:curStage.id, x:+P.pos.x.toFixed(2), y:+P.pos.y.toFixed(2), z:+P.pos.z.toFixed(2), f:+P.face.toFixed(2), mv:P.mv ? 1 : 0, a:this.atkN, hp:Math.round(P.hp/P.S.hp*100), hv:Math.round(P.hp), rs:Math.round((P.res || 0)/ncResMax()*100), rt:ncRes(), lv:save.level}); }
+      const gp = ncGearPack(), gk = JSON.stringify(gp); this.gN = (this.gN || 0) + 1; const mandaG = gk !== this.gK0 || this.gN % 25 === 0; this.gK0 = gk;
+      this.send('st', {dk:ncCoop.dk(), g:mandaG ? gp : undefined, id:this.id, cls:save.cls, nm:ncName(), st:curStage.id, x:+P.pos.x.toFixed(2), y:+P.pos.y.toFixed(2), z:+P.pos.z.toFixed(2), f:+P.face.toFixed(2), mv:P.mv ? 1 : 0, a:this.atkN, hp:Math.round(P.hp/P.S.hp*100), hv:Math.round(P.hp), rs:Math.round((P.res || 0)/ncResMax()*100), rt:ncRes(), lv:save.level}); }
     const now = performance.now();
     for(const k in this.peers){ const q = this.peers[k], d = q.d; if(!d) continue;
       if(now - q.t > 6000 || !inStage || d.st !== curStage.id){ if(q.h && q.h.root.parent) q.h.root.parent.remove(q.h.root); if(q.tag) q.tag.hidden = true; if(now - q.t > 15000) this.drop(k); continue; }
       if(!q.h || q.cls !== d.cls){ if(q.h && q.h.root.parent) q.h.root.parent.remove(q.h.root); q.h = this.mkHero(d.cls); q.cls = d.cls; q.h.root.position.set(d.x, 0, d.z); q.a = d.a; }
       { let top = q.h.root; while(top.parent) top = top.parent; if(top !== scene){ if(q.h.root.parent) q.h.root.parent.remove(q.h.root); scene.add(q.h.root); } }   /* 28/11 (Juliana não via o Arnold, só o nome): ao reiniciar a fase o boneco do amigo ficava preso na cena velha */
-      if(!q.h.mx) this.attach(q.h);
+      if(!q.h.mx){ this.attach(q.h); if(q.h.mx) q.gK = null; }
+      if(q.h.mx && q.g) ncGearRemote(q);
       if(!q.h.mx) q.h.body.visible = true;
       const r = q.h.root.position, dx = d.x - r.x, dz = d.z - r.z, dist = Math.hypot(dx, dz);
       if(dist > 12){ r.x = d.x; r.z = d.z; } else { const k2 = Math.min(1, dt*8); r.x += dx*k2; r.z += dz*k2; }
@@ -10636,25 +10647,34 @@ var ncCoop = {
       { const im = q.tag.querySelector('img'), src = 'assets/icons/cls/' + (d.cls in CLASSES ? d.cls : 'warrior') + '.png'; if(im.getAttribute('src') !== src) im.src = src; q.tag.classList.toggle('pty', this.pty.mem.includes(k)); }   // 22/11: símbolo da classe; grupo em verde com vida
       q.tag.children[1].firstChild.style.width = (d.hp == null ? 100 : d.hp) + '%'; q.tag.children[2].firstChild.style.width = (d.rs == null ? 100 : d.rs) + '%'; q.tag.children[2].classList.toggle('sp', d.rt === 'sp');
       placeTag(q.tag, r.x, r.y + 2.6, r.z, true); }
-    if(!inStage){ this.shared = false; this.rems = {}; }
+    if(!inStage){ this.shared = false; this.rems = {}; this.susp = []; }
     this.partyDraw();
   },
   /* ===== MUNDO COMPARTILHADO: o anfitrião manda nos monstros, os outros veem os mesmos =====
      Anfitrião: cada monstro persegue o jogador mais perto; 5x por segundo envia onde cada um está e quanta vida tem.
      Convidado: apaga os monstros próprios e mostra só os do anfitrião; o dano que ele dá vai para o anfitrião;
      quando um monstro morre, todo mundo ganha XP e drop no próprio aparelho. */
-  shared:false, rems:{}, enT:0, mk:false, noDrop:false, lootN:0,
+  shared:false, rems:{}, enT:0, mk:false, noDrop:false, lootN:0, susp:[], suspSt:-1,
+  /* 28/11/2026: o anfitrião sumiu (cidade, outra fase, caiu a internet) ou eu virei o anfitrião: apaga os monstros que vinham dele
+     e devolve os meus monstros guardados, para o mundo nunca ficar vazio */
+  unshare(){ if(!this.shared) return; for(const n in this.rems){ const e = this.rems[n]; if(e && !e.dead && e.kind !== 'boss'){ e.dead = true; removeObj(e.cr.root); if(e.bar) removeObj(e.bar.g); } } this.rems = {};
+    enemies = enemies.filter(e => !e.dead || e.dying); enemies.forEach(e => { if(e.rem){ delete e.rem; delete e.net; } });
+    if(mode === 'stage' && curStage && this.suspSt === curStage.id) (this.susp || []).forEach(e => { e.susp = false; scene.add(e.cr.root); if(e.bar) scene.add(e.bar.g); enemies.push(e); });
+    this.susp = []; this.shared = false; },
   hostIn(){ return this.ch && this.ok && !this.host && mode === 'stage' && curStage && this.hostSt === curStage.id && performance.now() - (this.hostEnT || 0) < 4000; },
   tgtFor(e){ let b = {x:P.pos.x, z:P.pos.z, id:this.id, peer:false}, bd = P.dead ? 1e9 : Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
     if(this.ch && this.host && curStage){ const now = performance.now(); for(const k in this.peers){ const q = this.peers[k], d = q.d; if(!d || d.st !== curStage.id || now - q.t > 4000 || d.hp === 0) continue; const dd = Math.hypot(d.x - e.pos.x, d.z - e.pos.z); if(dd < bd){ bd = dd; b = {x:d.x, z:d.z, id:d.id, peer:true}; } } }
     return b; },
-  onSpawn(e){ if(this.mk || !this.hostIn()) return; e.cr.root.visible = false; e.dead = true; removeObj(e.cr.root); removeObj(e.bar.g); },   // convidado: monstro próprio some
+  onSpawn(e){ if(this.mk || !this.hostIn() || !this.shared) return;   // convidado: monstro próprio fica guardado (volta se o anfitrião sair)
+    if(e.cr.root.parent) e.cr.root.parent.remove(e.cr.root); if(e.bar && e.bar.g.parent) e.bar.g.parent.remove(e.bar.g); e.susp = true; this.susp.push(e); const i = enemies.indexOf(e); if(i >= 0) enemies.splice(i, 1); },
   enSend(){ const list = [], now = performance.now(); const near = (x, z) => { if(Math.hypot(x - P.pos.x, z - P.pos.z) < 55) return true; for(const k in this.peers){ const d = this.peers[k].d; if(d && d.st === curStage.id && now - this.peers[k].t < 4000 && Math.hypot(x - d.x, z - d.z) < 55) return true; } return false; };
     for(const e of enemies){ if(e.dead || !e.nid || !near(e.pos.x, e.pos.z)) continue; if(list.length >= 45) break;
       list.push([e.nid, e.kind === 'boss' ? 'b' : (e.type || ''), e.elite ? 1 : 0, +e.pos.x.toFixed(1), +e.pos.z.toFixed(1), Math.round(Math.max(0, e.hp)/e.maxHp*1000), e.awake ? 1 : 0, e.tg || '', +e.cr.root.rotation.y.toFixed(2), e.dying ? 1 : 0]); }
-    this.send('en', {st:curStage.id, l:list}); },
-  onEn(p){ if(!p || this.host) return; this.hostSt = p.st; this.hostEnT = performance.now(); if(!(mode === 'stage' && curStage && curStage.id === p.st)) return;
-    if(!this.shared){ this.shared = true; enemies.forEach(e => { if(!e.rem && !e.dead && e.kind !== 'boss'){ e.dead = true; removeObj(e.cr.root); removeObj(e.bar.g); } }); enemies = enemies.filter(e => !e.dead || e.dying); }
+    this.send('en', {st:curStage.id, dk:this.dk(), l:list}); },
+  onEn(p){ if(!p || this.host || (p.dk || '') !== this.dk()) return;   /* 28/11: quem está numa masmorra não mistura monstros com quem está fora */ this.hostSt = p.st; this.hostEnT = performance.now(); if(!(mode === 'stage' && curStage && curStage.id === p.st)) return;
+    if(!this.shared){ this.shared = true; this.susp = []; this.suspSt = curStage.id;   /* 28/11: os monstros do convidado ficam guardados (não apagados); se o anfitrião sair, eles voltam */
+      enemies.forEach(e => { if(!e.rem && !e.dead && e.kind !== 'boss'){ if(e.cr.root.parent) e.cr.root.parent.remove(e.cr.root); if(e.bar && e.bar.g.parent) e.bar.g.parent.remove(e.bar.g); this.susp.push(e); e.susp = true; } });
+      enemies = enemies.filter(e => !e.susp); }
     const seen = {};
     p.l.forEach(a => { const [n, ty, el, x, z, hp, aw, tg, ry, dy] = a; seen[n] = 1; let e = this.rems[n];
       if(!e || (e.dead && !e.dying)){ if(dy) return;
@@ -10744,7 +10764,7 @@ var ncCoop = {
   lobbyTrack(){ if(!this.lb || !this.lbOk) return; const m = this.lobbyMeta(), k = JSON.stringify(m); if(k === this.lbK) return; this.lbK = k; try{ this.lb.track(m); }catch(_){} },
   lobbySync(){ if(!this.lb) return; const s = this.lb.presenceState(), all = []; Object.keys(s).forEach(k => { const p = s[k][0]; if(p) all.push(p); }); this.lobby = all;
     let ch = false; const fr = save.friends || {}; all.forEach(p => { const f = fr[p.pid]; if(f && (f.lv !== p.lv || f.nm !== p.nm || JSON.stringify(f.dg || {}) !== JSON.stringify(p.dg || {}))){ f.lv = p.lv; f.nm = p.nm; f.dg = p.dg || f.dg; ch = true; } }); if(ch) try{ persist(); }catch(_){}
-    this.hud(); if(!document.getElementById('ncFriends')?.hidden) this.friends(); },
+    this.hud(); { const fe = document.getElementById('ncFriends'); if(fe && !fe.hidden) this.friends(); } },   /* 28/11: antes a janela de amigos abria sozinha ao conectar (cobria a criação do personagem) */
   friends(){ let el = document.getElementById('ncFriends'); if(!el){ el = document.createElement('div'); el.id = 'ncFriends'; document.body.appendChild(el); }
     const fr = save.friends || {}, onl = {}; this.lobby.forEach(p => onl[p.pid] = p);
     const rank = Object.keys(fr).map(k => ({pid:k, nm:fr[k].nm, lv:(onl[k] || fr[k]).lv, on:!!onl[k], room:onl[k] && onl[k].host ? onl[k].room : ''})).concat([{pid:save.pid, nm:ncName() + ' (você)', lv:save.level, on:true, me:1}]).sort((a, b) => b.lv - a.lv);
@@ -10810,10 +10830,13 @@ setInterval(() => { try{ ncCoop.hud(); ncCoop.chatDraw(); ncCoop.lobbyTrack(); }
 setTimeout(() => { try{ ncCoop.lobbyOn(); }catch(_){} }, 2500);
 /* 28/11/2026 (Arnold e Juliana viam monstros diferentes): o anfitrião agora é escolhido entre quem está NA MESMA FASE
    (o que entrou primeiro no jogo). Antes era o primeiro da sala inteira, que podia estar na cidade ou em outra fase, e aí ninguém mandava os monstros. */
-ncCoop.stageIds = function(){ const now = performance.now(), ids = [this.id]; for(const k in this.peers){ const d = this.peers[k].d; if(d && curStage && d.st === curStage.id && now - this.peers[k].t < 4000) ids.push(k); }
+ncCoop.dk = function(){ return (typeof ncDG !== 'undefined' && ncDG) ? 'dg' + this.id : ''; };   /* masmorra = mundo só seu */
+ncCoop.stageIds = function(){ const now = performance.now(), ids = [this.id], me = this.dk(); for(const k in this.peers){ const d = this.peers[k].d; if(d && curStage && d.st === curStage.id && (d.dk || '') === me && now - this.peers[k].t < 4000) ids.push(k); }
   const ord = id => { const i = this.list.findIndex(p => p.id === id); return i < 0 ? 1e9 : i; }; return ids.sort((a, b) => ord(a) - ord(b)); };
 setInterval(() => { try{ const c = ncCoop, inS = mode === 'stage' && P && curStage; if(!c.ch || !inS) return; const ids = c.stageIds(), era = c.host; c.host = ids[0] === c.id;
-  if(c.host && !era){ c.shared = false; c.rems = {}; }
+  if(c.host && !era) c.unshare();
+  if(!c.host && era) c.shared = false;   /* deixei de ser anfitrião: o próximo aviso do novo anfitrião guarda os meus monstros */
+  if(!c.host && c.shared && !c.hostIn() && performance.now() - (c.hostEnT || 0) > 5000) c.unshare();
   if(c.host){ c.shared = ids.length > 1; if(c.shared) c.enSend(); } }catch(_){} }, 200);   // anfitrião: manda os monstros 5x por segundo
 window.__ncT = {drop:(x, z, t) => dropLoot({x, z}, t), loot:() => loot, en:() => enemies, hero:() => hero, r:() => renderer, s:() => scene};
 window.__ncHub = c => { save.cls = c; fixWeaponForClass(); buildHub(); hubCamera(); renderHub(); };
