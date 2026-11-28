@@ -10807,7 +10807,13 @@ setInterval(() => { try{ if(ncCoop.ch && mode !== 'stage') ncCoop.send('st', {id
 setTimeout(() => ncCoop.draw(), 500);
 setInterval(() => { try{ ncCoop.hud(); ncCoop.chatDraw(); ncCoop.lobbyTrack(); }catch(_){} }, 1000);
 setTimeout(() => { try{ ncCoop.lobbyOn(); }catch(_){} }, 2500);
-setInterval(() => { try{ const c = ncCoop, inS = mode === 'stage' && P && curStage; if(c.ch && inS && c.host){ c.shared = c.list.length > 1; if(c.shared) c.enSend(); } }catch(_){} }, 200);   // anfitrião: manda os monstros 5x por segundo
+/* 28/11/2026 (Arnold e Juliana viam monstros diferentes): o anfitrião agora é escolhido entre quem está NA MESMA FASE
+   (o que entrou primeiro no jogo). Antes era o primeiro da sala inteira, que podia estar na cidade ou em outra fase, e aí ninguém mandava os monstros. */
+ncCoop.stageIds = function(){ const now = performance.now(), ids = [this.id]; for(const k in this.peers){ const d = this.peers[k].d; if(d && curStage && d.st === curStage.id && now - this.peers[k].t < 4000) ids.push(k); }
+  const ord = id => { const i = this.list.findIndex(p => p.id === id); return i < 0 ? 1e9 : i; }; return ids.sort((a, b) => ord(a) - ord(b)); };
+setInterval(() => { try{ const c = ncCoop, inS = mode === 'stage' && P && curStage; if(!c.ch || !inS) return; const ids = c.stageIds(), era = c.host; c.host = ids[0] === c.id;
+  if(c.host && !era){ c.shared = false; c.rems = {}; }
+  if(c.host){ c.shared = ids.length > 1; if(c.shared) c.enSend(); } }catch(_){} }, 200);   // anfitrião: manda os monstros 5x por segundo
 window.__ncT = {drop:(x, z, t) => dropLoot({x, z}, t), loot:() => loot, en:() => enemies, hero:() => hero, r:() => renderer, s:() => scene};
 window.__ncHub = c => { save.cls = c; fixWeaponForClass(); buildHub(); hubCamera(); renderHub(); };
 /* 22/11 (Arnold): Node Land é o mundo fixo. Quem abre o link do jogo entra direto, sem código. */
