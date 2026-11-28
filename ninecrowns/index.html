@@ -3949,7 +3949,7 @@ const SHOP = [
 if(NC_NOGEMS) for(let i = SHOP.length - 1; i >= 0; i--) if(/^Pedra /.test(SHOP[i].n)) SHOP.splice(i, 1);
 const shopPrice = p => Math.max(1, Math.round(p*CFG.shopMult*NC_ECON));
 /* 28/11/2026 (Arnold): preço de 1 unidade em Adena (bronze; 100 = 1 prata). Vender = metade */
-const NC_MAT_P = {scoin:30, gcoin:80, ocoin:250, lblue:300, lgold:5000}, NC_MR_P = 100000, NC_VENDA = .5;
+const NC_MAT_P = {scoin:30, gcoin:80, ocoin:250, lblue:300, lgold:5000}, NC_MR_P = 100000, NC_VENDA = .2, NC_MR_V = 2000;   /* 28/11 (Arnold achou o furo: vender Moeda Real dava muito dinheiro): material vende por 20%, Moeda Real por 20 pratas */
 /* 22/11 (Arnold): o Mercador vende em ADENA (Moeda Real é a moeda especial). Preço em prata, um pouco acima da Forja (lá precisa de material) */
 const NC_SHOP_PRATA = [2, 4, 9, 15, 20, 32, 45, 120];
 const piecePrice = t => Math.round((NC_SHOP_PRATA[t] || 120)*100);
@@ -4020,7 +4020,7 @@ function renderShop(){
       + `<div class="frow" style="--tc:#e8a85a"><span class="ncpot">${NC_PETISCO_ICO}</span><div><div class="fn">Petisco <small style="color:var(--mute)">× ${save.petisco || 0}</small></div><div class="istat">Revive o mascote caído (use na Mochila).</div></div><button class="btn sm primary" data-petbuy="1" ${save.gold >= NC_PETISCO_P ? '' : 'disabled'}>Comprar<small>${adenaTxt(NC_PETISCO_P)}</small></button></div>` + `</div>`; }
   /* 22/11 (Arnold): troca 10 de ouro em Adena = 1 Moeda Real */
   /* 28/11/2026 (Arnold): Moeda Real compra com Adena e também volta a virar Adena (metade do preço) */
-  { const P1 = NC_MR_P, V1 = Math.round(NC_MR_P*NC_VENDA), mr = save.coins || 0;
+  { const P1 = NC_MR_P, V1 = NC_MR_V, mr = save.coins || 0;
     h += `<h2>Moedas Reais</h2><div class="blist"><div class="frow ncx" style="--tc:#ffd24a"><span class="ncpot"><svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a10" stroke-width="1.5"/><path d="M7 15l1-6 2.5 3L12 8l1.5 4L16 9l1 6Z" fill="#8a5a10"/></svg></span><div><div class="fn">Moeda Real <small style="color:var(--mute)">você tem ${mr}</small></div><div class="istat">Use nos Itens Festivos e no Mercador.</div>`
       + `<div class="ncx-l"><b>Comprar</b>${[1, 10, 50].map(q => `<button class="btn sm primary" data-ncreal="${q}" ${save.gold >= P1*q ? '' : 'disabled'}>×${q}<small>${adenaTxt(P1*q)}</small></button>`).join('')}</div>`
       + `<div class="ncx-l"><b>Vender</b>${[1, 10, 50].map(q => `<button class="btn sm" data-ncrealv="${q}" ${mr >= q ? '' : 'disabled'}>×${q}<small>${adenaTxt(V1*q)}</small></button>`).join('')}</div></div></div></div>`; }
@@ -4032,7 +4032,7 @@ function renderShop(){
     return `<div class="frow" style="--tc:${T.css}">${pieceImg(t, 'chest', 'ps-row')}<div><div class="fn" style="color:${T.css}">Fragmentos ${T.pre} · ${T.sc}</div>
       ${need ? `<div class="pbar"><i style="width:${Math.min(100, have/need*100)}%"></i><span>${have} / ${need}</span></div>` : `<div class="istat">Você tem ${have}. A ${T.model} não pode ser trocada: só cai de Chefes Mundiais ou é fabricada com Lesser Gold.</div>`}</div>
       <button class="btn sm ${need && have >= need ? 'primary' : ''}" data-fragx="${t}" ${need && have >= need ? '' : 'disabled'}>Trocar</button></div>`; }).join('') + '</div>';
-  /* 28/11/2026 (Arnold): materiais com Comprar e Vender (×1, ×10, ×50). Vender devolve metade do preço em Adena */
+  /* 28/11/2026 (Arnold): materiais com Comprar e Vender (×1, ×10, ×50). Vender devolve 20% do preço em Adena */
   h += `<h2>Materiais</h2><div class="blist">${NC_GEMS4.map(k => { const pc = NC_MAT_P[k], pv = Math.max(1, Math.round(pc*NC_VENDA)), tem = save.mats[k] || 0;
     return `<div class="frow ncx" style="--tc:${MATS[k].css}"><span class="ncpot ncx-i">${MAT_ICO(k)}</span><div><div class="fn">${MATS[k].n} <small style="color:var(--mute)">você tem ${tem}</small></div><div class="istat">${(NC_MAT_D[k] || '').split('.')[0]}.</div>`
       + `<div class="ncx-l"><b>Comprar</b>${[1, 10, 50].map(q => `<button class="btn sm primary" data-mtx="${k}|${q}|c" ${save.gold >= pc*q ? '' : 'disabled'}>×${q}<small>${adenaTxt(pc*q)}</small></button>`).join('')}</div>`
@@ -9727,7 +9727,7 @@ $('#rightPanel').addEventListener('click', e => {
     if(op === 'c'){ const c = pc*q; if(save.gold >= c){ save.gold -= c; ncAddMat(k, q); SFX.coin(); persist(); } }
     else { const v = Math.max(1, Math.round(pc*NC_VENDA))*q; if((save.mats[k] || 0) >= q){ save.mats[k] -= q; save.gold += v; SFX.coin(); persist(); feed('-' + q + ' ' + MATS[k].n + ' · +' + adenaPlain(v), MATS[k].css); } }
     renderHub(); return; }
-  if(d.ncrealv){ const n = +d.ncrealv, v = Math.round(NC_MR_P*NC_VENDA)*n; if((save.coins || 0) >= n){ save.coins -= n; save.gold += v; SFX.coin(); persist(); feed('-' + n + ' Moeda Real · +' + adenaPlain(v), '#ffd24a'); } renderHub(); return; }
+  if(d.ncrealv){ const n = +d.ncrealv, v = NC_MR_V*n; if((save.coins || 0) >= n){ save.coins -= n; save.gold += v; SFX.coin(); persist(); feed('-' + n + ' Moeda Real · +' + adenaPlain(v), '#ffd24a'); } renderHub(); return; }
   if(d.ncreal){ const n = +d.ncreal, c = n*NC_MR_P; if(save.gold >= c){ save.gold -= c; save.coins = (save.coins || 0) + n; SFX.coin(); persist(); feed('+' + n + ' Moeda Real', '#ffd24a'); } renderHub(); return; }
   if(d.buypot){ const pp = NC_POT_P, k = d.buypot === 'hp' ? 'potions' : 'potRes', q = Math.min(+d.q || 1, Math.floor(save.gold/pp)); if(q > 0){ save.gold -= pp*q; save[k] = (save[k] || 0) + q; SFX.coin(); persist(); } renderHub(); return; }
   if(d.evbuy){ const E = curEvent(), p = shopPrice(60); if(E && save.coins >= p && !save.evBought[evKey()] && ncRoom(shopSlot)){ save.coins -= p; save.evBought[evKey()] = 1; const t = clamp(Math.round(gearPower()) - 1, 1, CFG.shopMaxTier); buyPiece(t, 'ev:' + E.id); } renderHub(); return; }
@@ -10843,6 +10843,31 @@ window.__ncHub = c => { save.cls = c; fixWeaponForClass(); buildHub(); hubCamera
 /* 22/11 (Arnold): Node Land é o mundo fixo. Quem abre o link do jogo entra direto, sem código. */
 const NC_WORLD = 'NODE';
 setTimeout(() => { try{ if(!ncCoop.ch) ncCoop.join(NC_WORLD, false); }catch(_){} }, 1500);
+/* 28/11/2026 (Arnold: "no mapa não sei se alguém entrou"): na fase aparece "● N online" em cima à esquerda.
+   Tocando, abre a lista de quem está no jogo agora, onde cada um está, e o botão para chamar para o grupo. */
+(function(){
+  function onde(id){ const q = ncCoop.peers[id], d = q && q.d; if(!d || performance.now() - q.t > 8000) return 'na cidade'; if(d.st == null || d.st < 0) return 'na cidade'; const s = STAGES[d.st]; return (d.dk ? 'masmorra de ' : '') + (s ? s.name : 'numa fase'); }
+  function lista(){ const c = ncCoop, pm = c.pty.mem || []; return (c.list || []).filter(p => p.id !== c.id); }
+  function abre(){ let el = document.getElementById('ncOnPop'); if(!el){ el = document.createElement('div'); el.id = 'ncOnPop'; document.body.appendChild(el); }
+    const c = ncCoop, pm = c.pty.mem || [], L = lista();
+    el.innerHTML = '<div class="pop-bg" data-oncl></div><div class="pop-box"><button class="pop-x" data-oncl>✕</button><div class="eyebrow">Jogando agora · ' + (L.length + 1) + '</div>'
+      + (L.length ? L.map(p => { const no = pm.includes(p.id), pode = !no && (!c.pty.lead || c.isLead() || !c.inPty());
+          return '<div class="on-r"><img src="assets/icons/cls/' + (p.cls in CLASSES ? p.cls : 'warrior') + '.png" alt=""><div><b>' + String(p.nm || 'Herói').replace(/[<>]/g, '') + (no ? ' <small>✓ no grupo</small>' : '') + '</b><small>' + onde(p.id) + '</small></div>'
+            + (pode ? '<button class="btn sm primary" data-pinv="' + p.id + '">Chamar p/ grupo</button>' : '') + (c.peers[p.id] && c.peers[p.id].d ? '<button class="btn sm" data-onver="' + p.id + '">Trocar</button>' : '') + '</div>'; }).join('')
+        : '<p class="nc-note">Ninguém mais está jogando agora.</p>')
+      + (c.inPty() ? '<button class="btn sm" data-pleave="1" style="margin-top:8px">Sair do grupo</button>' : '') + '</div>';
+    el.hidden = false; }
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#ncOnline,[data-oncl],[data-onver]'); if(!t) return; e.stopPropagation();
+    if(t.id === 'ncOnline') return abre(); const el = document.getElementById('ncOnPop'); if(el) el.hidden = true; if(t.dataset.onver) try{ ncCoop.menu(t.dataset.onver); }catch(_){} }, true);
+  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#ncOnPop [data-pinv],#ncOnPop [data-pleave]')) setTimeout(() => { const el = document.getElementById('ncOnPop'); if(el && !el.hidden) abre(); }, 400); });
+  let ant = -1;
+  setInterval(() => { try{ let b = document.getElementById('ncOnline'); if(!b){ b = document.createElement('button'); b.id = 'ncOnline'; b.type = 'button'; document.body.appendChild(b); }
+    const ok = mode === 'stage' && ncCoop.ch && ncCoop.ok, n = ok ? lista().length : 0; b.hidden = !ok;
+    if(ok){ const t = '<i class="' + (n ? 'on' : '') + '"></i>' + (n ? (n + 1) + ' online' : 'só você online'); if(b._t !== t){ b._t = t; b.innerHTML = t; }
+      if(ant >= 0 && n > ant){ b.classList.remove('novo'); void b.offsetWidth; b.classList.add('novo'); } ant = n; }
+    const el = document.getElementById('ncOnPop'); if(el && !el.hidden && mode !== 'stage' && mode !== 'hub') el.hidden = true; }catch(_){} }, 1000);
+})();
+
 window.ncCoop = ncCoop;
 
 /* 23/11/2026 (Arnold): nome, título, vida e mana/energia em cima do próprio herói, acima do chapéu.
@@ -11026,16 +11051,26 @@ function ncCharsHTML(){ const l = ncChars();
     el.className = 'lay-' + (window.ncCriarLay || 'b');   /* 23/11: o Arnold escolheu a B na página de aprovação */ const sóLista = !precisa(); el.classList.toggle('cr-lista', sóLista);
     el.innerHTML = '<div class="cr-box"><button type="button" class="cr-bar" data-crmax>' + (sóLista ? 'Personagens' : 'Crie seu personagem') + ' <span>▴</span></button><div class="cr-top"><h2>' + (sóLista ? 'Personagens' : 'Crie seu personagem') + '</h2>' + (sóLista ? '<button type="button" class="cr-mn" data-crclose aria-label="Fechar">✕</button>' : '<button type="button" class="cr-mn" data-crmin aria-label="Recolher">▾</button>') + '</div>' + ncCharsHTML() + (sóLista ? '</div>' : '<p>Escolha sua classe e o nome que vai aparecer em cima do herói e para os amigos.</p><div class="cr-g">'
       + CLASS_ORDER.map(k => '<button type="button" class="cr-c' + (k === escolha ? ' on' : '') + '" data-crk="' + k + '"><img src="assets/icons/cls/' + k + '.png" alt=""><b>' + CLASSES[k].name + '</b><small>' + (CLASSES[k].tag || '') + '</small></button>').join('')
-      + '</div><div class="cr-nav"><button type="button" data-crstep="-1" aria-label="Classe anterior">‹</button><span class="cr-cur"><img alt="" src="assets/icons/cls/' + escolha + '.png"><b>' + CLASSES[escolha].name + '</b></span><button type="button" data-crstep="1" aria-label="Próxima classe">›</button></div><p class="cr-desc">' + (CLASSES[escolha].desc || '') + '</p><div class="cr-n"><label for="ncCrNome">Nome do personagem (até 14 letras)</label><input id="ncCrNome" maxlength="14" autocomplete="off" placeholder="Seu nome no jogo" value="' + String(save.name || '').replace(/[<>"]/g, '') + '"><button type="button" class="cr-go" data-crgo>Começar</button></div></div>');
+      + '</div><div class="cr-nav"><button type="button" data-crstep="-1" aria-label="Classe anterior">‹</button><span class="cr-cur"><img alt="" src="assets/icons/cls/' + escolha + '.png"><b>' + CLASSES[escolha].name + '</b></span><button type="button" data-crstep="1" aria-label="Próxima classe">›</button></div><p class="cr-desc">' + (CLASSES[escolha].desc || '') + '</p><div class="cr-n"><label for="ncCrNome">Nome do personagem (até 14 letras)</label><input id="ncCrNome" maxlength="14" autocomplete="off" placeholder="Seu nome no jogo" value="' + String(save.name || ncNomeSorteio()).replace(/[<>"]/g, '') + '"><button type="button" class="cr-dado" data-crdado aria-label="Sortear outro nome">🎲</button><button type="button" class="cr-go" data-crgo>Começar</button></div></div>');
     const inp = el.querySelector('input'); if(inp) inp.addEventListener('keydown', e => e.stopPropagation()); }
+  /* 28/11/2026 (Arnold: amigos criando juntos se perdiam no nome): o campo já vem com um nome sorteado (dá para começar sem teclado),
+     o dado sorteia outro e o jogo avisa se alguém online já usa o mesmo nome */
+  window.ncNomeSorteio = function(){ const A = ['Aldric','Bruma','Caelum','Darian','Elora','Fendrel','Gaia','Hadar','Iris','Joran','Kael','Lyra','Mira','Nolan','Orin','Pira','Rhea','Soren','Talia','Ulric','Vesna','Wren','Yara','Zarek','Ayla','Brann','Cora','Duran','Enzo','Faye'];
+    let n; for(let k = 0; k < 20; k++){ n = A[Math.floor(Math.random()*A.length)] + (Math.random() < .5 ? '' : ' ' + (10 + Math.floor(Math.random()*90))); if(!ncNomeEmUso(n)) break; } return n.slice(0, 14); };
+  window.ncNomeEmUso = function(n){ const k = String(n || '').trim().toLowerCase(); if(!k) return false; try{ const c = ncCoop, L = [];
+      (c.list || []).forEach(p => { if(p.id !== c.id) L.push(p.nm); }); (c.lobby || []).forEach(p => { if(p.pid !== save.pid) L.push(p.nm); }); for(const q in (c.peers || {})){ const d = c.peers[q].d; if(d) L.push(d.nm); }
+      return L.some(x => String(x || '').trim().toLowerCase() === k); }catch(_){ return false; } };
+  window.ncNomeLivre = function(n){ const b = String(n).slice(0, 11); for(let i = 2; i < 99; i++){ const t = b + ' ' + i; if(!ncNomeEmUso(t)) return t; } return b + ' ' + Math.floor(Math.random()*900 + 100); };
   function abre(){ try{ const hi = document.getElementById('ncIntro'); if(hi) hi.remove(); }catch(_){} let el = document.getElementById('ncCriar'); if(!el){ el = document.createElement('div'); el.id = 'ncCriar'; document.body.appendChild(el);
       el.addEventListener('click', e => { if(e.target.closest('[data-crclose]')){ el.hidden = true; document.body.classList.remove('nc-noauto', 'nc-cria'); return; }
         const pl = e.target.closest('[data-chplay]'); if(pl){ pl.textContent = 'Abrindo…'; ncPlayChar(+pl.dataset.chplay); return; }
         const nw = e.target.closest('[data-chnew]'); if(nw){ nw.textContent = 'Preparando…'; ncNewChar(); return; }
         const dl = e.target.closest('[data-chdel]'); if(dl){ if(!dl.dataset.arm){ const t0 = dl.textContent; dl.dataset.arm = '1'; dl.textContent = 'Tem certeza? Toque de novo para apagar'; dl.classList.add('arm'); setTimeout(() => { if(dl.isConnected){ delete dl.dataset.arm; dl.textContent = t0; dl.classList.remove('arm'); } }, 6000); return; } dl.textContent = 'Apagando…'; ncDelChar(+dl.dataset.chdel); return; }
         if(e.target.closest('[data-crmin]')){ el.classList.add('mini'); return; } if(e.target.closest('[data-crmax]')){ el.classList.remove('mini'); return; } const st = e.target.closest('[data-crstep]'); if(st){ const i = CLASS_ORDER.indexOf(escolha), n = CLASS_ORDER.length, k = CLASS_ORDER[(i + (+st.dataset.crstep) + n) % n]; const b = el.querySelector('[data-crk="' + k + '"]'); if(b) b.click(); const cu = el.querySelector('.cr-cur'); if(cu) cu.innerHTML = '<img alt="" src="assets/icons/cls/' + k + '.png"><b>' + CLASSES[k].name + '</b>'; return; } const c = e.target.closest('[data-crk]'); if(c){ escolha = c.dataset.crk; el.querySelectorAll('[data-crk]').forEach(b => b.classList.toggle('on', b === c)); try{ save.cls = escolha; save.known = [escolha]; save.main = escolha; fixWeaponForClass(); rebuildHubHero(); }catch(_){} const d = el.querySelector('.cr-desc'); if(d) d.textContent = CLASSES[escolha].desc || ''; const cu = el.querySelector('.cr-cur'); if(cu) cu.innerHTML = '<img alt="" src="assets/icons/cls/' + escolha + '.png"><b>' + CLASSES[escolha].name + '</b>'; return; }
-        if(e.target.closest('[data-crgo]')){ const nome = (el.querySelector('input').value || '').replace(/[<>]/g, '').trim().slice(0, 14);
-          if(!nome){ el.querySelector('input').focus(); el.querySelector('input').placeholder = 'Escreva um nome'; return; }
+        if(e.target.closest('[data-crdado]')){ const i = el.querySelector('input'); i.value = ncNomeSorteio(); return; }
+        if(e.target.closest('[data-crgo]')){ const inp = el.querySelector('input'); let nome = (inp.value || '').replace(/[<>]/g, '').trim().slice(0, 14);
+          if(!nome){ nome = ncNomeSorteio(); inp.value = nome; }   /* 28/11: sem nome não trava mais; sorteia um */
+          if(ncNomeEmUso(nome)){ const novo = ncNomeLivre(nome); inp.value = novo; inp.placeholder = ''; const av = el.querySelector('.cr-aviso') || (() => { const d = document.createElement('p'); d.className = 'cr-aviso'; inp.parentNode.insertAdjacentElement('afterend', d); return d; })(); av.textContent = '"' + nome + '" já está jogando agora. Sugerimos "' + novo + '". Toque em Começar de novo ou troque o nome.'; return; }
           try{ save.cls = escolha; save.known = [escolha]; save.main = escolha; fixWeaponForClass(); }catch(_){}
           save.name = nome; delete save.ncReset; save.ncMade = 1; save.ncDirty = 1; persist();
           try{ rebuildHubHero(); }catch(_){} try{ renderHub(); }catch(_){} try{ ncCoop.track(); }catch(_){}
@@ -12166,6 +12201,8 @@ body.nc-crhide #ncCriar{display:none!important}
 /* 27/11 (Arnold): câmera única, sem botões de trocar */
 #camBtn,#hCamBtn,#hCam{display:none!important}
 /* nomes dos monstros nítidos (texto da página) */
+#ncCriar .cr-dado{flex:0 0 auto;min-width:44px;font-size:20px;border-radius:10px;border:1px solid #4a5070;background:#151a2c;color:#fff;cursor:pointer}
+#ncCriar .cr-aviso{margin:6px 0 0;font-size:12px;color:#ffd24a}
 #ncNmBox{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #ncNmBox .ncnm{position:absolute;left:0;top:0;white-space:nowrap;font:800 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px;text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000;will-change:transform}
 #ncNmBox .ncnm.ch{font-size:14px}
@@ -12393,5 +12430,15 @@ html body #hub>:is(aside.panel,#rightPanel){overflow-x:hidden!important;overscro
     setTimeout(() => { document.removeEventListener('click', fim, true); if(!ok && el.isConnected && !el.disabled){ falso = el; falsoT = performance.now(); el.click(); } }, 380); }, true);
 })();
 </script>
+<style>
+#ncOnline{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 118px);z-index:31;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;border:1px solid #4a5070;background:rgba(14,16,30,.82);color:#fff;font:700 11px/1.2 system-ui,sans-serif;pointer-events:auto}
+#ncOnline[hidden]{display:none}#ncOnline i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}#ncOnline i.on{background:#4ade80;box-shadow:0 0 6px #4ade80}
+#ncOnline.novo{animation:ncOnNovo 1.2s ease-out 2}@keyframes ncOnNovo{0%{transform:scale(1.25);border-color:#4ade80}100%{transform:none}}
+#ncOnPop{position:fixed;inset:0;z-index:90;display:grid;place-items:center}#ncOnPop[hidden]{display:none}
+#ncOnPop .pop-box{position:relative;width:min(420px,92vw);max-height:80vh;overflow:auto}
+#ncOnPop .on-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2a3050}#ncOnPop .on-r img{width:30px;height:30px}#ncOnPop .on-r>div{flex:1;min-width:0}
+#ncOnPop .on-r b{display:block;color:#fff;font-size:13px}#ncOnPop .on-r small{color:var(--mute);font-size:11px}
+@media (orientation:landscape) and (max-height:500px){#ncOnline{top:calc(env(safe-area-inset-top,0px) + 108px)}}
+</style>
 </body>
 </html>
