@@ -1,5 +1,6 @@
 /* gerado pelo build.py - não edite */
 const V = 'ads-nc-1';
+/* 28/11/2026 (Juliana via a versão velha): o GitHub guarda a página por até 10 min no navegador; agora o jogo sempre confere com o servidor se mudou (cache:'no-cache') */
 const VOO = new Map();
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ads-nc-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -10,10 +11,10 @@ self.addEventListener('fetch', e => {
     /* 27/11/2026 (Arnold): com internet fraca o jogo demorava ou abria pela metade. Agora a página abre na hora pela cópia salva no celular
        e a versão nova é baixada por trás (entra na próxima vez que abrir). Sem cópia salva, usa a internet */
     const chave = u.origin + u.pathname;
-    if(r.mode !== 'navigate'){ e.respondWith(fetch(r).catch(() => caches.match(r, {ignoreSearch:true}))); return; }
+    if(r.mode !== 'navigate'){ e.respondWith(fetch(r, {cache:'no-cache'}).catch(() => caches.match(r, {ignoreSearch:true}))); return; }
     /* a página de fora e o jogo dentro da moldura pedem o mesmo arquivo: baixa uma vez só e divide (internet fraca) */
     let p = VOO.get(chave);
-    if(!p){ p = fetch(chave, {credentials:'same-origin'}).then(x => { if(x.ok){ const c = x.clone(); caches.open(V).then(h => h.put(chave, c)); } return x; }); VOO.set(chave, p); p.catch(() => {}).then(() => setTimeout(() => VOO.delete(chave), 15000)); }
+    if(!p){ p = fetch(chave, {credentials:'same-origin', cache:'no-cache'}).then(x => { if(x.ok){ const c = x.clone(); caches.open(V).then(h => h.put(chave, c)); } return x; }); VOO.set(chave, p); p.catch(() => {}).then(() => setTimeout(() => VOO.delete(chave), 15000)); }
     const rede = p.then(x => x.clone());
     /* 27/11/2026 (Arnold): a versão nova ficava presa até abrir o jogo duas vezes. Agora, se a cópia baixada por trás for diferente,
        avisa o jogo, que recarrega sozinho quando não está no meio de uma fase */
