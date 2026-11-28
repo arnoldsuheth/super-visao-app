@@ -2822,6 +2822,7 @@ function buildHero(cls){
   return h;
 }
 function ncElmoBtnPaint(){ const a = document.getElementById('ncArcoBtn'); if(a){ a.hidden = save.cls !== 'archer'; a.textContent = 'Arma da Arqueira: ' + (save.arqArma === 'besta' ? 'Besta' : 'Arco'); } const b = document.getElementById('ncElmoBtn'); if(b){ b.textContent = 'Mostrar elmo: ' + (save.hideHelm ? 'Não' : 'Sim'); b.setAttribute('aria-pressed', String(!!save.hideHelm)); } }
+document.addEventListener('click', e => { const lb = e.target.closest && e.target.closest('[data-ncloot]'); if(!lb) return; e.stopPropagation(); ncCoop.lootSet(lb.dataset.ncloot); }, true);
 document.addEventListener('click', e => { if(!e.target.closest('#ncArcoBtn')) return; save.arqArma = save.arqArma === 'besta' ? 'arco' : 'besta'; persist(); ncElmoBtnPaint(); try{ applyGear(hero); }catch(_){} });
 document.addEventListener('click', e => { if(!e.target.closest('#ncElmoBtn')) return; save.hideHelm = !save.hideHelm; persist(); ncElmoBtnPaint(); try{ applyGear(hero); }catch(_){} });
 setTimeout(ncElmoBtnPaint, 0);
@@ -8232,8 +8233,10 @@ function dropLoot(pos, tier, o){
   const beam = new T.Mesh(new T.CylinderGeometry(bw, bw, bh, 8, 1, true), bmat(TIERS[it.tier].hex, Object.assign({opacity:.3 + it.tier*.06}, ADD))); beam.position.y = bh/2; g.add(beam);
   if(it.tier >= 4){ const ring = new T.Mesh(new T.RingGeometry(.5, .75, 24), bmat(TIERS[it.tier].hex, Object.assign({opacity:.7}, ADD))); ring.rotation.x = -Math.PI/2; ring.position.y = -.6; g.add(ring); }
   const lid = o.lid || (ncCoop.shared && ncCoop.host ? ncCoop.id + (++ncCoop.lootN) : 0);
-  loot.push({g, item:it, t:0, y0, x, z, tag:lootTag(it), lid});
-  if(lid && !o.lid) ncCoop.send('lt', {lid, it, x, z});   // mostra o mesmo drop para todos
+  const own = o.lid ? (o.own || null) : (lid ? ncCoop.lootDono() : null);   /* 28/11/2026: dono do item conforme o modo de loot do grupo */
+  const tag = lootTag(it); if(own){ const s = document.createElement('span'); s.className = 'lt-dono' + (own === ncCoop.id ? ' meu' : ''); s.textContent = own === ncCoop.id ? 'é seu' : 'de ' + ncCoop.pName(own); tag.appendChild(s); }
+  loot.push({g, item:it, t:0, y0, x, z, tag, lid, own});
+  if(lid && !o.lid) ncCoop.send('lt', {lid, it, x, z, own});   // mostra o mesmo drop para todos
   return it;
 }
 /* Etiqueta em cima do que caiu no chão (como nos RPGs atuais): ícone, nome na cor da estrela,
@@ -9208,7 +9211,7 @@ function updateWorld(dt){
     if(lootNear && enemies.some(e => !e.dead && e.awake && e.kind !== 'boss' && Math.hypot(e.pos.x - lootNear.x, e.pos.z - lootNear.z) < 4)) lootNear = null; }
   for(let i = loot.length-1; i >= 0; i--){
     const l = loot[i]; l.t += dt; l.g.rotation.y += dt*2; l.g.position.y = l.y0 + Math.sin(l.t*3)*.15;
-    if(l.t > .5 && Math.hypot(P.pos.x - l.x, P.pos.z - l.z) < 1.8 && !P.dead){
+    if(l.t > .5 && Math.hypot(P.pos.x - l.x, P.pos.z - l.z) < 1.8 && !P.dead && (!l.own || l.own === ncCoop.id)){
       if(!ncFits(l.item)){ ncBagFull(); } else {
       const css = TIERS[l.item.tier].css;
       if(addItem(l.item)){ runLoot.push(l.item); feed(TIERS[l.item.tier].s + ' ' + itemName(l.item), TIERS[l.item.tier].css); itemCard(l.item); if(l.item.tier >= 4) discover(l.item); }
@@ -10522,7 +10525,8 @@ var ncCoop = {
       .on('broadcast', {event:'xp'}, m => { const p = m.payload; if(p && mode === 'stage' && curStage && p.st === curStage.id && P && Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < 30) gainXP(p.v, true); })
       .on('broadcast', {event:'gift'}, m => this.onGift(m.payload))
       .on('broadcast', {event:'en'}, m => this.onEn(m.payload))
-      .on('broadcast', {event:'lt'}, m => { const p = m.payload; if(p && this.shared && mode === 'stage' && !loot.some(l => l.lid === p.lid)){ const it = p.it; it.id = save.nextId++; dropLoot({x:p.x, z:p.z}, it.tier, {item:it, x:p.x, z:p.z, lid:p.lid}); } })
+      .on('broadcast', {event:'lt'}, m => { const p = m.payload; if(p && this.shared && mode === 'stage' && !loot.some(l => l.lid === p.lid)){ const it = p.it; it.id = save.nextId++; dropLoot({x:p.x, z:p.z}, it.tier, {item:it, x:p.x, z:p.z, lid:p.lid, own:p.own || null}); } })
+      .on('broadcast', {event:'lm'}, m => { const q = m.payload; if(q && q.lead && q.lead === this.pty.lead && ['livre', 'sorteio', 'vez'].includes(q.m)){ this.lootModo = q.m; const pp = document.getElementById('ncParty'); if(pp) pp._h = ''; } })
       .on('broadcast', {event:'pk'}, m => { const p = m.payload; const i = p ? loot.findIndex(l => l.lid === p.lid) : -1; if(i >= 0){ const l = loot[i]; removeObj(l.g); if(l.tag) l.tag.remove(); loot.splice(i, 1); } })
       .on('broadcast', {event:'tr'}, m => this.onTr(m.payload))
       .on('broadcast', {event:'dmg'}, m => this.onDmg(m.payload))
@@ -10552,6 +10556,13 @@ var ncCoop = {
     if(!quiet){ this.code = ''; this.host = false; save.room = ''; try{ persist(); }catch(_){} this.msg = 'Você saiu da sala. O código ' + (save.myRoom || '') + ' continua sendo seu.'; this.draw(); } },
   send(ev, payload){ if(this.ch && this.ok) try{ this.ch.send({type:'broadcast', event:ev, payload}); }catch(_){} },
   pty:{lead:null, mem:[]},
+  /* 28/11/2026 (Arnold): modo de loot do grupo, escolhido pelo líder no painel do grupo (embaixo da sua vida):
+     Livre = quem pegar primeiro · Sorteio = cada item sorteado para um do grupo · Revezar = um item para cada, na vez */
+  lootModo:'livre', lootVez:0,
+  lootDono(){ if(this.lootModo === 'livre' || !this.inPty()) return null; const now = performance.now();
+    const ids = this.pty.mem.filter(id => id === this.id || ((this.peers[id] || {}).d && this.peers[id].d.st === (curStage && curStage.id) && now - this.peers[id].t < 6000));
+    if(ids.length < 2) return null; return this.lootModo === 'sorteio' ? ids[Math.floor(Math.random()*ids.length)] : ids[(this.lootVez++) % ids.length]; },
+  lootSet(m){ if(!this.isLead()) return; this.lootModo = m; this.send('lm', {lead:this.id, m}); const pp = document.getElementById('ncParty'); if(pp) pp._h = ''; this.partyDraw(); },
   inPty(){ return this.pty.mem.length > 1 && this.pty.mem.includes(this.id); },
   isLead(){ return this.inPty() && this.pty.lead === this.id; },
   pName(id){ const p = this.list.find(x => x.id === id); return (p && p.nm) || ((this.peers[id] || {}).d || {}).nm || 'Jogador'; },
@@ -10580,7 +10591,8 @@ var ncCoop = {
     if(!this.ch || !list.length || mode !== 'stage'){ if(el) el.hidden = true; return; }
     if(!el){ el = document.createElement('div'); el.id = 'ncParty'; document.body.appendChild(el); }
     el.hidden = false; const n = this.partyN();
-    const h = '<div class="pt-h">Grupo · +' + ((n - 1)*5) + '% XP</div>' + list.map(q => { const d = q.d, away = d.st !== (curStage && curStage.id), far = !away && !this.near(d);
+    const lead = this.isLead(), LM = {livre:'Livre', sorteio:'Sorteio', vez:'Revezar'};
+    const h = '<div class="pt-h">Grupo · +' + ((n - 1)*5) + '% XP</div><div class="pt-loot"><span>Loot</span>' + Object.keys(LM).map(k => '<button class="pt-lb' + (this.lootModo === k ? ' on' : '') + '" data-ncloot="' + k + '"' + (lead ? '' : ' disabled') + '>' + LM[k] + '</button>').join('') + '</div>' + list.map(q => { const d = q.d, away = d.st !== (curStage && curStage.id), far = !away && !this.near(d);
       return '<button class="pt-m' + (away ? ' away' : '') + '" data-ncpeer="' + q.id + '"><b>' + (d.nm || (CLASSES[d.cls] || {}).name || 'Herói') + ' <small>nv ' + (d.lv || 1) + '</small></b><i class="pb hp"><s style="width:' + (d.hp == null ? 100 : d.hp) + '%"></s></i><i class="pb rs' + (d.rt === 'sp' ? ' sp' : '') + '"><s style="width:' + (d.rs == null ? 100 : d.rs) + '%"></s></i>' + (away ? '<small>em outro lugar</small>' : far ? '<small>longe: sem bônus de XP</small>' : '') + '</button>'; }).join('');
     if(el._h !== h){ el._h = h; el.innerHTML = h; } },
   menu(id){ const q = this.peers[id]; if(!q || !q.d) return; const d = q.d; let el = document.getElementById('ncPeerPop'); if(!el){ el = document.createElement('div'); el.id = 'ncPeerPop'; document.body.appendChild(el); }
@@ -11623,6 +11635,10 @@ body #hub>#rightPanel.panel::before,body #hub>#rightPanel.panel::after{display:n
 .pt-m{background:none!important;border:0!important;padding:1px 0!important;text-shadow:0 1px 2px #000,0 0 4px #000}
 .pt-m b{font-size:11px!important}.pt-m .pb{width:84px!important;height:4px!important}
 #ncParty{gap:2px;max-width:110px}
+.pt-loot{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:10px;color:#c8ccd8}.pt-loot>span{width:100%;font-weight:700;letter-spacing:.04em}
+.pt-lb{font:inherit;font-size:10px;padding:2px 6px;border-radius:8px;border:1px solid #4a5070;background:#151a2c;color:#c8ccd8;pointer-events:auto}
+.pt-lb.on{background:#ffd24a;color:#2a1c00;border-color:#ffd24a;font-weight:700}.pt-lb:disabled{opacity:.85}.pt-lb:disabled:not(.on){opacity:.45}
+.lt-dono{display:block;font-size:11px;font-weight:700;color:#ff9a8a;text-align:center}.lt-dono.meu{color:#6aff8a}
 .nc-ptag{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-shadow:0 1px 2px #000,0 0 4px #000}
 .nc-ptag .pb{width:56px!important;height:4px!important}.nc-ptag b{font-size:11px!important}
 #ncChat.st{top:50vh!important}
