@@ -1934,8 +1934,7 @@ function unlocked(st){
   if(st.id === 0) return true;
   if(typeof ncCoop !== 'undefined' && ncCoop.goId === st.id) return true;   // jogando junto: entra na fase do anfitrião
   if(!(save.beaten[st.id-1] > 0)) return false;
-  if(save.level < st.lvl - 1) return false;   // EQUILÍBRIO: precisa ter o nível da área (no máximo 1 abaixo)
-  if(st.slot === 'weapon') return ownsSet(st.region*2 + 2);
+  /* 29/11/2026 (Arnold): sem exigir nível nem conjunto de armadura: derrotou o chefe da área anterior (depois dos postos), pode avançar */
   return true;
 }
 function lockReason(st){
@@ -3058,7 +3057,10 @@ function genLayout(id){
     }
     return null;
   }
-  [[60,128],[-25,58],[-105,-28]].forEach(b => place('rune', 9, 18, 95, b[0], b[1], 20));
+  /* 29/11/2026 (Arnold): o número de postos (missões para abrir o chefe) cresce com o mapa: 3 nas áreas 1 a 3, 4 nas 4 a 6... até 8.
+     Eles ficam espalhados em faixas do sul ao norte do mapa. */
+  { const nP = Math.min(8, 3 + Math.floor(id/3)), z0 = -105, z1 = 128, fx = (z1 - z0)/nP;
+    for(let i = 0; i < nP; i++){ const a = z1 - fx*(i + 1), b = z1 - fx*i; if(!place('rune', 9, 18, 95, a + 2, b - 2, nP > 4 ? 12 : 20)) place('rune', 8, 12, 110, a, b, 8); } }
   for(let i=0;i<8;i++) place('camp', 8 + R()*3, 8, 85, -108, 128, 14);
   for(let i=0;i<5;i++) place('treasure', 3, 18, 200, -110, 128, 12);
   for(let i=0;i<3;i++) place('lake', 9 + R()*7, 6, 200, -100, 125, 10);
@@ -6274,10 +6276,10 @@ setInterval(() => { try{ const U = save.uiPos || {}; for(const [k, q] of NC_MOV)
     if(!P0){ if(el.classList.contains('nc-solto')){ el.classList.remove('nc-solto'); ['left','top','right','bottom'].forEach(z => el.style[z] = ''); } continue; }
     el.classList.add('nc-solto'); el.style.left = Math.round(clamp(P0.x*innerWidth, 0, innerWidth - el.offsetWidth)) + 'px'; el.style.top = Math.round(clamp(P0.y*innerHeight, 0, innerHeight - el.offsetHeight)) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; } }catch(_){} }, 250);
 /* 29/11/2026 (Arnold: "tem botões que as palavras estão para fora"): se o texto não cabe no botão, a letra diminui até caber (no próprio aparelho, que tem a sua letra) */
-function ncCabe(){ try{ document.querySelectorAll('button,.btn,.chip,.chipb,[role=button]').forEach(b => { if(!b.getClientRects().length) return; const br = b.getBoundingClientRect(); if(br.width < 20) return;
+function ncCabe(){ try{ document.querySelectorAll('button,.btn,.chip,.chipb,[role=button]').forEach(b => { if(!b.getClientRects().length || b.matches('#playBtn,.nc-play,.nc-play *,.nc-go,[data-nczoom]')) return; const br = b.getBoundingClientRect(); if(br.width < 20) return;
     const L = [b, ...b.querySelectorAll('span,b,small,em')].filter(e => e.childElementCount === 0 && (e.textContent || '').trim().length > 1);
     for(const e of L){ const k = e.textContent + '|' + Math.round(br.width) + '|' + e.scrollWidth + '|' + e.clientWidth; if(e._cabe === k) continue; let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
-      const sai = () => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > br.right + 1 || r.left < br.left - 1; };
+      const sai = () => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > br.right + 3 || r.left < br.left - 3; };
       while(sai() && fs > 7.5 && n++ < 20){ fs -= .5; e.style.setProperty('font-size', fs + 'px', 'important'); e.style.setProperty('letter-spacing', '0', 'important'); } if(sai()){ e.style.setProperty('text-overflow', 'clip', 'important'); } e._cabe = e.textContent + '|' + Math.round(br.width) + '|' + e.scrollWidth + '|' + e.clientWidth; } }); }catch(_){} }
 setInterval(ncCabe, 900);
 function setZoom(i, announce){ if(save.zoom === NC_CAM_FIX){ const lv = save.closeLv ?? 1; if(i > NC_CAM_FIX) ncCamLv(lv + 1, announce); else if(i < NC_CAM_FIX) ncCamLv(lv - 1, announce); else applyZoom(); return; } i = NC_CAM_FIX;
