@@ -10971,7 +10971,7 @@ var ncCoop = {
       const h = (this.code ? '<div class="rh-t"><i class="' + (this.ok ? 'on' : 'off') + '"></i>Node Land · ' + (this.ok ? on.length + '/' + this.MAX : 'conectando…') + '</div><div class="rh-n">'
           + '<span class="on">' + ncName() + ' (você)' + (this.isLead() ? ' ♛' : '') + '</span>'
           + others.map(p => '<span class="on">' + (p.nm || 'Herói') + (pm.includes(p.id) ? (this.pty.lead === p.id ? ' ♛' : ' ✓') : '') + '<small class="rh-onde">' + this.onde(p.id) + '</small></span>' + (!pm.includes(p.id) && (!this.pty.lead || this.isLead() || !this.inPty()) ? '<button class="rh-inv" data-pinv="' + p.id + '">＋ grupo</button>' : '')).join('')
-          + seen.filter(n => n !== ncName()).map(n => '<span>' + n + '</span>').join('') + '</div>' + (this.inPty() ? '<button data-pleave="1">Sair do grupo</button>' : '')
+          + (() => { const sv = seen.filter(n => n !== ncName()); if(!sv.length) return ''; return window.__ncVerTodos ? sv.map(n => '<span>' + n + '</span>').join('') + '<button class="rh-inv" data-nctodos="0">esconder</button>' : '<button class="rh-inv" data-nctodos="1">ver quem já jogou (' + sv.length + ')</button>'; })() + '</div>'   /* 29/11 (Arnold): só quem está online; os outros num botão */ + (this.inPty() ? '<button data-pleave="1">Sair do grupo</button>' : '')
           : '<div class="rh-t"><i class="off"></i>Jogando sozinho</div>')
         + '<button data-ncfr="1">Amigos · ranking</button>';
       el.hidden = false; if(el._h !== h){ el._h = h; el.innerHTML = h; } }
@@ -11025,6 +11025,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if(b.dataset.pinv) ncCoop.invite(b.dataset.pinv); else if(b.dataset.pacc) ncCoop.accept(b.dataset.pacc); else ncCoop.leaveParty(); }, true);
 document.addEventListener('click', e => {
   { const ir = e.target.closest('[data-ncir]'); if(ir){ ncCoop.irAte(ir.dataset.ncir); return; } }
+  { const vt = e.target.closest('[data-nctodos]'); if(vt){ window.__ncVerTodos = vt.dataset.nctodos === '1'; ncCoop.hud(); return; } }
   const pb = e.target.closest('[data-ncpeer],[data-peerclose],[data-peergold],[data-peeritem]');
   if(pb){ const d = pb.dataset, el = document.getElementById('ncPeerPop');
     if(d.ncpeer) ncCoop.menu(d.ncpeer);
