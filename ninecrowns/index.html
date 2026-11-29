@@ -3387,7 +3387,7 @@ function hubDeco(t){   // enfeites simples em volta do pedestal (poucos objetos:
 /* 29/11/2026 (Arnold: "o fundo está feio"; "a tela deve ser estática, com o personagem podendo virar e os itens de Natal vivos"):
    cidade nova = fundo pintado (céu, castelo, montanhas e névoa) + chão que some na névoa, câmera parada na altura dos olhos,
    herói em pé no chão (sem palco), sem zoom. Desligado (NC_HUB2 = false) até o Arnold aprovar a foto. */
-let NC_HUB2 = false, NC_HUB2_V = 'noite';
+let NC_HUB2 = true, NC_HUB2_V = 'noite';   /* 29/11: Arnold aprovou ("o cenário inicial gostei desse") */
 const NC_HUB2_COR = {tarde:{fog:0x8a5a7a, chao:0x5a4058}, noite:{fog:0x2a3e66, chao:0x2e3c58}, mistico:{fog:0x4a2a62, chao:0x3a2a4e}};
 const ncPintaFundo = (function(v){ const c=document.createElement('canvas'); c.width=1600; c.height=800; const g=c.getContext('2d');
  const P={tarde:{ceu:['#2a1e4a','#a0507a','#f0a868'],sol:'#ffd890',m1:'#5a3a5e',m2:'#3a2846',m3:'#24182e',nev:'rgba(255,190,150,.35)',luz:'#ffcc88'},
