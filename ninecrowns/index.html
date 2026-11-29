@@ -3695,7 +3695,13 @@ const NC_UP_MAX = 12;
 const NC_UP = [null, null, null, {c:'#ffffff', g:2, f:0, e:.10}, {c:'#c9d6e6', g:3, f:0, e:.18}, {c:'#a9d8ff', g:4, f:0, e:.28}, {c:'#6fc3ff', g:6, f:0, e:.40},
   {c:'#ffe36a', g:6, f:30, n:2, e:.50}, {c:'#ffd03a', g:7, f:40, n:3, e:.60}, {c:'#ffa03a', g:8, f:52, n:4, e:.72}, {c:'#ff7a2a', g:9, f:64, n:5, e:.85}, {c:'#ff4a1f', g:10, f:78, n:6, e:1}, {c:'#ff2a12', g:12, f:95, n:8, e:1.2}];
 [null,null,null,null,null,null,null,'#ffb000','#ff9800','#ff6a00','#ff4800','#ff2c00','#ff1400'].forEach((w, i) => { if(w) NC_UP[i].w = w; });   // cor mais forte para o brilho em 3D (a clara estoura para branco)
-const ncUp = u => NC_UP[Math.max(0, Math.min(NC_UP_MAX, u | 0))];
+/* 29/11/2026 (Arnold, para aprovar): brilho novo. +5 fraquinho · +7 azulado · +8 mais forte com poucas chamas · +9 aumenta ·
+   +10 chamas e brilho viram laranja, chamas intensas · +11 aumenta · +12 máximo. Desligado (NC_BRILHO2 = false) até ele aprovar a foto. */
+let NC_BRILHO2 = false;
+const NC_UP2 = [null, null, null, {c:'#ffffff', g:2, f:0, e:.08}, {c:'#d8e2ee', g:2, f:0, e:.12}, {c:'#cfdcea', g:3, f:0, e:.2},
+  {c:'#9cc4ff', w:'#6aa8ff', g:4, f:0, e:.3}, {c:'#6aaeff', w:'#3a8aff', g:5, f:0, e:.42}, {c:'#58a2ff', w:'#2a78ff', g:6, f:20, n:2, e:.55},
+  {c:'#4a94ff', w:'#1a66ff', g:7, f:35, n:4, e:.7}, {c:'#ff9a3a', w:'#ff5a00', g:9, f:60, n:7, e:.9}, {c:'#ff8a2a', w:'#ff4a00', g:10, f:75, n:9, e:1.1}, {c:'#ff7a1a', w:'#ff3a00', g:12, f:95, n:13, e:1.3}];
+const ncUp = u => (NC_BRILHO2 ? NC_UP2 : NC_UP)[Math.max(0, Math.min(NC_UP_MAX, u | 0))];
 // ===== BAG: grade de espacos, itens empilhados, limite de espacos e de peso =====
 const NC_W = {weapon:12, chest:14, greaves:10, helmet:8, shoulders:8, bracers:6, boots:7, shield:12, amulet:1};
 const ncItemW = it => NC_W[it.slot] || 5;
@@ -3964,6 +3970,8 @@ const SHOP = [
 if(NC_NOGEMS) for(let i = SHOP.length - 1; i >= 0; i--) if(/^Pedra /.test(SHOP[i].n)) SHOP.splice(i, 1);
 const shopPrice = p => Math.max(1, Math.round(p*CFG.shopMult*NC_ECON));
 /* 28/11/2026 (Arnold): preço de 1 unidade em Adena (bronze; 100 = 1 prata). Vender = metade */
+let NC_LOJA_MR = false;   /* 29/11: liga quando o Arnold aprovar */
+const NC_MAT_MR = {scoin:{q:10, mr:1}, gcoin:{q:10, mr:3}, ocoin:{q:10, mr:8}, lblue:{q:1, mr:2}, lgold:{q:1, mr:20}};   // pacote e preço em Moeda Real
 const NC_MAT_P = {scoin:30, gcoin:80, ocoin:250, lblue:300, lgold:5000}, NC_MR_P = 100000, NC_VENDA = .2, NC_MR_V = 2000;   /* 28/11 (Arnold achou o furo: vender Moeda Real dava muito dinheiro): material vende por 20%, Moeda Real por 20 pratas */
 /* 22/11 (Arnold): o Mercador vende em ADENA (Moeda Real é a moeda especial). Preço em prata, um pouco acima da Forja (lá precisa de material) */
 const NC_SHOP_PRATA = [2, 4, 9, 15, 20, 32, 45, 120];
@@ -4036,9 +4044,11 @@ function renderShop(){
     h += `<h2>Poções</h2><div class="blist">` + row('hp', 'Poção de Vida', 'Cura parte da sua vida.', save.potions || 0, 'hp')
       + row(rk, ncPotResName(), rk === 'mp' ? 'Recupera 60% da mana.' : 'Recupera 60% da stamina.', save.potRes || 0, 'res')
       + `<div class="frow" style="--tc:#e8a85a"><span class="ncpot">${NC_PETISCO_ICO}</span><div><div class="fn">Petisco <small style="color:var(--mute)">× ${save.petisco || 0}</small></div><div class="istat">Revive o mascote caído (use na Mochila).</div></div><button class="btn sm primary" data-petbuy="1" ${save.gold >= NC_PETISCO_P ? '' : 'disabled'}>Comprar<small>${adenaTxt(NC_PETISCO_P)}</small></button></div>` + `</div>`; }
+  /* 29/11/2026 (Arnold, para aprovar): sem comprar/vender Moeda Real; materiais só se compram com Moeda Real, mais caros quanto mais importantes.
+     Fica desligado (NC_LOJA_MR = false) até ele aprovar a imagem. */
   /* 22/11 (Arnold): troca 10 de ouro em Adena = 1 Moeda Real */
   /* 28/11/2026 (Arnold): Moeda Real compra com Adena e também volta a virar Adena (metade do preço) */
-  { const P1 = NC_MR_P, V1 = NC_MR_V, mr = save.coins || 0;
+  if(!NC_LOJA_MR){ const P1 = NC_MR_P, V1 = NC_MR_V, mr = save.coins || 0;
     h += `<h2>Moedas Reais</h2><div class="blist"><div class="frow ncx" style="--tc:#ffd24a"><span class="ncpot"><svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a10" stroke-width="1.5"/><path d="M7 15l1-6 2.5 3L12 8l1.5 4L16 9l1 6Z" fill="#8a5a10"/></svg></span><div><div class="fn">Moeda Real <small style="color:var(--mute)">você tem ${mr}</small></div><div class="istat">Use nos Itens Festivos e no Mercador.</div>`
       + `<div class="ncx-l"><b>Comprar</b>${[1, 10, 50].map(q => `<button class="btn sm primary" data-ncreal="${q}" ${save.gold >= P1*q ? '' : 'disabled'}>×${q}<small>${adenaTxt(P1*q)}</small></button>`).join('')}</div>`
       + `<div class="ncx-l"><b>Vender</b>${[1, 10, 50].map(q => `<button class="btn sm" data-ncrealv="${q}" ${mr >= q ? '' : 'disabled'}>×${q}<small>${adenaTxt(V1*q)}</small></button>`).join('')}</div></div></div></div>`; }
@@ -4053,7 +4063,8 @@ function renderShop(){
   /* 28/11/2026 (Arnold): materiais com Comprar e Vender (×1, ×10, ×50). Vender devolve 20% do preço em Adena */
   h += `<h2>Materiais</h2><div class="blist">${NC_GEMS4.map(k => { const pc = NC_MAT_P[k], pv = Math.max(1, Math.round(pc*NC_VENDA)), tem = save.mats[k] || 0;
     return `<div class="frow ncx" style="--tc:${MATS[k].css}"><span class="ncpot ncx-i">${MAT_ICO(k)}</span><div><div class="fn">${MATS[k].n} <small style="color:var(--mute)">você tem ${tem}</small></div><div class="istat">${(NC_MAT_D[k] || '').split('.')[0]}.</div>`
-      + `<div class="ncx-l"><b>Comprar</b>${[1, 10, 50].map(q => `<button class="btn sm primary" data-mtx="${k}|${q}|c" ${save.gold >= pc*q ? '' : 'disabled'}>×${q}<small>${adenaTxt(pc*q)}</small></button>`).join('')}</div>`
+      + (NC_LOJA_MR ? (() => { const M = NC_MAT_MR[k], mr = save.coins || 0; return `<div class="ncx-l"><b>Comprar</b>${[1, 5, 10].map(n => `<button class="btn sm primary" data-mtx="${k}|${n}|r" ${mr >= M.mr*n ? '' : 'disabled'}>×${M.q*n}<small>${M.mr*n} MR</small></button>`).join('')}</div>`; })()
+        : `<div class="ncx-l"><b>Comprar</b>${[1, 10, 50].map(q => `<button class="btn sm primary" data-mtx="${k}|${q}|c" ${save.gold >= pc*q ? '' : 'disabled'}>×${q}<small>${adenaTxt(pc*q)}</small></button>`).join('')}</div>`)
       + `<div class="ncx-l"><b>Vender</b>${[1, 10, 50].map(q => `<button class="btn sm" data-mtx="${k}|${q}|v" ${tem >= q ? '' : 'disabled'}>×${q}<small>${adenaTxt(pv*q)}</small></button>`).join('')}</div></div></div>`; }).join('')}</div>`;
   $('#shopBody').innerHTML = ncTabify(h, 'shop');
 }
@@ -4650,13 +4661,14 @@ function ncWeaponFx(root){
     if(!U || !o.visible){ o.material.emissive.setHex(0); o.material.emissiveIntensity = 1; o.material.userData.baseE = new T.Color(0); return; }
     const col3 = U.w || U.c; o.material.emissive.set(col3); o.material.emissiveIntensity = .1 + U.e*.42; o.material.userData.baseE = o.material.emissive.clone();
     if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, sz = b.getSize(new T.Vector3()), ax = sz.y >= sz.x && sz.y >= sz.z ? 'y' : sz.x >= sz.z ? 'x' : 'z', L = sz[ax], c0 = b.getCenter(new T.Vector3());
-    if(U.e >= .18) for(let i = 0; i < 4; i++){ const sp = new T.Sprite(new T.SpriteMaterial({map:ncFlameTex, color:new T.Color(col3), blending:T.AdditiveBlending, depthWrite:false, transparent:true, opacity:U.w ? .16 : .10 + U.e*.3}));   // halo parado em volta da arma
+    if(U.e >= .18) for(let i = 0; i < 4; i++){ const sp = new T.Sprite(new T.SpriteMaterial({map:ncFlameTex, color:new T.Color(col3), blending:T.AdditiveBlending, depthWrite:false, transparent:true, opacity:NC_BRILHO2 ? Math.min(.3, .1 + U.e*.16) : U.w ? .16 : .10 + U.e*.3}));   // halo parado em volta da arma
       sp.position.copy(c0); sp.position[ax] = b.min[ax] + L*(.3 + i*.22); sp.scale.setScalar(L*(.34 + U.e*.12)); sp.renderOrder = 4; o.add(sp); o.userData.ncFl.push(sp); }
     if(!U.n) return;
-    for(let i = 0; i < U.n; i++){ const sp = new T.Sprite(new T.SpriteMaterial({map:ncFlameTex, color:new T.Color(col3), blending:T.AdditiveBlending, depthWrite:false, transparent:true, opacity:.8}));
+    const fCol = NC_BRILHO2 ? new T.Color(col3).multiplyScalar(.42) : new T.Color(col3), fOp = NC_BRILHO2 ? .62 : .95;   // 29/11: cor mais escura para várias chamas juntas não estourarem para amarelo/branco
+    for(let i = 0; i < U.n; i++){ const sp = new T.Sprite(new T.SpriteMaterial({map:ncFlameTex, color:fCol, blending:T.AdditiveBlending, depthWrite:false, transparent:true, opacity:.8}));
       const k = U.n === 1 ? .7 : .25 + .75*i/(U.n - 1), base = new T.Vector3().copy(c0); base[ax] = b.min[ax] + L*k; const s0 = L*(.2 + U.e*.16), ph = Math.random()*6, v = 1.4 + Math.random();
       sp.position.copy(base); sp.scale.setScalar(s0); sp.renderOrder = 5;
-      sp.onBeforeRender = () => { const t = performance.now()/1000*v + ph, f = t % 1; sp.position.copy(base); sp.position.y += f*L*.16; sp.scale.setScalar(s0*(1.15 - f*.6)); sp.material.opacity = .95*(1 - f*.75); };
+      sp.onBeforeRender = () => { const t = performance.now()/1000*v + ph, f = t % 1; sp.position.copy(base); sp.position.y += f*L*.16; sp.scale.setScalar(s0*(1.15 - f*.6)); sp.material.opacity = fOp*(1 - f*.75); };
       o.add(sp); o.userData.ncFl.push(sp); } });
 }
 const MXU = {uRim:{value:new T.Color(0x9ab8ff)}, uRimK:{value:.08}, uArm:{value:new T.Color(0xffffff)}, uArmK:{value:0}};
@@ -6252,9 +6264,9 @@ setInterval(() => { try{ const U = save.uiPos || {}; for(const [k, q] of NC_MOV)
 /* 29/11/2026 (Arnold: "tem botões que as palavras estão para fora"): se o texto não cabe no botão, a letra diminui até caber (no próprio aparelho, que tem a sua letra) */
 function ncCabe(){ try{ document.querySelectorAll('button,.btn,.chip,.chipb,[role=button]').forEach(b => { if(!b.getClientRects().length) return; const br = b.getBoundingClientRect(); if(br.width < 20) return;
     const L = [b, ...b.querySelectorAll('span,b,small,em')].filter(e => e.childElementCount === 0 && (e.textContent || '').trim().length > 1);
-    for(const e of L){ const k = e.textContent + '|' + Math.round(br.width); if(e._cabe === k) continue; e._cabe = k; let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
+    for(const e of L){ const k = e.textContent + '|' + Math.round(br.width) + '|' + e.scrollWidth + '|' + e.clientWidth; if(e._cabe === k) continue; let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
       const sai = () => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > br.right + 1 || r.left < br.left - 1; };
-      while(sai() && fs > 8 && n++ < 14){ fs -= .5; e.style.fontSize = fs + 'px'; e.style.letterSpacing = '0'; } } }); }catch(_){} }
+      while(sai() && fs > 7.5 && n++ < 20){ fs -= .5; e.style.setProperty('font-size', fs + 'px', 'important'); e.style.setProperty('letter-spacing', '0', 'important'); } if(sai()){ e.style.setProperty('text-overflow', 'clip', 'important'); } e._cabe = e.textContent + '|' + Math.round(br.width) + '|' + e.scrollWidth + '|' + e.clientWidth; } }); }catch(_){} }
 setInterval(ncCabe, 900);
 function setZoom(i, announce){ if(save.zoom === NC_CAM_FIX){ const lv = save.closeLv ?? 1; if(i > NC_CAM_FIX) ncCamLv(lv + 1, announce); else if(i < NC_CAM_FIX) ncCamLv(lv - 1, announce); else applyZoom(); return; } i = NC_CAM_FIX;
   const was = (ZOOMS[save.zoom] || {}).close;
@@ -9878,9 +9890,12 @@ $('#rightPanel').addEventListener('click', e => {
   if(d.sbuy !== undefined){ const t = +d.sbuy, p = piecePrice(t); if(save.gold >= p && t <= CFG.shopMaxTier && ncRoom(shopSlot)){ save.gold -= p; buyPiece(t); } ncBagRefresh(); return; }
   if(d.mbuy !== undefined){ const o = SHOP[+d.mbuy], p = o.a; if(save.gold >= p){ save.gold -= p; o.g(); persist(); SFX.coin(); } renderHub(); return; }
   if(d.mtx){ const [k, q0, op] = d.mtx.split('|'), q = +q0, pc = NC_MAT_P[k]; if(!pc) return;
+    if(op === 'r' && NC_LOJA_MR){ const M = NC_MAT_MR[k], c = M.mr*q; if((save.coins || 0) >= c){ save.coins -= c; ncAddMat(k, M.q*q); SFX.coin(); persist(); feed('+' + (M.q*q) + ' ' + MATS[k].n + ' · -' + c + ' Moeda Real', MATS[k].css); } renderHub(); return; }
+    if(op === 'c' && NC_LOJA_MR) return;
     if(op === 'c'){ const c = pc*q; if(save.gold >= c){ save.gold -= c; ncAddMat(k, q); SFX.coin(); persist(); } }
     else { const v = Math.max(1, Math.round(pc*NC_VENDA))*q; if((save.mats[k] || 0) >= q){ save.mats[k] -= q; save.gold += v; SFX.coin(); persist(); feed('-' + q + ' ' + MATS[k].n + ' · +' + adenaPlain(v), MATS[k].css); } }
     renderHub(); return; }
+  if((d.ncrealv || d.ncreal) && NC_LOJA_MR) return;
   if(d.ncrealv){ const n = +d.ncrealv, v = NC_MR_V*n; if((save.coins || 0) >= n){ save.coins -= n; save.gold += v; SFX.coin(); persist(); feed('-' + n + ' Moeda Real · +' + adenaPlain(v), '#ffd24a'); } renderHub(); return; }
   if(d.ncreal){ const n = +d.ncreal, c = n*NC_MR_P; if(save.gold >= c){ save.gold -= c; save.coins = (save.coins || 0) + n; SFX.coin(); persist(); feed('+' + n + ' Moeda Real', '#ffd24a'); } renderHub(); return; }
   if(d.buypot){ const pp = NC_POT_P, k = d.buypot === 'hp' ? 'potions' : 'potRes', q = Math.min(+d.q || 1, Math.floor(save.gold/pp)); if(q > 0){ save.gold -= pp*q; save[k] = (save[k] || 0) + q; SFX.coin(); persist(); } renderHub(); return; }
