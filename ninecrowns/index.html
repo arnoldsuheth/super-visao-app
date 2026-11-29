@@ -935,7 +935,7 @@ body.nc-swap #joyZone{left:auto;right:0}
       <button class="chip" id="fsBtn" aria-label="Tela cheia"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 3h7v2H5v5H3zM14 3h7v7h-2V5h-5zM3 14h2v5h5v2H3zM19 14h2v7h-7v-2h5z"/></svg></button>
       <button class="chip" id="pauseBtn" aria-label="Pausar">II</button>
     </div>
-    <canvas id="mm" width="360" height="360" aria-label="Minimapa. Toque para ampliar"></canvas><div id="mmTag" class="mm-tag" hidden></div>
+    <canvas id="mm" width="360" height="360" aria-label="Minimapa. Toque para ampliar"></canvas><div id="ncZoomBtns" hidden><button type="button" data-nczoom="-1" aria-label="Aproximar a câmera">+</button><button type="button" data-nczoom="1" aria-label="Afastar a câmera">−</button></div><div id="mmTag" class="mm-tag" hidden></div>
     <nav class="nc-hb" aria-label="Atalhos">
       <button type="button" data-hb="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
       <button type="button" data-hb="party"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2-5 5-5s5 2 5 5M12 20c0-3 2-5 5-5s5 2 5 5"/></svg><span>Grupo</span></button>
@@ -3479,6 +3479,8 @@ function renderHub(){
   renderGfxUI();
   applyZoom();
 }
+/* 29/11: nomes de quem está jogando agora nesta área ('') ou nesta masmorra ('s' solo, 'd' dupla) */
+function ncAmigosEm(stId, tipo){ try{ const now = performance.now(); return Object.values(ncCoop.peers).filter(q => q.d && now - q.t < 8000 && q.d.st === stId && (tipo ? String(q.d.dk || '').startsWith('dg' + tipo) : !String(q.d.dk || '').startsWith('dg'))).map(q => String(q.d.nm || 'Herói').replace(/[<>]/g, '')); }catch(_){ return []; } }
 function renderStages(){
   const RN = ['Ato 1','Ato 2','Ato 3'];
   $('#tierTabs').innerHTML = [0,1,2].map(r => {
@@ -3496,6 +3498,7 @@ function renderStages(){
   if(wv === 'dg' && NC_DG_ON){ $('#stages').innerHTML = STAGES.filter(s => s.region === hubRegion).map(st => { const un = unlocked(st), rows = [['s', 'Masmorra', 'Solo', st.lvl + 3]].concat(st.id % 2 === 1 ? [['d', 'Masmorra de dupla', 'Dupla (solo fica bem mais difícil)', st.lvl + 6]] : []);
       return rows.map(([t, nm, who, lv]) => { const k = t + st.id, best = (save.dgBest || {})[k] || 0, pc = Math.round(best/6*100), w = (save.dgWins || {})[k] || 0, [lo, hi] = bossRange(st);
         return `<div class="card dgc ${un ? '' : 'locked'}" style="--tc:${t === 'd' ? '#ff7ad0' : '#8a6aff'}"><div class="num">${st.id + 1}</div><div class="cname">${nm} · ${st.name}</div>
+          ${(() => { const A = ncAmigosEm(st.id, t); return A.length ? `<div class="cmeta nc-aqui">Aqui agora: <b>${A.join(', ')}</b></div>` : ''; })()}
           <div class="cmeta">${who} · Nível recomendado <b>${lv}</b>${save.level < lv ? ' <span style="color:var(--warn)">(você está no ' + save.level + ')</span>' : ''}</div>
           <div class="dg-prog"><div class="vr-bar"><i style="width:${pc}%"></i></div><b>${pc}%</b><span>${best >= 6 ? 'concluída' : best >= 5 ? 'chegou no chefe (sala 5)' : best ? 'até a sala ' + best + ' de 5' : 'não começou'}</span></div>
           ${(() => { const R = ncDgRank(k); return R.me || R.best ? `<div class="cmeta">⏱ Seu recorde <b>${R.me ? ncMMSS(R.me) : '—'}</b>${R.best ? ` · ${R.best.nm} <b>${ncMMSS(R.best.t)}</b>` : ''}</div>` : ''; })()}
@@ -3504,6 +3507,7 @@ function renderStages(){
   $('#stages').innerHTML = STAGES.filter(s => s.region === hubRegion).map(st => {
     const un = unlocked(st), wins = save.beaten[st.id] || 0, has = save.inv.some(i => i.slot === st.slot && i.tier >= st.itier), rq = reqStar(st), weak = gp < rq;
     const pills = [];
+    { const A = ncAmigosEm(st.id, ''); if(A.length) pills.push(`<span class="pill nc-aqui">Aqui agora: ${A.join(', ')}</span>`); }
     if(!un) pills.push(`<span class="pill">${lockReason(st)}</span>`);
     else {
       pills.push(`<span class="pill ${has ? 'ok' : ''}">Drop do chefe ${(chanceFor(st.id)*100).toFixed(1).replace('.0','').replace('.',',')}%${has ? ' · já tem' : ''}</span>`);
@@ -3960,13 +3964,15 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   else { const g = +b.dataset.fleq; if(g <= ncArcoG() && F[g] > 0){ save.flechaG = g; persist(); try{ SFX.item(); }catch(_){} } }
   try{ renderShop(); }catch(_){} });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-petbuy],[data-petfeed]'); if(!b) return;
-  if(b.dataset.petbuy && save.gold >= NC_PETISCO_P){ save.gold -= NC_PETISCO_P; save.petisco = (save.petisco || 0) + 1; persist(); try{ SFX.coin(); }catch(_){} renderShop(); }
+  if(b.dataset.petbuy && save.gold >= NC_PETISCO_P){ save.gold -= NC_PETISCO_P; save.petisco = (save.petisco || 0) + 1; persist(); try{ ncPetEnche(); }catch(_){} try{ SFX.coin(); }catch(_){} renderShop(); }
   if(b.dataset.petfeed && (save.petisco || 0) > 0 && save.petDead){ save.petisco--; save.petDead = false; persist(); try{ banner('Mascote de pé!', 'Ele voltou a lutar ao seu lado', 'gold'); }catch(_){} if(mode === 'stage') ncPetSpawn(); else try{ ncHubPet(); }catch(_){} try{ bagSel = null; ncBagRefresh(); ncPopDraw(); }catch(_){} } });
 /* 26/11/2026 (Arnold): menu do pet. O pet aparece com nome, nível e vida, e embaixo um inventário de 8 espaços.
    Petisco é comprado no Mercador (ou aqui), vai para a Mochila; "Colocar" passa para o inventário do pet; tocar no espaço = ele come.
    Caído: o petisco revive. De pé: o petisco cura metade da vida dele. */
 const NC_PET_SLOTS = 8;
 const ncPetNome = k => ((NC_PETS.find(x => x[0] === k) || [])[1]) || 'Pet';
+/* 29/11/2026 (Arnold: o petisco não ia para a bolsa do pet): os petiscos da mochila enchem sozinhos os espaços vazios do pet */
+function ncPetEnche(){ const inv = ncPetInv(); let n = 0; for(let i = 0; i < inv.length && (save.petisco || 0) > 0; i++) if(!inv[i]){ inv[i] = 1; save.petisco--; n++; } if(n) persist(); return n; }
 function ncPetInv(){ save.petInv = Array.isArray(save.petInv) ? save.petInv.slice(0, NC_PET_SLOTS) : []; while(save.petInv.length < NC_PET_SLOTS) save.petInv.push(0); return save.petInv; }
 function ncPetVida(){ if(!save.pet || !ncPetLv(save.pet)) return null; if(save.petDead) return {hp:0, max:1, caido:true}; if(ncPet && ncPet.maxHp) return {hp:Math.max(0, ncPet.hp), max:ncPet.maxHp}; return {hp:1, max:1}; }
 function ncPetComer(i){ const inv = ncPetInv(); if(!inv[i]) return; const v = ncPetVida();
@@ -3979,10 +3985,11 @@ function ncPetMenu(open, re){ let el = document.getElementById('ncPetPop');
     el.addEventListener('click', e => { const t = e.target;
       if(t === el || t.closest('[data-ptx]')){ ncPetMenu(false); return; }
       const sl = t.closest('[data-pslot]'); if(sl){ ncPetComer(+sl.dataset.pslot); return; }
-      if(t.closest('[data-pput]')){ const inv = ncPetInv(), i = inv.indexOf(0); if((save.petisco || 0) > 0 && i >= 0){ save.petisco--; inv[i] = 1; persist(); try{ SFX.item(); }catch(_){} } ncPetMenu(true, true); return; }
-      if(t.closest('[data-pbuy]')){ if(save.gold >= NC_PETISCO_P){ save.gold -= NC_PETISCO_P; save.petisco = (save.petisco || 0) + 1; persist(); try{ SFX.coin(); }catch(_){} } ncPetMenu(true, true); return; } }); }
+      if(t.closest('[data-pput]')){ if(ncPetEnche()) try{ SFX.item(); }catch(_){} ncPetMenu(true, true); return; }
+      if(t.closest('[data-pbuy]')){ if(save.gold >= NC_PETISCO_P){ save.gold -= NC_PETISCO_P; save.petisco = (save.petisco || 0) + 1; persist(); ncPetEnche(); try{ SFX.coin(); }catch(_){} } ncPetMenu(true, true); return; } }); }
   if(!open){ el.hidden = true; if(mode === 'stage' && !re && P && !P.dead && $('#pause').hidden) running = true; return; }
   if(!re && mode === 'stage'){ running = false; try{ unlockMouse(); }catch(_){} }
+  try{ ncPetEnche(); }catch(_){}
   el.hidden = false; const k = save.pet && ncPetLv(save.pet) ? save.pet : '', inv = ncPetInv(), v = ncPetVida(), D = k ? NC_PET_DEF[k] : null;
   const pct = v ? Math.round(v.hp/v.max*100) : 0;
   el.innerHTML = '<div class="pp-box" role="dialog" aria-label="Pet"><div class="pp-top"><h2>Pet</h2><button type="button" class="pp-x" data-ptx aria-label="Fechar">×</button></div>'
@@ -5415,11 +5422,13 @@ function placeLandmarks(st){
    À noite: céu e luz azulados (sempre visível), estrelas e lua, tochas mais fortes, brilho em volta do herói,
    inimigos 10% mais fortes e +25% de Adena. O modo desenvolvedor pode travar o horário (DEV.dnLock). */
 const DN_LEN = 600;
+/* 29/11/2026 (Arnold: "pra mim está de noite e pra Juliana está claro"): o horário vem do relógio de verdade, não de sorteio.
+   Quem está na mesma área vê o mesmo horário. Cada área tem o seu (são deslocadas umas das outras). */
+const ncDnHora = () => ((Date.now()/1000)/DN_LEN + (DN.st || 0)*.137) % 1;
 const DN = {on:false, t:.4, amp:1, night:0, base:null, nightSky:null, stars:null, orb:null, lights:[], off:new T.Vector3(9, 26, 7), wasNight:null, chipT:0};
 const dnLock = () => (typeof OWN !== 'undefined' && OWN && DEV.owner === OWN.h && DEV.dnLock != null) ? DEV.dnLock : null;
 function dnStart(st){
-  const r = Math.random();
-  DN.t = r < .55 ? .3 + Math.random()*.38 : r < .75 ? (Math.random() < .5 ? .21 + Math.random()*.07 : .7 + Math.random()*.07) : (.8 + Math.random()*.35) % 1;
+  DN.st = st ? st.id : 0; DN.t = ncDnHora();
   const L = dnLock(); if(L != null) DN.t = L;
   DN.amp = st.dark ? .35 : 1; DN.wasNight = null; DN.chipT = 0;
   DN.base = {bg:scene.background.clone(), hemiI:hemiLight.intensity, sky:hemiLight.color.clone(), dirI:dirLight.intensity, dirC:dirLight.color.clone()};
@@ -5440,7 +5449,7 @@ function updateDayNight(dt){
   if(!DN.on || !DN.base) return;
   if(typeof ncDG !== 'undefined' && ncDG && ncDgG) return;   // 25/11: dentro da masmorra a luz é das tochas
   const L = dnLock();
-  if(L != null) DN.t = L; else if(running) DN.t = (DN.t + dt/DN_LEN) % 1;
+  if(L != null) DN.t = L; else DN.t = ncDnHora();
   const a = (DN.t - .25)*Math.PI*2, e = Math.sin(a);           // altura do sol: 1 meio-dia, -1 meia-noite
   const day = smooth(-.2, .14, e), dusk = Math.exp(-Math.pow((e - .04)/.18, 2)), k = DN.amp;
   const night = (1 - day)*k, B = DN.base; DN.night = night;
@@ -6176,6 +6185,9 @@ const NC_CLOSE_LV = [{n:'Perto', R:6.5, lift:3.2}, {n:'Médio', R:10.8, lift:4.8
 const ncCloseLv = () => NC_CLOSE_LV[clamp(save.closeLv ?? 1, 0, NC_CLOSE_LV.length - 1)];
 function ncCamLv(lv, announce){ save.closeLv = clamp(lv, 0, NC_CLOSE_LV.length - 1); save.zoom = NC_CAM_FIX; persist(); applyZoom(); if(announce) flashCamLabel(); }
 function ncCamCiclo(announce){ ncCamLv(((save.closeLv ?? 1) + 1) % NC_CLOSE_LV.length, announce); }
+document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-nczoom]'); if(!z) return; e.stopPropagation(); setZoom((save.zoom ?? 4) + (+z.dataset.nczoom), true); }, true);
+setInterval(() => { const zb = document.getElementById('ncZoomBtns'), mm = document.getElementById('mm'); if(!zb) return; if(zb.parentNode !== document.body) document.body.appendChild(zb); const on = mode === 'stage' && mm && mm.getClientRects().length > 0;
+  zb.hidden = !on; if(!on) return; const r = mm.getBoundingClientRect(); zb.style.left = Math.round(r.left - 42) + 'px'; zb.style.top = Math.round(r.top + r.height/2 - 37) + 'px'; }, 400);   /* botões ao lado esquerdo do minimapa */
 function setZoom(i, announce){ if(save.zoom === NC_CAM_FIX){ const lv = save.closeLv ?? 1; if(i > NC_CAM_FIX) ncCamLv(lv + 1, announce); else if(i < NC_CAM_FIX) ncCamLv(lv - 1, announce); else applyZoom(); return; } i = NC_CAM_FIX;
   const was = (ZOOMS[save.zoom] || {}).close;
   if(COARSE && i > NC_ZOOM_MAX_CEL) i = (save.zoom >= NC_ZOOM_MAX_CEL ? 0 : NC_ZOOM_MAX_CEL);
@@ -7111,7 +7123,8 @@ addEventListener('wheel', e => { if(mode !== 'stage' || !$('#pause').hidden || !
   setZoom((save.zoom ?? 4) + (e.deltaY > 0 ? 1 : -1), true); }, {passive:true});
 let pinch0 = 0;
 cv.addEventListener('touchstart', e => { if(e.touches.length === 2) pinch0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, {passive:true});
-cv.addEventListener('touchmove', e => { if(e.touches.length !== 2 || !pinch0 || mode !== 'stage') return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+/* 29/11/2026 (Arnold): o zoom de dois dedos disparava sem querer junto com o joystick. Desligado; o zoom agora é pelos botões + e − ao lado do minimapa */
+cv.addEventListener('touchmove', e => { if(true || e.touches.length !== 2 || !pinch0 || mode !== 'stage') return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
   if(d/pinch0 > 1.25){ setZoom((save.zoom ?? 4) - 1, true); pinch0 = d; } else if(d/pinch0 < .8){ setZoom((save.zoom ?? 4) + 1, true); pinch0 = d; } }, {passive:true});
 $('#mm').addEventListener('click', () => mmFullShow(true));
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vr]'); if(!b) return; const d = (window.__vr || {})[b.dataset.vr]; if(!d) return;
@@ -9407,10 +9420,11 @@ function updateHUD(){
   if(boss && bossActive) $('#bHp').style.width = Math.max(0, boss.hp/boss.maxHp*100) + '%';
   const nR = runes.filter(r => r.taken).length; let near = null, nd = 1e9;
   for(const r of runes) if(!r.taken){ const d = Math.hypot(P.pos.x - r.x, P.pos.z - r.z); if(d < nd){ nd = d; near = r; } }
-  $('#hObj').innerHTML = bossActive ? `Derrote o <b>${curStage.boss}</b>` : boss && boss.dying ? 'Vitória!' :
+  const ncLugar = '<span class="h-lugar">' + ((ncDG && ncDG.C) ? (ncDG.duo ? 'Masmorra de dupla' : 'Masmorra') + ' · ' + curStage.name : 'Área ' + (curStage.id + 1) + ' · ' + curStage.name) + '</span>';   /* 29/11: nome do lugar */
+  $('#hObj').innerHTML = ncLugar + (bossActive ? `Derrote o <b>${curStage.boss}</b>` : boss && boss.dying ? 'Vitória!' :
     (ncDG && ncDG.C) ? (ncDG.door ? 'Porta aberta: <b>siga em frente</b>' : (ncDG.boss ? `Sala <b>${ncDG.rooms + 1}/${ncDG.rooms + 1}</b> · <b>Chefe</b>` : `Sala <b>${ncDG.room}/${ncDG.rooms + 1}</b> · onda <b>${ncDG.wave || 1}/${NC_DG_ONDAS}</b> · monstros: <b>${ncDG.live.filter(e => !e.dead).length}</b>`)) :
     gateOpen ? 'Portal aberto: siga para a <b>arena no norte</b>' :
-    `Postos libertados <b>${nR}/${runes.length}</b>` + (near ? (nd < 22 ? `<br>Guardas neste posto: <b>${near.guards}</b>` : '<br>Siga os feixes roxos e derrote os guardas marcados') : '');
+    `Postos libertados <b>${nR}/${runes.length}</b>` + (near ? (nd < 22 ? `<br>Guardas neste posto: <b>${near.guards}</b>` : '<br>Siga os feixes roxos e derrote os guardas marcados') : ''));
   const fr = [Math.max(0, P.atkCd)/atkCooldown(), P.cd[ncSlot(0)]/(c.skills[ncSlot(0)].cd*ncSkFast(ncSlot(0))), P.cd[ncSlot(1)]/(c.skills[ncSlot(1)].cd*ncSkFast(ncSlot(1))), Math.max(0, P.dashCd)/(save.cls === 'necro' ? NC_ESQ2.necro.cd : c.attack === 'bolt' || c.attack === 'dark' ? .9 : .7), 0];
   for(let i=0;i<5;i++){ const el = document.getElementById('sk' + i); if(el){ el.firstChild.style.setProperty('--p', fr[i]); if(i > 0 && i < 3 && el._f > 0 && fr[i] <= 0){ el.classList.remove('nc-ready'); void el.offsetWidth; el.classList.add('nc-ready'); } el._f = fr[i]; el.classList.toggle('ready', fr[i] <= 0 && i > 0 && i < 4); } }
   const s2 = document.getElementById('sk2'); if(s2) s2.classList.toggle('on', P.rageT > 0 || P.aegisT > 0);
@@ -10649,6 +10663,18 @@ var ncCoop = {
   accept(lead){ this.pty = {lead, mem:[lead, this.id]}; this.send('pacc', {to:lead, from:this.id}); const el = document.getElementById('ncPeerPop'); if(el) el.hidden = true; try{ banner('Você entrou no grupo', 'Siga o líder: ele escolhe a fase'); }catch(_){} this.draw(); },
   onPacc(p){ if(!p || p.to !== this.id || this.pty.lead !== this.id) return; if(!this.pty.mem.includes(p.from)) this.pty.mem.push(p.from); this.send('pst', {lead:this.id, mem:this.pty.mem}); try{ banner('Grupo', this.pName(p.from) + ' entrou no grupo'); }catch(_){} this.draw(); },
   onPst(p){ if(!p) return; if(p.mem.includes(this.id)) this.pty = {lead:p.lead, mem:p.mem.slice()}; else if(this.pty.lead === p.lead) this.pty = {lead:null, mem:[]}; this.draw(); },
+  /* 29/11/2026 (Arnold: "não sei em qual mapa meus amigos estão"): nome do lugar de cada jogador, e botão "Ir até lá" para quem está no grupo */
+  onde(id){ const q = this.peers[id], d = q && q.d; if(!d || performance.now() - q.t > 8000 || d.st == null || d.st < 0) return 'Na cidade'; const s = STAGES[d.st]; if(!s) return 'Numa fase';
+    if(d.dk && String(d.dk).startsWith('dg')){ const du = String(d.dk)[2] === 'd'; return (du ? 'Masmorra de dupla' : 'Masmorra') + ' · ' + s.name + (d.dr ? (d.dr >= 99 ? ' · no chefe' : ' · sala ' + d.dr) : ''); }
+    return 'Área ' + (d.st + 1) + ' · ' + s.name; },
+  irAte(id){ const q = this.peers[id], d = q && q.d; if(!d || d.st == null || d.st < 0){ try{ banner('Na cidade', 'Seu amigo está na cidade'); }catch(_){} return; }
+    if(!(this.inPty() && this.pty.mem.includes(id))){ try{ banner('Chame para o grupo', 'Só dá para ir junto com quem está no seu grupo'); }catch(_){} return; }
+    const dg = d.dk && String(d.dk).startsWith('dg'), du = dg && String(d.dk)[2] === 'd', st = d.st;
+    if(mode === 'stage' && curStage && curStage.id === st && !!(typeof ncDG !== 'undefined' && ncDG) === !!dg){ try{ banner('Você já está aqui', this.onde(id)); }catch(_){} return; }
+    const pp = document.getElementById('ncPeerPop'); if(pp) pp.hidden = true; const op = document.getElementById('ncOnPop'); if(op) op.hidden = true;
+    this.goId = st; try{ if(mode === 'stage') goHub(); }catch(_){}
+    setTimeout(() => { try{ if(dg) ncDgStart(st, du); else startStage(st); }catch(e){} this.goId = null; }, 300);
+    try{ banner('Indo até ' + (d.nm || 'seu amigo'), this.onde(id)); }catch(_){} },
   leaveParty(){ if(!this.pty.lead) return; if(this.isLead()){ this.send('pst', {lead:this.id, mem:[]}); } else { this.send('plv', {lead:this.pty.lead, from:this.id}); } this.pty = {lead:null, mem:[]}; this.draw(); },
   onPlv(p){ if(!p || this.pty.lead !== this.id || p.lead !== this.id) return; this.pty.mem = this.pty.mem.filter(x => x !== p.from); this.send('pst', {lead:this.id, mem:this.pty.mem}); this.draw(); },
   onGo(p){ if(!p || p.st == null) return; if(!p.lead || p.lead === this.id || this.pty.lead !== p.lead || !this.pty.mem.includes(this.id)) return;   // 22/11: só segue o líder do SEU grupo
@@ -10667,11 +10693,12 @@ var ncCoop = {
     el.hidden = false; const n = this.partyN();
     const lead = this.isLead(), LM = {livre:'Livre', sorteio:'Sorteio', vez:'Revezar'};
     const h = '<div class="pt-h">Grupo · +' + ((n - 1)*5) + '% XP</div><div class="pt-loot"><span>Loot</span>' + Object.keys(LM).map(k => '<button class="pt-lb' + (this.lootModo === k ? ' on' : '') + '" data-ncloot="' + k + '"' + (lead ? '' : ' disabled') + '>' + LM[k] + '</button>').join('') + '</div>' + list.map(q => { const d = q.d, away = d.st !== (curStage && curStage.id), far = !away && !this.near(d);
-      return '<button class="pt-m' + (away ? ' away' : '') + '" data-ncpeer="' + q.id + '"><b>' + (d.nm || (CLASSES[d.cls] || {}).name || 'Herói') + ' <small>nv ' + (d.lv || 1) + '</small></b><i class="pb hp"><s style="width:' + (d.hp == null ? 100 : d.hp) + '%"></s></i><i class="pb rs' + (d.rt === 'sp' ? ' sp' : '') + '"><s style="width:' + (d.rs == null ? 100 : d.rs) + '%"></s></i>' + (away ? '<small>em outro lugar</small>' : far ? '<small>longe: sem bônus de XP</small>' : '') + '</button>'; }).join('');
+      return '<button class="pt-m' + (away ? ' away' : '') + '" data-ncpeer="' + q.id + '"><b>' + (d.nm || (CLASSES[d.cls] || {}).name || 'Herói') + ' <small>nv ' + (d.lv || 1) + '</small></b><i class="pb hp"><s style="width:' + (d.hp == null ? 100 : d.hp) + '%"></s></i><i class="pb rs' + (d.rt === 'sp' ? ' sp' : '') + '"><s style="width:' + (d.rs == null ? 100 : d.rs) + '%"></s></i>' + (away ? '<small>' + this.onde(q.id) + '</small>' : far ? '<small>longe: sem bônus de XP</small>' : '') + '</button>'; }).join('');
     if(el._h !== h){ el._h = h; el.innerHTML = h; } },
   menu(id){ const q = this.peers[id]; if(!q || !q.d) return; const d = q.d; let el = document.getElementById('ncPeerPop'); if(!el){ el = document.createElement('div'); el.id = 'ncPeerPop'; document.body.appendChild(el); }
     const inv = save.inv.filter(it => !isEquipped(it));
     el.hidden = false; el.innerHTML = '<div class="pop-bg" data-peerclose></div><div class="pop-box"><button class="pop-x" data-peerclose>✕</button><div class="eyebrow">' + (d.nm || 'Herói') + ' · ' + ((CLASSES[d.cls] || {}).name || '') + ' nv ' + (d.lv || 1) + '</div>'
+      + '<div class="peer-onde"><b>Onde está:</b> ' + this.onde(id) + '</div>' + (d.st != null && d.st >= 0 ? (this.inPty() && this.pty.mem.includes(id) ? '<button class="btn" data-ncir="' + id + '" style="width:100%;margin-top:6px">Ir até lá</button>' : '<small class="peer-onde">Chame para o grupo para poder ir junto</small>') : '')
       + '<button class="btn primary" data-trade="' + id + '" style="width:100%;margin-top:8px">⇄ Propor troca</button>'
       + '<div class="peer-sec"><b>Enviar Adena</b><small>Você tem ' + adenaTxt(save.gold) + '</small><div class="peer-row">' + [100, 1000, 10000, 100000].map(v => '<button class="btn sm" data-peergold="' + id + ':' + v + '" ' + (save.gold >= v ? '' : 'disabled') + '>' + adenaTxt(v) + '</button>').join('') + '</div></div>'
       + '<div class="peer-sec"><b>Enviar item da mochila</b>' + (inv.length ? '<div class="bgrid">' + inv.map(it => '<button class="bcell" data-peeritem="' + id + ':' + it.id + '" title="' + itemName(it) + '">' + pieceImg(it.tier, it.slot, itemCls(it), it.wtype, it.up) + '</button>').join('') + '</div>' : '<small>Nenhum item livre na mochila.</small>') + '</div>'
@@ -10784,17 +10811,33 @@ var ncCoop = {
     if(p.op === 'busy'){ try{ banner('Troca', t.nm + ' está em outra troca agora'); }catch(_){} this.tr = null; return this.trDraw(); }
     if(p.op === 'cancel'){ try{ banner('Troca cancelada', t.nm + ' fechou a troca'); }catch(_){} this.tr = null; return this.trDraw(); }
     if(p.op === 'offer'){ t.his = p.items || []; t.hisG = p.gold || 0; t.okMe = t.okHim = false; return this.trDraw(); }
-    if(p.op === 'ok'){ t.okHim = true; t.hisSig = p.sig; this.trTry(); return this.trDraw(); } },
-  trTry(){ const t = this.tr; if(!t || !t.okMe || !t.okHim) return;
+    if(p.op === 'ok'){ t.okHim = true; t.hisSig = p.sig; this.trTry(); return this.trDraw(); }
+    if(p.op === 'done'){ this.trFaz(p.sig); return; }
+    if(p.op === 'ack'){ this.trAck(p); return; } },
+  /* 29/11/2026: troca em 3 passos para nunca duplicar item. Antes, cada lado entregava sozinho: se um aceitava e depois
+     equipava (ou perdia) o item, o outro já tinha recebido e o item ficava nos dois.
+     1) o "líder" confere que ainda tem o que ofereceu e avisa "pronto"; 2) o outro entrega o que ainda tiver, recebe o do líder
+     e responde dizendo exatamente o que entregou; 3) só então o líder entrega o dele e recebe isso. Ninguém recebe o que o outro não deu. */
+  trTry(){ const t = this.tr; if(!t || !t.okMe || !t.okHim || t.fim) return;
     // a assinatura do outro é a dele vista do lado dele: mine/his trocados
     const mineSig = JSON.stringify([t.his.map(i => i.id + ':' + i.tier + i.slot), t.hisG, t.mine.map(i => i.id + ':' + i.tier + i.slot), t.mineG]);
     if(t.hisSig !== mineSig){ t.okMe = t.okHim = false; return; }
-    // entrega o meu (se ainda tenho tudo) e recebe o dele
-    if(save.gold < t.mineG || t.mine.some(i => !byId(i.id) || isEquipped(byId(i.id)))){ this.trSend('cancel'); this.tr = null; try{ banner('Troca cancelada', 'Algum item ou Adena mudou'); }catch(_){} return this.trDraw(); }
-    save.gold -= t.mineG; const ids = t.mine.map(i => i.id); save.inv = save.inv.filter(x => !ids.includes(x.id));
-    save.gold += t.hisG; t.his.forEach(i => { const it = Object.assign({}, i); it.id = save.nextId++; save.inv.push(it); });
-    persist(); try{ SFX.item(); banner('Troca feita', 'Você recebeu ' + t.his.length + ' item(ns)' + (t.hisG ? ' e ' + adenaTxt(t.hisG) : '')); }catch(_){}
-    this.tr = null; this.trDraw(); try{ if(mode === 'hub') renderHub(); }catch(_){} },
+    t.fim = performance.now(); this.trDraw();
+    setTimeout(() => { if(this.tr === t){ this.trSend('cancel'); this.tr = null; try{ banner('Troca cancelada', 'O amigo não respondeu'); }catch(_){} this.trDraw(); } }, 12000);
+    if(this.id > t.with) return;   // não sou o líder: espero o "pronto"
+    if(!this.trTem(t)){ this.trSend('cancel'); this.tr = null; try{ banner('Troca cancelada', 'Algum item ou Adena mudou'); }catch(_){} return this.trDraw(); }
+    this.trSend('done', {sig:this.trSig()}); },
+  trTem(t){ return save.gold >= t.mineG && t.mine.every(i => byId(i.id) && !isEquipped(byId(i.id))); },
+  // entrega o que eu ofereci (só o que ainda tenho) e recebe o que o outro realmente deu
+  trTroca(t, itens, ouro){ const dar = t.mine.filter(i => byId(i.id) && !isEquipped(byId(i.id))), g = Math.min(t.mineG, save.gold);
+    save.gold -= g; const ids = dar.map(i => i.id); save.inv = save.inv.filter(x => !ids.includes(x.id));
+    save.gold += ouro; itens.forEach(i => { const it = Object.assign({}, i); it.id = save.nextId++; save.inv.push(it); });
+    persist(); try{ SFX.item(); banner('Troca feita', 'Você recebeu ' + itens.length + ' item(ns)' + (ouro ? ' e ' + adenaTxt(ouro) : '')); }catch(_){}
+    this.tr = null; this.trDraw(); try{ if(mode === 'hub') renderHub(); }catch(_){} return {itens:dar, ouro:g}; },
+  trFaz(sig){ const t = this.tr; if(!t || !t.okMe || this.id < t.with) return;   // passo 2 (só o não-líder)
+    const esp = JSON.stringify([t.his.map(i => i.id + ':' + i.tier + i.slot), t.hisG, t.mine.map(i => i.id + ':' + i.tier + i.slot), t.mineG]); if(sig !== esp) return;
+    const w = t.with, deu = this.trTroca(t, t.his, t.hisG); this.send('tr', {to:w, from:this.id, op:'ack', items:deu.itens, gold:deu.ouro}); },
+  trAck(p){ const t = this.tr; if(!t || !t.fim || this.id > t.with) return; this.trTroca(t, p.items || [], p.gold || 0); },   // passo 3 (líder)
   trDraw(){ let el = document.getElementById('ncTrade'); const t = this.tr; if(!t){ if(el) el.hidden = true; return; }
     if(!el){ el = document.createElement('div'); el.id = 'ncTrade'; document.body.appendChild(el); }
     const cell = (it, sel, act) => '<button class="bcell' + (sel ? ' sel' : '') + '"' + (act ? ' data-trit="' + it.id + '"' : '') + ' title="' + itemName(it) + '">' + pieceImg(it.tier, it.slot, itemCls(it), it.wtype, it.up) + '</button>';
@@ -10817,7 +10860,7 @@ var ncCoop = {
       const others = this.list.filter(p => p.id !== this.id), pm = this.pty.mem;
       const h = (this.code ? '<div class="rh-t"><i class="' + (this.ok ? 'on' : 'off') + '"></i>Node Land · ' + (this.ok ? on.length + '/' + this.MAX : 'conectando…') + '</div><div class="rh-n">'
           + '<span class="on">' + ncName() + ' (você)' + (this.isLead() ? ' ♛' : '') + '</span>'
-          + others.map(p => '<span class="on">' + (p.nm || 'Herói') + (pm.includes(p.id) ? (this.pty.lead === p.id ? ' ♛' : ' ✓') : '') + '</span>' + (!pm.includes(p.id) && (!this.pty.lead || this.isLead() || !this.inPty()) ? '<button class="rh-inv" data-pinv="' + p.id + '">＋ grupo</button>' : '')).join('')
+          + others.map(p => '<span class="on">' + (p.nm || 'Herói') + (pm.includes(p.id) ? (this.pty.lead === p.id ? ' ♛' : ' ✓') : '') + '<small class="rh-onde">' + this.onde(p.id) + '</small></span>' + (!pm.includes(p.id) && (!this.pty.lead || this.isLead() || !this.inPty()) ? '<button class="rh-inv" data-pinv="' + p.id + '">＋ grupo</button>' : '')).join('')
           + seen.filter(n => n !== ncName()).map(n => '<span>' + n + '</span>').join('') + '</div>' + (this.inPty() ? '<button data-pleave="1">Sair do grupo</button>' : '')
           : '<div class="rh-t"><i class="off"></i>Jogando sozinho</div>')
         + '<button data-ncfr="1">Amigos · ranking</button>';
@@ -10871,6 +10914,7 @@ var ncCoop = {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pinv],[data-pacc],[data-pleave]'); if(!b) return; e.stopPropagation();
   if(b.dataset.pinv) ncCoop.invite(b.dataset.pinv); else if(b.dataset.pacc) ncCoop.accept(b.dataset.pacc); else ncCoop.leaveParty(); }, true);
 document.addEventListener('click', e => {
+  { const ir = e.target.closest('[data-ncir]'); if(ir){ ncCoop.irAte(ir.dataset.ncir); return; } }
   const pb = e.target.closest('[data-ncpeer],[data-peerclose],[data-peergold],[data-peeritem]');
   if(pb){ const d = pb.dataset, el = document.getElementById('ncPeerPop');
     if(d.ncpeer) ncCoop.menu(d.ncpeer);
@@ -10882,6 +10926,7 @@ document.addEventListener('click', e => {
   if(tb){ const d = tb.dataset, t = ncCoop.tr;
     if(d.trade){ ncCoop.trOpen(d.trade, false); return; }
     if(!t) return;
+    if(t.fim) return;   /* 29/11: já aceitou e está finalizando: não deixa mudar nada no meio */
     if(d.trx !== undefined){ ncCoop.trSend('cancel'); ncCoop.tr = null; ncCoop.trDraw(); return; }
     if(d.trok !== undefined){ t.okMe = true; ncCoop.trSend('ok', {sig:ncCoop.trSig()}); ncCoop.trTry(); ncCoop.trDraw(); return; }
     if(d.trit){ const id = +d.trit, k = t.mine.findIndex(i => i.id === id); if(k >= 0) t.mine.splice(k, 1); else { const it = byId(id); if(it) t.mine.push(Object.assign({}, it)); } }
@@ -10923,7 +10968,7 @@ setTimeout(() => { try{ if(!ncCoop.ch) ncCoop.join(NC_WORLD, false); }catch(_){}
 /* 28/11/2026 (Arnold: "no mapa não sei se alguém entrou"): na fase aparece "● N online" em cima à esquerda.
    Tocando, abre a lista de quem está no jogo agora, onde cada um está, e o botão para chamar para o grupo. */
 (function(){
-  function onde(id){ const q = ncCoop.peers[id], d = q && q.d; if(!d || performance.now() - q.t > 8000) return 'na cidade'; if(d.st == null || d.st < 0) return 'na cidade'; const s = STAGES[d.st]; return (d.dk ? 'masmorra de ' : '') + (s ? s.name : 'numa fase'); }
+  function onde(id){ return ncCoop.onde(id); }
   function lista(){ const c = ncCoop, pm = c.pty.mem || []; return (c.list || []).filter(p => p.id !== c.id); }
   function abre(){ let el = document.getElementById('ncOnPop'); if(!el){ el = document.createElement('div'); el.id = 'ncOnPop'; document.body.appendChild(el); }
     const c = ncCoop, pm = c.pty.mem || [], L = lista();
@@ -11597,6 +11642,7 @@ body.nc-l #hub>aside.panel::before,body.nc-r #hub>#rightPanel::before{transform:
 .vr-det{margin-top:10px;min-height:52px;padding:8px 12px;border-radius:12px;background:#1b2035;color:var(--mute);font-size:14px}
 .vr-act{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:-2px;z-index:2;padding:8px 0 4px;background:linear-gradient(transparent,#17163a 30%)}.vr-act .btn{flex:1;min-height:46px}
 .vr-more{margin-top:6px}
+#ncZoomBtns{position:fixed;z-index:45;display:flex;flex-direction:column;gap:6px}#ncZoomBtns[hidden]{display:none}#ncZoomBtns button{width:34px;height:34px;border-radius:50%;border:2px solid #a8741f;background:rgba(14,18,34,.88);color:#fff;font:800 20px/1 system-ui,sans-serif;padding:0;display:grid;place-items:center}
 #mmTag{align-self:flex-end;margin-top:4px;width:max-content;background:rgba(10,12,26,.85);border:1px solid #3a4166;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;white-space:nowrap;pointer-events:none}
 #mmFull{position:fixed;inset:0;z-index:40;background:rgba(6,8,18,.94);display:flex;gap:18px;padding:12px 70px 12px 16px;align-items:flex-start}
 #mmFull[hidden]{display:none}
@@ -12511,7 +12557,7 @@ html body #hub>:is(aside.panel,#rightPanel){overflow-x:hidden!important;overscro
 #ncOnline{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 118px);z-index:31;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;border:1px solid #4a5070;background:rgba(14,16,30,.82);color:#fff;font:700 11px/1.2 system-ui,sans-serif;pointer-events:auto}
 #ncOnline[hidden]{display:none}#ncOnline i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}#ncOnline i.on{background:#4ade80;box-shadow:0 0 6px #4ade80}
 #ncOnline.novo{animation:ncOnNovo 1.2s ease-out 2}@keyframes ncOnNovo{0%{transform:scale(1.25);border-color:#4ade80}100%{transform:none}}
-#ncOnPop{position:fixed;inset:0;z-index:90;display:grid;place-items:center}#ncOnPop[hidden]{display:none}
+#ncOnPop{position:fixed;inset:0;z-index:90;display:grid;place-items:center}#ncOnPop[hidden]{display:none}.h-lugar{display:block;color:#ffd27a;font-weight:800}.rh-onde{display:block;font-size:10px;color:#c8c0d8;font-weight:600}.peer-onde{display:block;margin-top:6px;color:#e8e2f4}.nc-aqui{color:#7affb0!important}
 #ncOnPop .pop-box{position:relative;width:min(420px,92vw);max-height:80vh;overflow:auto}
 #ncOnPop .on-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2a3050}#ncOnPop .on-r img{width:30px;height:30px}#ncOnPop .on-r>div{flex:1;min-width:0}
 #ncOnPop .on-r b{display:block;color:#fff;font-size:13px}#ncOnPop .on-r small{color:var(--mute);font-size:11px}
