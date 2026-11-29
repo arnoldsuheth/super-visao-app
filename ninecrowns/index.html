@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <style>/* 27/11 (Arnold): antes de carregar ficava tela branca. Fundo escuro com aviso aparece na hora */html{background:#07061a url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f2c14e%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22128%22%20y%3D%2220%22%20width%3D%2244%22%20height%3D%2276%22%20rx%3D%227%22/%3E%3Cpath%20d%3D%22M190%2040a40%2040%200%200%201%2010%2040l-6-5m6%205%206-5%22/%3E%3C/g%3E%3Ctext%20x%3D%22150%22%20y%3D%22140%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2226%22%20fill%3D%22%23f2c14e%22%20letter-spacing%3D%223%22%3ENINE%20CROWNS%3C/text%3E%3Ctext%20x%3D%22150%22%20y%3D%22172%22%20text-anchor%3D%22middle%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23cfc9e6%22%3ECarregando...%20deixe%20o%20celular%20deitado%3C/text%3E%3C/svg%3E") center/min(320px,80vw) auto no-repeat!important;min-height:100%}body{opacity:0}</style>
+<script>/* 29/11/2026 (Arnold: "veja se dá para ficar rico trapaceando"): o prêmio do dia, as missões do dia e os eventos usavam o relógio do celular.
+   Mudando a data do celular dava para pegar de novo. Agora o jogo pergunta a hora ao servidor do site e corrige o relógio do jogo inteiro.
+   Os prêmios do dia só saem depois de a hora ser conferida (precisa de internet). */
+(function(){ var D0 = window.Date, off = 0;
+  function NcDate(){ var a = arguments; if(!(this instanceof NcDate)) return new D0(D0.now() + off).toString();
+    if(a.length === 0) return new D0(D0.now() + off); return new (Function.prototype.bind.apply(D0, [null].concat([].slice.call(a))))(); }
+  NcDate.prototype = D0.prototype; NcDate.now = function(){ return D0.now() + off; }; NcDate.UTC = D0.UTC; NcDate.parse = D0.parse;
+  window.Date = NcDate; window.__ncHoraOk = false;
+  window.ncHoraSync = function(){ var t0 = D0.now(); return fetch(location.pathname + '?h=' + t0, {method:'HEAD', cache:'no-store'}).then(function(r){ var h = r.headers.get('Date'); if(!h) return;
+      var srv = D0.parse(h) + (D0.now() - t0)/2, d = srv - D0.now(); off = Math.abs(d) > 120000 ? d : 0; window.__ncHoraOk = true; }).catch(function(){}); };
+  window.ncHoraSync(); setInterval(function(){ if(!window.__ncHoraOk) window.ncHoraSync(); }, 30000); })();</script>
 <script>/* 27/11: só mostra o jogo depois que a página inteira chegou (antes aparecia pela metade com internet fraca) */document.addEventListener("DOMContentLoaded",function(){document.body.style.opacity="1"});</script>
 <script>/* 27/11/2026 (Arnold): o iPhone não deixa site travar a tela deitada. No celular o jogo roda dentro de uma moldura:
    com o celular em pé, a moldura gira o jogo (já aparece deitado); com o celular deitado, ocupa a tela normal */
@@ -3861,20 +3872,20 @@ function craftItem(t){
 }
 function statsAfter(it){ const c = Object.assign({}, it, {up:(it.up || 0) + 1}); return itemStats(c); }
 function upHTML(){
-  let h = `<p class="lede">Evolua a peça de <b>+1 até +12</b>. Cada nível dá <b>+8%</b> (e no mínimo +2 de ataque, +1 de defesa e +6 de vida) na peça. <b>+1 a +3</b>: só Adena, sempre dá certo. <b>+4 em diante</b>: Adena + <b>Lesser Blue</b> (até Grade A) ou <b>Lesser Gold</b> (Grade S): 4 no +4, 6 no +5, até 35 no +12. Se falhar: <b>+4 e +5</b> não perde nada, <b>+6 e +7</b> cai 1 nível, <b>do +8 em diante</b> a peça quebra e vira material.</p>` + forgeItems();
+  let h = `<p class="lede">Evolua a peça de <b>+1 até +12</b>. Cada nível dá <b>+8%</b> (e no mínimo +2 de ataque, +1 de defesa e +6 de vida) na peça. <b>+1 a +3</b>: só Adena, sempre dá certo. <b>+4 em diante</b>: Adena + <b>Lesser Blue</b> (até Grade A) ou <b>Lesser Gold</b> (Grade S): 4 no +4, 6 no +5, até 35 no +12. Se falhar no <b>+4 e +5</b>, não perde nada. <b>Do +6 em diante</b>, é sorte: boa sorte, ferreiro.</p>` + forgeItems();
   const it = byId(forgeSel); if(!it) return h + '<div class="empty">Nenhuma peça para evoluir.</div>';
   ensureSk(it); const T = TIERS[it.tier];
   if(it.up >= NC_UP_MAX) return h + `<div class="fpanel" style="--tc:${T.css}"><div class="big">${itemName(it)}</div><div class="istat">Esta peça já está no máximo (+12).</div></div>`;
   const U = UPG[it.up + 1], UM = U.m ? ncUpMat(it) : null, cost = upCost(it), need = UM ? (U.q || 1) : 0, have = UM ? (save.mats[UM] || 0) : 0, ok = have >= need && save.gold >= cost, risky = U.lose || U.brk || U.brkAll;
   const prot = (U.lose && forgeOpt.selo && save.mats.selo > 0) || (U.brk && !U.lose && forgeOpt.bencao && save.mats.bencao > 0);
-  const confirmNow = risky && !prot && forgeConfirm === it.id;
+  const confirmNow = false;   /* 29/11/2026 (Arnold): quebrar tem que ser surpresa: sem aviso nem confirmação. A chance continua sendo sorteio de verdade */
   return h + `<div class="fpanel evo" style="--tc:${T.css}">
     <div class="evrow">${itemImg(it, 'ps-big')}<div style="display:grid;gap:6px">
       <div class="big">${itemName(it)} <span class="up">→ +${it.up + 1}</span></div>
       <div class="cmp"><div><div class="eyebrow">Agora</div>${statText(itemStats(it))}</div><div><div class="eyebrow">Depois</div><b>${statText(statsAfter(it))}</b></div></div>
       <div class="pbar"><i style="width:${it.up/NC_UP_MAX*100}%"></i><span>+${it.up} de +${NC_UP_MAX}</span></div></div></div>
     <div class="row"><span class="pill ok">Chance ${Math.round(upChance(it)*100)}%</span>${UM ? `<span class="pill">${MATS[UM].n}: ${have}/${need}</span>` : ''}<span class="pill">${adenaTxt(cost)}</span></div>
-    <div class="istat">${upRisk(U)}.</div>
+    ${risky ? '' : `<div class="istat">${upRisk(U)}.</div>`}
     <div class="row">${false ? `<button class="chipb" data-fopt="selo" aria-pressed="${forgeOpt.selo}">Usar Selo de Ferreiro se falhar (${save.mats.selo || 0})</button>` : ''}${false ? `<button class="chipb" data-fopt="bencao" aria-pressed="${forgeOpt.bencao}">Usar Bênção da Bigorna se rachar (${save.mats.bencao || 0})</button>` : ''}</div>
     <button class="btn ${ok ? 'primary' : ''} ${confirmNow ? 'warnb' : ''}" data-fup="${it.id}" ${ok ? '' : 'disabled'}>${!ok ? (have < need ? 'Falta ' + MATS[UM].n : 'Falta Adena') : confirmNow ? (U.brkAll ? 'Confirmar: a peça pode QUEBRAR' : 'Confirmar: a peça pode perder nível') : 'Evoluir'}</button></div>`;
 }
@@ -6262,7 +6273,7 @@ function mmIco(g, t, x, y, s){ if((t === 'ch' || t === 'q') && window.ncMapGlyph
   else if(t === 'tomb'){ g.fillStyle = '#ffd36a'; g.fillRect(-2.4, -4.4, 4.8, 8.8); g.fillStyle = '#d0202a'; g.fillRect(-1.4, -3.4, 2.8, 6.8); }
   g.restore(); }
 function mmPeers(g, s){ try{ for(const k in ncCoop.peers){ const q = ncCoop.peers[k], d = q.d; if(!d || !curStage || d.st !== curStage.id || d.x == null) continue;
-  const x = mmX(d.x), y = mmY(d.z), mo = window.NC_MM_AMIGO || 'a', nm = String(d.nm || '?').trim(), cor = '#3ad0ff';
+  const x = mmX(d.x), y = mmY(d.z), mo = window.NC_MM_AMIGO || 'b',   /* 29/11/2026: Arnold escolheu B (setinha verde com o nome) */ nm = String(d.nm || '?').trim(), cor = '#3ad0ff';
   if(mo === 'b'){ g.save(); g.translate(x, y); g.rotate(Math.PI - (d.f || 0)); g.fillStyle = '#4ade80'; g.strokeStyle = '#fff'; g.lineWidth = 1.6*s; g.beginPath(); g.moveTo(0, -7*s); g.lineTo(5*s, 5*s); g.lineTo(0, 2.5*s); g.lineTo(-5*s, 5*s); g.closePath(); g.stroke(); g.fill(); g.restore(); }
   else { const r = 5.2*s; g.fillStyle = mo === 'c' ? '#ff9a2a' : cor; g.strokeStyle = '#fff'; g.lineWidth = 1.8*s; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
     g.fillStyle = '#0a1020'; g.font = '800 ' + (7*s) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm.charAt(0).toUpperCase(), x, y + .4*s); }
@@ -7598,7 +7609,7 @@ function ncDailyState(){ const D = save.daily = save.daily || {last:'', day:0}, 
 window.ncDaily = open => { let el = document.getElementById('ncDaily'); if(!el){ el = document.createElement('div'); el.id = 'ncDaily'; el.className = 'ncPop'; el.hidden = true; document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('button'); if(!b){ if(e.target === el && performance.now() - (el._t || 0) > 900) window.ncDaily(false); return; }   /* 23/11: o toque que fecha a abertura não fecha mais o prêmio junto */
       if(b.dataset.ndx !== undefined){ window.ncDaily(false); return; }
-      if(b.dataset.ndget !== undefined){ const S = ncDailyState(); if(!S.can) return; const pz = ncDailyPrize(S.next); pz.f(); S.D.last = S.today; S.D.day = S.next; persist();
+      if(b.dataset.ndget !== undefined){ if(!window.__ncHoraOk){ try{ banner('Conferindo a hora', 'Precisa de internet para pegar o prêmio do dia'); window.ncHoraSync(); }catch(_){} return; } const S = ncDailyState(); if(!S.can) return; const pz = ncDailyPrize(S.next); pz.f(); S.D.last = S.today; S.D.day = S.next; persist();
         try{ SFX.drop(); banner('Prêmio do dia ' + S.next, pz.t, 'gold'); }catch(_){} ncTitleCheck(); try{ renderHub(); }catch(_){} draw(); } }); }
   const draw = () => { const S = ncDailyState(); let h = '<div class="nf-box"><div class="nf-hd"><h2>PRÊMIO DO DIA</h2><button class="nf-x" data-ndx aria-label="Fechar">×</button></div><p class="nf-lede">Entre todo dia seguido: o prêmio cresce. Se pular um dia, volta para o dia 1.</p><div class="nd-grid">';
     for(let n = 1; n <= 28; n++){ const st = n < S.next || (!S.can && n === S.next) ? 'ok' : n === S.next ? 'hoje' : ''; h += '<div class="nd-c ' + st + (ncDailyPrize(n).x2 ? ' x2' : '') + '"><b>' + n + '</b><span>' + ncDailyPrize(n).t + '</span></div>'; }
@@ -9816,7 +9827,7 @@ $('#rightPanel').addEventListener('click', e => {
   if(d.fopt){ forgeOpt[d.fopt] = !forgeOpt[d.fopt]; renderHub(); return; }
   const fit = byId(forgeSel);
   if(d.fup && fit){ const U = UPG[(fit.up || 0) + 1]; const prot = U && ((U.lose && forgeOpt.selo && save.mats.selo > 0) || (U.brk && !U.lose && forgeOpt.bencao && save.mats.bencao > 0));
-    if(U && (U.lose || U.brk || U.brkAll) && !prot && forgeConfirm !== fit.id){ forgeConfirm = fit.id; renderHub(); return; }
+    /* 29/11: sem o toque de confirmação: evolui direto (surpresa) */
     forgeConfirm = 0; const m = tryUpgrade(fit); if(m){ banner(m[0], m[1], m[2]); } ncBagRefresh(); return; }
   if(d.cslot){ craftSlot = d.cslot; renderHub(); return; }
   if(d.cgr !== undefined){ craftGr = +d.cgr; renderHub(); return; }
@@ -9834,6 +9845,7 @@ $('#rightPanel').addEventListener('click', e => {
   if(d.buypot){ const pp = NC_POT_P, k = d.buypot === 'hp' ? 'potions' : 'potRes', q = Math.min(+d.q || 1, Math.floor(save.gold/pp)); if(q > 0){ save.gold -= pp*q; save[k] = (save[k] || 0) + q; SFX.coin(); persist(); } renderHub(); return; }
   if(d.evbuy){ const E = curEvent(), p = shopPrice(60); if(E && save.coins >= p && !save.evBought[evKey()] && ncRoom(shopSlot)){ save.coins -= p; save.evBought[evKey()] = 1; const t = clamp(Math.round(gearPower()) - 1, 1, CFG.shopMaxTier); buyPiece(t, 'ev:' + E.id); } renderHub(); return; }
   if(d.fragx !== undefined){ const t = +d.fragx, need = CFG.frag[t]; if(need && (save.frags[t] || 0) >= need && ncRoom(shopSlot)){ save.frags[t] -= need; buyPiece(t); } ncBagRefresh(); return; }
+  if(d.diaclaim && !window.__ncHoraOk){ try{ banner('Conferindo a hora', 'Precisa de internet para receber a missão do dia'); window.ncHoraSync(); }catch(_){} return; }
   if(d.diaclaim){ const L = ncDiaState(), r = L.find(o => o.m.id === d.diaclaim); if(r && !r.x.ok && r.cur >= r.m.g){ r.x.ok = true; giveCoins(r.m.mr); persist(); SFX.level(); banner('Missão do dia completa', '+' + r.m.mr + ' Moedas Reais', 'gold'); } renderHub(); return; }
   if(d.mclaim){ const m = MISSIONS.find(x => x.id === d.mclaim), p = mProg(m); if(p.cur >= p.goal){ grantRw(m.rw(p.q.lvl)); p.q.lvl++; delete p.q.base; delete p.q.tgt; persist(); SFX.level(); banner('Missão concluída: ' + m.n, rwText(m.rw(p.q.lvl - 1))); } renderHub(); return; }
   if(d.seq){ const q = seqState(); if(q.cur >= q.goal){ const rw = seqReward(q.q.lvl, q.q.step); grantRw(rw); q.q.step++; if(q.q.step >= SEQ.length){ q.q.step = 0; q.q.lvl++; } delete q.q.base; persist(); SFX.level(); banner('Campanha das Coroas', rwText(rw)); } renderHub(); return; }
