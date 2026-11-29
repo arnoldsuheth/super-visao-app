@@ -6207,25 +6207,55 @@ setInterval(() => { try{ const st = mode === 'stage', pa = document.getElementBy
   const esc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); const h = L.map(m => '<p><b>' + esc(m.nm) + ':</b> ' + esc(m.tx) + '</p>').join('<br>'); if(ct._h !== h){ ct._h = h; ct.innerHTML = h; }
   /* 29/11/2026 (Arnold): na fase, o chat é uma bolinha ao lado do Menu e as mensagens (e a caixa de escrever) ficam embaixo, no meio */
   const cbt = ch && ch.querySelector('.ch-b'), mb = document.querySelector('.nc-hb [data-hb="menu"]');
-  if(ch && cbt){ if(st && mb && mb.getClientRects().length){ const r = mb.getBoundingClientRect(); ch.classList.add('nc-chm');
+  if(ch && cbt && !cbt.classList.contains('nc-solto')){ if(st && mb && mb.getClientRects().length){ const r = mb.getBoundingClientRect(); ch.classList.add('nc-chm');
       cbt.style.left = Math.round(r.left - 44) + 'px'; cbt.style.top = Math.round(r.top + r.height/2 - 19) + 'px';
       ch.style.left = Math.round(Math.max(8, innerWidth/2 - ch.offsetWidth/2)) + 'px'; }
     else { ch.classList.remove('nc-chm'); cbt.style.left = cbt.style.top = ''; ch.style.left = ''; } }
-  if(!st){ document.body.classList.remove('nc-topo'); [on, pa].forEach(e => { if(e){ e.style.top = ''; e.style.left = ''; e.style.maxHeight = ''; } }); return; }
+  if(!st){ document.body.classList.remove('nc-topo'); [on, pa].forEach(e => { if(e && !e.classList.contains('nc-solto')){ e.style.top = ''; e.style.left = ''; e.style.maxHeight = ''; } }); return; }
   const hl = document.querySelector('#hud .hud-l'); if(!hl) return; let y = hl.getBoundingClientRect().bottom + 4;
   const baixa = innerHeight < 430, hb = document.querySelector('#hud .hud-l .bar.hp');
   document.body.classList.toggle('nc-topo', baixa && st);
   if(baixa && hb){   // tela baixa (celular deitado): online e grupo no espaço vazio do topo, entre as barras e o Menu
     const r = hb.getBoundingClientRect(), x = Math.round(r.right + 10); let yt = Math.round(r.top);
     if(on && !on.hidden && on.getClientRects().length){ on.style.left = x + 'px'; on.style.top = yt + 'px'; yt += on.offsetHeight + 3; }
-    if(pa && !pa.hidden){ pa.style.left = x + 'px'; pa.style.top = yt + 'px'; pa.style.maxHeight = Math.max(40, Math.round(innerHeight*.42 - yt)) + 'px'; pa.style.overflow = 'hidden'; }
+    if(pa && !pa.hidden && !pa.classList.contains('nc-solto')){ pa.style.left = x + 'px'; pa.style.top = yt + 'px'; pa.style.maxHeight = Math.max(40, Math.round(innerHeight*.42 - yt)) + 'px'; pa.style.overflow = 'hidden'; }
     return; }
-  [on, pa].forEach(e => { if(e) e.style.left = ''; });
+  [on, pa].forEach(e => { if(e && !e.classList.contains('nc-solto')) e.style.left = ''; });
   if(on && !on.hidden && on.getClientRects().length){ on.style.top = Math.round(y) + 'px'; y += on.offsetHeight + 4; }
   const jz = document.getElementById('joy'), cb = ch && ch.querySelector('.ch-b'); let lim = innerHeight;
   [jz, cb].forEach(e => { if(e && e.getClientRects().length){ const r = e.getBoundingClientRect(); if(r.left < 220) lim = Math.min(lim, r.top - 4); } });
-  if(pa && !pa.hidden){ pa.style.top = Math.round(y) + 'px'; pa.style.maxHeight = Math.max(30, Math.round(lim - y)) + 'px'; pa.style.overflow = 'hidden'; } }catch(_){} }, 250);
+  if(pa && !pa.hidden && !pa.classList.contains('nc-solto')){ pa.style.top = Math.round(y) + 'px'; pa.style.maxHeight = Math.max(30, Math.round(lim - y)) + 'px'; pa.style.overflow = 'hidden'; } }catch(_){} }, 250);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#ncParty.st .pt-loot span'); if(t){ e.stopPropagation(); document.getElementById('ncParty').classList.toggle('lootab'); } }, true);
+/* 29/11/2026 (Arnold): o chat, o sino e o grupo são flutuantes: segure 1 segundinho e arraste para onde quiser; o lugar fica salvo
+   (um para a cidade e outro para a fase). Toque 2 vezes rápido para voltar ao lugar de sempre. O grupo fica pequeno e abre ao tocar. */
+const NC_MOV = [['chat', '#ncChat .ch-b'], ['sino', '#ncBell'], ['grupo', '#ncParty']];
+const ncMovKey = k => k + (mode === 'stage' ? 'F' : 'H');
+let ncArr = null;
+document.addEventListener('pointerdown', e => { if(!e.target.closest) return; for(const [k, q] of NC_MOV){ const el = document.querySelector(q); if(!el || !el.contains(e.target)) continue;
+    const r = el.getBoundingClientRect(); ncArr = {k, el, x0:e.clientX, y0:e.clientY, dx:e.clientX - r.left, dy:e.clientY - r.top, on:false, id:e.pointerId};
+    ncArr.tm = setTimeout(() => { if(!ncArr) return; ncArr.on = true; el.classList.add('nc-arrastando'); try{ navigator.vibrate && navigator.vibrate(15); }catch(_){} }, 450); return; } }, true);
+document.addEventListener('pointermove', e => { const a = ncArr; if(!a || e.pointerId !== a.id) return;
+  if(!a.on){ if(Math.hypot(e.clientX - a.x0, e.clientY - a.y0) > 12){ clearTimeout(a.tm); ncArr = null; } return; }
+  e.preventDefault(); e.stopPropagation(); const el = a.el; el.classList.add('nc-solto');
+  el.style.left = clamp(e.clientX - a.dx, 0, innerWidth - el.offsetWidth) + 'px'; el.style.top = clamp(e.clientY - a.dy, 0, innerHeight - el.offsetHeight) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; }, {capture:true, passive:false});
+const ncArrFim = e => { const a = ncArr; if(!a || (e && e.pointerId !== a.id)) return; clearTimeout(a.tm); ncArr = null; if(!a.on) return; a.el.classList.remove('nc-arrastando'); window.__ncArrT = performance.now();
+  const r = a.el.getBoundingClientRect(); save.uiPos = save.uiPos || {}; save.uiPos[ncMovKey(a.k)] = {x:+(r.left/innerWidth).toFixed(4), y:+(r.top/innerHeight).toFixed(4)}; persist(); };
+document.addEventListener('pointerup', ncArrFim, true); document.addEventListener('pointercancel', ncArrFim, true);
+let ncMovTap = {k:'', t:0};
+document.addEventListener('click', e => { if(performance.now() - (window.__ncArrT || 0) < 800){ e.stopPropagation(); e.preventDefault(); return; }   // soltou depois de arrastar: não conta como toque
+  if(!e.target.closest) return; for(const [k, q] of NC_MOV){ const el = document.querySelector(q); if(!el || !el.contains(e.target)) continue; const key = ncMovKey(k), t = performance.now();
+    if(ncMovTap.k === key && t - ncMovTap.t < 650 && save.uiPos && save.uiPos[key]){ delete save.uiPos[key]; persist(); el.classList.remove('nc-solto'); ['left','top','right','bottom'].forEach(z => el.style[z] = ''); ncMovTap = {k:'', t:0}; try{ banner('Voltou ao lugar de sempre', ''); }catch(_){} return; }
+    ncMovTap = {k:key, t}; if(k === 'grupo' && e.target.closest('.pt-h')){ el.classList.toggle('aberto'); e.stopPropagation(); } return; } }, true);
+setInterval(() => { try{ const U = save.uiPos || {}; for(const [k, q] of NC_MOV){ const el = document.querySelector(q); if(!el || (ncArr && ncArr.el === el && ncArr.on)) continue; const P0 = U[ncMovKey(k)];
+    if(!P0){ if(el.classList.contains('nc-solto')){ el.classList.remove('nc-solto'); ['left','top','right','bottom'].forEach(z => el.style[z] = ''); } continue; }
+    el.classList.add('nc-solto'); el.style.left = Math.round(clamp(P0.x*innerWidth, 0, innerWidth - el.offsetWidth)) + 'px'; el.style.top = Math.round(clamp(P0.y*innerHeight, 0, innerHeight - el.offsetHeight)) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; } }catch(_){} }, 250);
+/* 29/11/2026 (Arnold: "tem botões que as palavras estão para fora"): se o texto não cabe no botão, a letra diminui até caber (no próprio aparelho, que tem a sua letra) */
+function ncCabe(){ try{ document.querySelectorAll('button,.btn,.chip,.chipb,[role=button]').forEach(b => { if(!b.getClientRects().length) return; const br = b.getBoundingClientRect(); if(br.width < 20) return;
+    const L = [b, ...b.querySelectorAll('span,b,small,em')].filter(e => e.childElementCount === 0 && (e.textContent || '').trim().length > 1);
+    for(const e of L){ const k = e.textContent + '|' + Math.round(br.width); if(e._cabe === k) continue; e._cabe = k; let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
+      const sai = () => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > br.right + 1 || r.left < br.left - 1; };
+      while(sai() && fs > 8 && n++ < 14){ fs -= .5; e.style.fontSize = fs + 'px'; e.style.letterSpacing = '0'; } } }); }catch(_){} }
+setInterval(ncCabe, 900);
 function setZoom(i, announce){ if(save.zoom === NC_CAM_FIX){ const lv = save.closeLv ?? 1; if(i > NC_CAM_FIX) ncCamLv(lv + 1, announce); else if(i < NC_CAM_FIX) ncCamLv(lv - 1, announce); else applyZoom(); return; } i = NC_CAM_FIX;
   const was = (ZOOMS[save.zoom] || {}).close;
   if(COARSE && i > NC_ZOOM_MAX_CEL) i = (save.zoom >= NC_ZOOM_MAX_CEL ? 0 : NC_ZOOM_MAX_CEL);
@@ -7447,7 +7477,8 @@ function ncFestMesh(k, R){ const g = new T.Group(), red = ncFestMat(0x9e1424), w
   }
   g.traverse(o => { if(o.isMesh){ o.castShadow = false; o.userData.ncFest = 1; } }); return g; }
 /* Prende na cabeça do herói: acha o osso da cabeça e o tamanho da cabeça pela malha */
-function ncFestApply(h){ try{ if(!h || !h.root) return; (h.festObjs || []).forEach(o => { if(o.parent) o.parent.remove(o); }); h.festObjs = [];
+const NC_FEST_H = new Set();
+function ncFestApply(h){ try{ if(!h || !h.root) return; NC_FEST_H.add(h); (h.festObjs || []).forEach(o => { if(o.parent) o.parent.remove(o); }); h.festObjs = [];
   const F = ncFestSave(), want = ['cabeca', 'rosto', 'pescoco'].map(l => F.on[l]).filter(k => k && F.own[k] && NC_FEST[k]); if(!want.length) return;
   const cab = F.on.cabeca && F.own[F.on.cabeca];
   if(cab){ (h.headwear || []).forEach(m => m.visible = false); ((h.armor && h.armor.helmet) || []).forEach(m => m.visible = false); if(h.mx && h.mx.m) h.mx.m.traverse(m => { if(m.isMesh && /_Helmet$|_Hat$/.test(m.name)) m.visible = false; }); }   // o gorro/chifre fica no lugar do chapéu e do elmo (só a aparência)
@@ -7462,6 +7493,10 @@ function ncFestApply(h){ try{ if(!h || !h.root) return; (h.festObjs || []).forEa
     const sa = new T.Vector3(); anchor.getWorldScale(sa); holder.scale.setScalar(1/(sa.x || 1)); h.festObjs.push(holder); });
   }catch(e){ console.warn('festivo', e); } }
 applyGear = (f => function(h){ const r = f.apply(this, arguments); ncFestApply(h); return r; })(applyGear);
+/* 29/11/2026 (Arnold: "o gorro fica estático e vai para trás da cabeça quando o boneco corre"): o gorro era colocado antes do boneco 3D
+   terminar de carregar e ficava preso no corpo. Agora, quando o boneco carrega (ou troca), o gorro passa para o osso da cabeça e acompanha. Vale para todos. */
+setInterval(() => { try{ for(const h of NC_FEST_H){ if(!h.root || !h.root.parent){ h._festOff = (h._festOff || 0) + 1; if(h._festOff > 20) NC_FEST_H.delete(h); continue; } h._festOff = 0;
+  const hd = h.mx && h.mx.bones && h.mx.bones.head; if(hd && h.festObjs && h.festObjs.length && h.festObjs[0].parent !== hd) ncFestApply(h); } }catch(_){} }, 700);
 /* Fotos dos itens para a loja */
 const ncFestThumbU = {};
 function ncFestThumb(k){ if(ncFestThumbU[k]) return ncFestThumbU[k]; try{ if(!iconSc) iconSetup(); const sc = new T.Scene(); iconSc.children.filter(o => o.isLight).forEach(o => sc.add(o.clone()));
@@ -12606,7 +12641,7 @@ html body #hub>:is(aside.panel,#rightPanel){overflow-x:hidden!important;overscro
    sem nada em cima do joystick; o chat mostra só as 2 últimas mensagens, no meio do topo, e some sozinho */
 #ncChatTop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:29;max-width:46vw;pointer-events:none;font:600 12px/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000;text-align:center}
 #ncChatTop[hidden]{display:none}#ncChatTop p{margin:1px 0;background:rgba(8,8,20,.55);border-radius:8px;padding:1px 8px;display:inline-block}#ncChatTop b{color:#ffd36a}
-#ncChat.st:not(.open) .ch-log{display:none}#ncChat.nc-chm{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(340px,56vw)}#ncChat.nc-chm .ch-b{position:fixed;z-index:41;margin:0;background:rgba(20,16,44,.9);border:1px solid #8a78e0}#ncChat.nc-chm .ch-log{text-align:center}body.nc-topo #ncParty.st .pt-h{display:none}body.nc-topo .nc-me{display:none!important}body.nc-topo #ncParty.st{max-width:140px}
+#ncChat.st:not(.open) .ch-log{display:none}.nc-solto{position:fixed!important;z-index:46!important;transform:none!important}#ncChat .ch-b.nc-solto{margin:0}.nc-arrastando{outline:2px dashed #ffd36a;outline-offset:3px;opacity:.9}#ncParty:not(.aberto) .pt-loot,#ncParty:not(.aberto) .pt-m{display:none!important}#ncParty .pt-h{pointer-events:auto;cursor:pointer;display:inline-block!important;background:rgba(20,16,44,.85);border:1px solid #8a78e0;border-radius:12px;padding:5px 10px}#ncParty .pt-h::after{content:' ▾'}#ncParty.aberto .pt-h::after{content:' ▴'}#ncChat.nc-chm{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(340px,56vw)}#ncChat.nc-chm .ch-b{position:fixed;z-index:41;margin:0;background:rgba(20,16,44,.9);border:1px solid #8a78e0}#ncChat.nc-chm .ch-log{text-align:center}body.nc-topo .nc-me{display:none!important}body.nc-topo #ncParty.st{max-width:140px}
 #ncParty.st .pt-loot .pt-lb:not(.on){display:none}#ncParty.st.lootab .pt-loot .pt-lb:not(.on){display:inline-block}#ncParty.st .pt-loot span{cursor:pointer;text-decoration:underline dotted}#ncOnline i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}#ncOnline i.on{background:#4ade80;box-shadow:0 0 6px #4ade80}
 #ncOnline.novo{animation:ncOnNovo 1.2s ease-out 2}@keyframes ncOnNovo{0%{transform:scale(1.25);border-color:#4ade80}100%{transform:none}}
 #ncOnPop{position:fixed;inset:0;z-index:90;display:grid;place-items:center}#ncOnPop[hidden]{display:none}.h-lugar{display:block;color:#ffd27a;font-weight:800}.rh-onde{display:block;font-size:10px;color:#c8c0d8;font-weight:600}.peer-onde{display:block;margin-top:6px;color:#e8e2f4}.nc-aqui{color:#7affb0!important}
