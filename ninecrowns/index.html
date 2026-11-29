@@ -1517,8 +1517,9 @@ function skDots(it){ ensureSk(it); if(!it.sk.length) return '';
 const ncUpMat = it => GR_OF[it.tier] >= 5 ? 'lgold' : 'lblue';
 /* 28/11/2026 (Arnold: "muito difícil passar do +4"): chance maior, menos Lesser, e só QUEBRA do +8 em diante.
    +4 a +5: falhar não perde nada · +6 a +7: falhar cai 1 nível (o Selo segura) · +8 a +12: falhar quebra a peça */
-const UPG = [null, {p:1},{p:1},{p:1}].concat([[.95,4],[.88,6],[.8,8],[.72,10],[.6,14],[.5,18],[.4,22],[.32,28],[.25,35]].map(([p, q], i) => {
-  const nx = i + 4, U = {p, m:'lgold', q}; if(nx >= 8) U.brkAll = 1; else if(nx >= 6) U.lose = 1; return U; }));
+/* 29/11/2026 (Arnold: "resolver de uma vez por todas"): a peça NUNCA quebra e NUNCA cai de nível. Se falhar, perde só a Adena e o material
+   e continua no mesmo nível. Chances "bem maiores" (escolha dele): +4 100 · +5 95 · +6 90 · +7 85 · +8 78 · +9 70 · +10 60 · +11 52 · +12 45. */
+const UPG = [null, {p:1},{p:1},{p:1}].concat([[1,4],[.95,6],[.9,8],[.85,10],[.78,14],[.7,18],[.6,22],[.52,28],[.45,35]].map(([p, q]) => ({p, m:'lgold', q})));
 const upCost = it => Math.round(NC_ECON*40*((it.up || 0) + 1)*Math.pow(1.35, it.tier));
 const upChance = it => Math.min(1, UPG[(it.up || 0) + 1].p + (it.fp || 0) + (evFx().up || 0));
 function upRisk(U){ return U.brkAll ? 'Se falhar: a peça QUEBRA e vira material' : U.brk ? `Se falhar: ${Math.round(U.brk*100)}% de chance de rachar e voltar para +10 (a peça nunca é destruída)` : U.lose ? `Se falhar: perde ${U.lose} nível${U.lose > 1 ? 'is' : ''}` : U.p < 1 ? 'Se falhar: nada se perde' : 'Sucesso garantido'; }
@@ -3913,7 +3914,7 @@ function craftItem(t){
 }
 function statsAfter(it){ const c = Object.assign({}, it, {up:(it.up || 0) + 1}); return itemStats(c); }
 function upHTML(){
-  let h = `<p class="lede">Evolua a peça de <b>+1 até +12</b>. Cada nível dá <b>+8%</b> (e no mínimo +2 de ataque, +1 de defesa e +6 de vida) na peça. <b>+1 a +3</b>: só Adena, sempre dá certo. <b>+4 em diante</b>: Adena + <b>Lesser Blue</b> (até Grade A) ou <b>Lesser Gold</b> (Grade S): 4 no +4, 6 no +5, até 35 no +12. Se falhar no <b>+4 e +5</b>, não perde nada. <b>Do +6 em diante</b>, é sorte: boa sorte, ferreiro.</p>` + forgeItems();
+  let h = `<p class="lede">Evolua a peça de <b>+1 até +12</b>. Cada nível dá <b>+8%</b> (e no mínimo +2 de ataque, +1 de defesa e +6 de vida) na peça. <b>+1 a +3</b>: só Adena, sempre dá certo. <b>+4 em diante</b>: Adena + <b>Lesser Blue</b> (até Grade A) ou <b>Lesser Gold</b> (Grade S): 4 no +4, 6 no +5, até 35 no +12. Se falhar, a peça <b>não quebra nem cai de nível</b>: perde só a Adena e o material. Cada falha dá +3% de chance na próxima.</p>` + forgeItems();
   const it = byId(forgeSel); if(!it) return h + '<div class="empty">Nenhuma peça para evoluir.</div>';
   ensureSk(it); const T = TIERS[it.tier];
   if(it.up >= NC_UP_MAX) return h + `<div class="fpanel" style="--tc:${T.css}"><div class="big">${itemName(it)}</div><div class="istat">Esta peça já está no máximo (+12).</div></div>`;
