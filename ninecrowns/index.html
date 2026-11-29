@@ -3384,27 +3384,57 @@ function hubDeco(t){   // enfeites simples em volta do pedestal (poucos objetos:
     ring(3, 7.5, (x, z) => { box(.3,2,.3,mat(0x2a2a24),x,1,z,scene); flame(x, 2.2, z, 0xb070ff, 0x7a2ad8); });
     tree(-6, -9, 4, 0x1e2a1a); tree(6, -10, 4.5, 0x1e2a1a); }
 }
+/* 29/11/2026 (Arnold: "o fundo está feio"; "a tela deve ser estática, com o personagem podendo virar e os itens de Natal vivos"):
+   cidade nova = fundo pintado (céu, castelo, montanhas e névoa) + chão que some na névoa, câmera parada na altura dos olhos,
+   herói em pé no chão (sem palco), sem zoom. Desligado (NC_HUB2 = false) até o Arnold aprovar a foto. */
+let NC_HUB2 = false, NC_HUB2_V = 'noite';
+const NC_HUB2_COR = {tarde:{fog:0x8a5a7a, chao:0x5a4058}, noite:{fog:0x2a3e66, chao:0x2e3c58}, mistico:{fog:0x4a2a62, chao:0x3a2a4e}};
+const ncPintaFundo = (function(v){ const c=document.createElement('canvas'); c.width=1600; c.height=800; const g=c.getContext('2d');
+ const P={tarde:{ceu:['#2a1e4a','#a0507a','#f0a868'],sol:'#ffd890',m1:'#5a3a5e',m2:'#3a2846',m3:'#24182e',nev:'rgba(255,190,150,.35)',luz:'#ffcc88'},
+          noite:{ceu:['#070b1e','#14234a','#2c4a7a'],sol:'#e8f0ff',m1:'#22325a',m2:'#172440',m3:'#0d1428',nev:'rgba(140,170,255,.25)',luz:'#9ab8ff'},
+          mistico:{ceu:['#0e0718','#3a1450','#7a3a8a'],sol:'#ffb0ff',m1:'#3a2050',m2:'#26143a',m3:'#160a24',nev:'rgba(200,120,255,.28)',luz:'#e0a0ff'}}[v];
+ let gr=g.createLinearGradient(0,0,0,800); gr.addColorStop(0,P.ceu[0]); gr.addColorStop(.55,P.ceu[1]); gr.addColorStop(.8,P.ceu[2]); g.fillStyle=gr; g.fillRect(0,0,1600,800);
+ if(v!=='tarde'){ for(let i=0;i<260;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*.8)+')'; g.fillRect(Math.random()*1600,Math.random()*420,1.6,1.6);} }
+ const so=g.createRadialGradient(1060,360,10,1060,360,260); so.addColorStop(0,P.sol); so.addColorStop(.15,P.sol+'cc'); so.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=so; g.fillRect(700,80,720,560);
+ const serra=(y,a,cor,seed)=>{ g.fillStyle=cor; g.beginPath(); g.moveTo(0,800); let s=seed; for(let x=0;x<=1600;x+=40){ s=(s*9301+49297)%233280; g.lineTo(x,y-(s/233280)*a-Math.sin(x/170+seed)*a*.4);} g.lineTo(1600,800); g.fill(); };
+ serra(520,150,P.m1,3);
+ g.fillStyle=P.m2; const cx=520; g.fillRect(cx-90,380,180,200); [[-110,300,40],[ -20,250,46],[80,320,36],[150,350,30]].forEach(([dx,y,w])=>{ g.fillRect(cx+dx,y,w,300); g.beginPath(); g.moveTo(cx+dx-8,y); g.lineTo(cx+dx+w/2,y-60); g.lineTo(cx+dx+w+8,y); g.fill(); });
+ g.fillStyle=P.luz; [[cx-60,430],[cx+10,300],[cx+40,450],[cx+95,380]].forEach(([x,y])=>g.fillRect(x,y,8,12));
+ serra(600,90,P.m2,7); 
+ const nv=g.createLinearGradient(0,520,0,700); nv.addColorStop(0,'rgba(0,0,0,0)'); nv.addColorStop(1,P.nev); g.fillStyle=nv; g.fillRect(0,480,1600,240);
+ serra(690,60,P.m3,11); g.fillStyle=P.m3; g.fillRect(0,690,1600,110);
+ const t=new T.CanvasTexture(c); return t; });
 function buildHub(){
   disposeScene();
   setScene(new T.Scene());
   LAY = null; GRID = null;
   const t = (HUB_THEME_ON || window.__ncThemes) ? (HUB_THEMES[save.cls] || HUB_THEMES.warrior) : HUB_CLASSIC; hubTheme = save.cls;
-  scene.fog = new T.Fog(C(t.fog), 14, 40);
+  if(NC_HUB2){ const K = NC_HUB2_COR[NC_HUB2_V] || NC_HUB2_COR.noite; scene.background = ncPintaFundo(NC_HUB2_V); scene.fog = new T.Fog(K.fog, 7, 24); }
+  else scene.fog = new T.Fog(C(t.fog), 14, 40);
   const sg = new T.SphereGeometry(120, 24, 12), sp = sg.attributes.position, sc = [];
   const top = C(t.top), hor = C(t.hor);
   for(let i=0;i<sp.count;i++){ const k = Math.pow(Math.max(0, sp.getY(i)/120), .5); const c = hor.clone().lerp(top, k); sc.push(c.r, c.g, c.b); }
   sg.setAttribute('color', new T.Float32BufferAttribute(sc, 3));
-  scene.add(new T.Mesh(sg, new T.MeshBasicMaterial({vertexColors:true, side:T.BackSide, fog:false, depthWrite:false})));
+  if(!NC_HUB2) scene.add(new T.Mesh(sg, new T.MeshBasicMaterial({vertexColors:true, side:T.BackSide, fog:false, depthWrite:false})));
   /* luz quase branca no herói: a cor do cenário fica no céu e no chão, sem pintar a pele e a roupa (antes o Necro ficava verde) */
   const mixW = (c, k) => '#' + new T.Color(c).lerp(new T.Color(0xffffff), k).getHexString();
   addLights(mixW(t.sky, .8), mixW(t.gnd, .5), .7, 2.2);
   dirLight.position.set(3,8,5); dirLight.target.position.set(0,1,0);
   const rim = new T.DirectionalLight(C(mixW(t.rim, .6)), 1.1); rim.position.set(-4,4,-6); scene.add(rim);
-  const floor = new T.Mesh(new T.CircleGeometry(40, 48), mat(t.floor, {roughness:.95})); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
-  const ped = new T.Mesh(new T.CylinderGeometry(1.5,1.7,.4,8), mat(t.ped)); ped.position.y = .2; ped.receiveShadow = true; ped.castShadow = true; scene.add(ped);
-  const trim = new T.Mesh(new T.TorusGeometry(1.55,.06,6,32), mat(t.ring, {emissive:t.ring, emissiveIntensity:.6})); trim.rotation.x = Math.PI/2; trim.position.y = .4; scene.add(trim);
-  hubDeco(t);
-  hero = makeHero(); hero.root.position.y = .4; scene.add(hero.root);
+  const floor = new T.Mesh(new T.CircleGeometry(40, 48), mat(NC_HUB2 ? 0xffffff : t.floor, {roughness:.95})); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+  if(NC_HUB2){ /* 29/11 (Arnold: "o chão parece só tinta"): chão com textura de neve pisada, montinhos e pedras para dar profundidade */
+    const K = NC_HUB2_COR[NC_HUB2_V] || NC_HUB2_COR.noite, cv = document.createElement('canvas'); cv.width = cv.height = 256; const g2 = cv.getContext('2d'), base = new T.Color(K.chao).lerp(new T.Color(0xe8eef8), .62);
+    g2.fillStyle = '#' + base.getHexString(); g2.fillRect(0, 0, 256, 256);
+    for(let i = 0; i < 1400; i++){ const v = Math.random(); g2.fillStyle = v < .5 ? 'rgba(255,255,255,' + (Math.random()*.35) + ')' : 'rgba(40,50,80,' + (Math.random()*.12) + ')'; const r = 1 + Math.random()*4; g2.beginPath(); g2.arc(Math.random()*256, Math.random()*256, r, 0, 7); g2.fill(); }
+    for(let i = 0; i < 14; i++){ g2.strokeStyle = 'rgba(60,70,100,.10)'; g2.lineWidth = 3 + Math.random()*5; g2.beginPath(); const x = Math.random()*256, y = Math.random()*256; g2.moveTo(x, y); g2.quadraticCurveTo(x + 40, y + 10, x + 80, y - 6); g2.stroke(); }
+    const tx = new T.CanvasTexture(cv); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(14, 14); floor.material.map = tx; floor.material.needsUpdate = true;
+    const neve = mat(0xf2f6ff, {roughness:1}), pedra = mat(0x6a7080, {roughness:1});
+    [[-2.6, 1.4, .55], [2.9, 1.0, .45], [-4.2, -1.2, .8], [4.6, -2.2, .9], [1.6, 2.2, .3], [-1.4, 2.6, .28]].forEach(([x, z, r]) => { const m = new T.Mesh(new T.SphereGeometry(r, 14, 8), neve); m.scale.y = .32; m.position.set(x, 0, z); m.receiveShadow = true; scene.add(m); });
+    [[-1.9, 2.0, .18], [2.2, 1.7, .14], [3.6, .3, .22], [-3.4, .4, .16]].forEach(([x, z, r]) => { const m = new T.Mesh(new T.DodecahedronGeometry(r), pedra); m.position.set(x, r*.4, z); m.rotation.set(Math.random(), Math.random(), 0); m.castShadow = true; scene.add(m); }); }
+  if(!NC_HUB2){ const ped = new T.Mesh(new T.CylinderGeometry(1.5,1.7,.4,8), mat(t.ped)); ped.position.y = .2; ped.receiveShadow = true; ped.castShadow = true; scene.add(ped);
+    const trim = new T.Mesh(new T.TorusGeometry(1.55,.06,6,32), mat(t.ring, {emissive:t.ring, emissiveIntensity:.6})); trim.rotation.x = Math.PI/2; trim.position.y = .4; scene.add(trim);
+    hubDeco(t); }
+  hero = makeHero(); hero.root.position.y = NC_HUB2 ? 0 : .4; scene.add(hero.root);
   const mg = new T.BufferGeometry(), mp = [];
   for(let i=0;i<140;i++) mp.push((Math.random()-.5)*12, Math.random()*6, (Math.random()-.5)*10);
   mg.setAttribute('position', new T.Float32BufferAttribute(mp, 3));
@@ -3415,6 +3445,7 @@ function buildHub(){
 let hubDist = 1, hubDragT = 0, hubPan = 0; // hubPan: altura do ponto olhado (sobe até a cabeça, desce até os pés)
 const hubPanLim = () => clamp((1.3 - hubDist)*1.6, .25, 1.3); // quanto mais perto, mais dá para subir e descer
 function hubCamera(){
+  if(NC_HUB2){ hubDist = 1; hubPan = 0; }
   const w = innerWidth, h = innerHeight, narrow = w <= 900, k = hubDist;
   camera.aspect = w/h;
   const lim = hubPanLim(); hubPan = clamp(hubPan, -lim*(w <= 900 ? .72 : 1), lim);
@@ -3422,12 +3453,12 @@ function hubCamera(){
   if(narrow && h > w){   // celular em pe: heroi inteiro entre o nome do jogo e o botao Jogar; com gaveta aberta, sobe para a parte livre
     const open = document.body.classList.contains('nc-l') || document.body.classList.contains('nc-r');
     camera.position.set(0, 1.6 + .6*k + py, 6.6*k*(open ? 1.55 : 1.1)); camera.lookAt(0, ly - .05, 0); camera.setViewOffset(w, h, 0, h*(open ? .33 : .07), w, h); }
-  else if(narrow){ camera.position.set(0, 1.6 + .6*k + py, 6.6*k); camera.lookAt(0, ly - .05, 0);
+  else if(narrow){ if(NC_HUB2){ camera.position.set(0, 1.15, 4.4); camera.lookAt(0, .95, 0); } else { camera.position.set(0, 1.6 + .6*k + py, 6.6*k); camera.lookAt(0, ly - .05, 0); }
     /* 28/11/2026 (Arnold: "como vou ver a mudança no herói se ele não aparece?"): celular deitado com janela aberta à direita, o herói vai para o meio da parte livre (esquerda) */
     const open = document.body.classList.contains('nc-l') || document.body.classList.contains('nc-r'); let ox = 0;
     if(open){ const pn = document.querySelector('body.nc-r #hub>#rightPanel, body.nc-l #hub>aside.panel'); const L = pn ? pn.getBoundingClientRect().left : w*.53; ox = Math.max(0, (w - Math.max(120, L))/2); }
-    camera.setViewOffset(w, h, ox, h*(open ? .14 : .3), w, h); }
-  else { camera.clearViewOffset(); camera.position.set(0, 1.7 + .6*k + py, 6.2*k); camera.lookAt(0, ly, 0); }
+    camera.setViewOffset(w, h, ox, NC_HUB2 ? h*(open ? .02 : .1) : h*(open ? .14 : .3), w, h); }
+  else { camera.clearViewOffset(); if(NC_HUB2){ camera.position.set(0, 1.15, 4.2); camera.lookAt(0, .95, 0); } else { camera.position.set(0, 1.7 + .6*k + py, 6.2*k); camera.lookAt(0, ly, 0); } }
   camera.updateProjectionMatrix();
 }
 const drag = {id:null, x:0, y:0, pts:new Map(), pinch:0};
@@ -3438,8 +3469,8 @@ function dragMove(e, onRot, onZoom){
   if(e.pointerId === drag.id){ onRot(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; }
 }
 function dragEnd(e){ drag.pts.delete(e.pointerId); if(e.pointerId === drag.id) drag.id = null; if(drag.pts.size < 2) drag.pinch = 0; if(drag.pts.size === 1){ const [k, v] = [...drag.pts.entries()][0]; drag.id = k; drag.x = +v.split(',')[0]; drag.y = +v.split(',')[1]; } }
-const hubRot = (dx, dy) => { if(hero){ hero.root.rotation.y += dx*.012; hubDragT = 3; } if(dy){ hubPan += dy*.006*hubDist; hubCamera(); } };
-const hubZoom = f => { hubDist = clamp(hubDist*f, .42, 1.25); hubCamera(); };
+const hubRot = (dx, dy) => { if(hero){ hero.root.rotation.y += dx*.012; hubDragT = 3; } if(dy && !NC_HUB2){ hubPan += dy*.006*hubDist; hubCamera(); } };
+const hubZoom = f => { if(NC_HUB2) return; hubDist = clamp(hubDist*f, .42, 1.25); hubCamera(); };   // 29/11: cidade nova é parada (sem zoom)
 (() => { const sp = $('#hubSpacer');
   sp.addEventListener('pointerdown', e => { sp.setPointerCapture(e.pointerId); dragStart(e); });
   sp.addEventListener('pointermove', e => dragMove(e, hubRot, hubZoom));
@@ -6230,7 +6261,17 @@ setInterval(() => { try{ const st = mode === 'stage', pa = document.getElementBy
   const open = ch && ch.classList.contains('open'), now = Date.now();
   const L = st && !open && ncCoop.chat ? ncCoop.chat.filter(m => now - m.t < 9000).slice(-2) : []; ct.hidden = !L.length;
   const esc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); const h = L.map(m => '<p><b>' + esc(m.nm) + ':</b> ' + esc(m.tx) + '</p>').join('<br>'); if(ct._h !== h){ ct._h = h; ct.innerHTML = h; }
-  document.body.classList.toggle('nc-menuab', !!document.querySelector('.nc-hb [data-hb="menu"][aria-expanded="true"]'));   /* 29/11: Menu aberto = nada por cima dele */
+  if(st && (document.body.classList.contains('nc-l') || document.body.classList.contains('nc-r'))) document.body.classList.remove('nc-l', 'nc-r');   /* 29/11: painel da cidade que ficou aberto não esconde o chat e o sino na fase */
+  /* 29/11 (Arnold: "nenhuma janela do jogo deve ficar em cima da outra sem prioridade"): com o Menu, um painel ou uma janela aberta,
+     os botões flutuantes (chat, sino, online, grupo, zoom, evento) somem até fechar */
+  const janela = !!document.querySelector('.nc-hb [data-hb="menu"][aria-expanded="true"]') || (!st && (document.body.classList.contains('nc-l') || document.body.classList.contains('nc-r')))
+    || ['ncPop','ncPeerPop','ncTrade','ncDaily','ncPetPop','ncFriends','ncStable','ncFest','ncBellPop','ncSkPop','ncWorldsPop','ncDgPop','ncOnPop','ncBuffPop','howto','ncCriar'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.getClientRects().length; })
+    || !!document.querySelector('.modal:not([hidden])');
+  document.body.classList.toggle('nc-menuab', janela);
+  /* o sino fica sempre colado na bolinha do chat (até o jogador fixar em outro lugar) */
+  { const bl = document.getElementById('ncBell'), cbb = ch && ch.querySelector('.ch-b');
+    if(bl && cbb && !bl.classList.contains('nc-solto') && cbb.getClientRects().length){ const r = cbb.getBoundingClientRect(); bl.style.position = 'fixed'; bl.style.bottom = 'auto'; bl.style.right = 'auto';
+      bl.style.top = Math.round(r.top + r.height/2 - bl.offsetHeight/2) + 'px'; bl.style.left = Math.round(st ? r.left - bl.offsetWidth - 6 : r.right + 6) + 'px'; } }
   /* 29/11/2026 (Arnold): na fase, o chat é uma bolinha ao lado do Menu e as mensagens (e a caixa de escrever) ficam embaixo, no meio */
   const cbt = ch && ch.querySelector('.ch-b'), mb = document.querySelector('.nc-hb [data-hb="menu"]');
   if(ch && cbt && !cbt.classList.contains('nc-solto')){ if(st && mb && mb.getClientRects().length){ const r = mb.getBoundingClientRect(); ch.classList.add('nc-chm');
@@ -6279,7 +6320,7 @@ setInterval(() => { try{ const U = save.uiPos || {}; for(const [k, q] of NC_MOV)
 function ncCabe(){ try{ document.querySelectorAll('button,.btn,.chip,.chipb,[role=button]').forEach(b => { if(!b.getClientRects().length || b.matches('#playBtn,.nc-play,.nc-play *,.nc-go,[data-nczoom]')) return; const br = b.getBoundingClientRect(); if(br.width < 20) return;
     const L = [b, ...b.querySelectorAll('span,b,small,em')].filter(e => e.childElementCount === 0 && (e.textContent || '').trim().length > 1);
     for(const e of L){ const k = e.textContent + '|' + Math.round(br.width) + '|' + e.scrollWidth + '|' + e.clientWidth; if(e._cabe === k) continue; let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
-      const sai = () => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > br.right + 3 || r.left < br.left - 3; };
+      const sai = () => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth || r.right > br.right + 3 || r.left < br.left - 3; };
       while(sai() && fs > 7.5 && n++ < 20){ fs -= .5; e.style.setProperty('font-size', fs + 'px', 'important'); e.style.setProperty('letter-spacing', '0', 'important'); } if(sai()){ e.style.setProperty('text-overflow', 'clip', 'important'); } e._cabe = e.textContent + '|' + Math.round(br.width) + '|' + e.scrollWidth + '|' + e.clientWidth; } }); }catch(_){} }
 setInterval(ncCabe, 900);
 function setZoom(i, announce){ if(save.zoom === NC_CAM_FIX){ const lv = save.closeLv ?? 1; if(i > NC_CAM_FIX) ncCamLv(lv + 1, announce); else if(i < NC_CAM_FIX) ncCamLv(lv - 1, announce); else applyZoom(); return; } i = NC_CAM_FIX;
@@ -7597,7 +7638,10 @@ let ncXmasSnow = null;
 function xmSnowFx(cx, cz, R, H){ const n = COARSE ? 160 : 320, geo = new T.BufferGeometry(), p = new Float32Array(n*3); for(let i = 0; i < n; i++){ p[i*3] = cx + (Math.random()*2 - 1)*R; p[i*3 + 1] = Math.random()*H; p[i*3 + 2] = cz + (Math.random()*2 - 1)*R; }
   geo.setAttribute('position', new T.BufferAttribute(p, 3)); const m = new T.Points(geo, new T.PointsMaterial({color:0xffffff, size:COARSE ? .09 : .07, transparent:true, opacity:.85, depthWrite:false}));
   m.userData.snow = {H, cx, cz, R}; return m; }
-function ncXmasTick(dt){ const s = ncXmasSnow; if(!s || !s.parent){ ncXmasSnow = null; return; } const a = s.geometry.attributes.position, u = s.userData.snow;
+function ncXmasVivo(){ if(!scene) return; const g = scene.getObjectByName('ncXmas'); if(!g || !g.userData.hub) return; const t = performance.now()/1000;
+  g.children.forEach(o => { const v = o.userData.vivo; if(!v) return; o.rotation.z = v.rz + Math.sin(t*1.6 + v.ph)*.05; o.position.y = v.y0 + Math.max(0, Math.sin(t*2.2 + v.ph))*.04; });
+  g.traverse(m => { if(m.isMesh && m.geometry && m.geometry.type === 'SphereGeometry' && m.geometry.parameters.radius < .12){ m.visible = Math.sin(t*3 + m.id) > -.6; } }); }
+function ncXmasTick(dt){ try{ ncXmasVivo(); }catch(_){} const s = ncXmasSnow; if(!s || !s.parent){ ncXmasSnow = null; return; } const a = s.geometry.attributes.position, u = s.userData.snow;
   for(let i = 0; i < a.count; i++){ let y = a.getY(i) - dt*(.5 + (i % 5)*.08); if(y < 0) y = u.H; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(clock + i)*dt*.12); } a.needsUpdate = true; }
 /* Menu: enfeita em volta do pedestal do herói */
 function ncXmasHub(){ if(!ncXmasOn() || mode !== 'hub' || !scene) return; const g = new T.Group(); g.name = 'ncXmas'; g.userData.hub = 1;
@@ -7607,6 +7651,7 @@ function ncXmasHub(){ if(!ncXmasOn() || mode !== 'hub' || !scene) return; const 
   put(xmTree(1.45), tx, tz); put(xmSnowman(1.05), por ? 2.0 : 3.4, por ? -5.2 : -1.6, -.4); put(xmIgloo(1.1), por ? 3.4 : 5.2, -9, -.6);
   put(xmSleigh(1.1), por ? -2.6 : -5.6, por ? -10 : -6.4, .5); put(xmDeer(1.0), por ? -.6 : -3.4, por ? -11 : -7.4, .5); put(xmDeer(.9), por ? .9 : -1.9, por ? -11.8 : -8.2, .5);
   put(xmGnome(1.1), por ? -1.25 : -2.4, por ? -2.2 : 1.2, .5); put(xmGnome(1), por ? 1.25 : 2.6, por ? -2.0 : 1.0, -.5); put(xmGnome(1), por ? 2.6 : 4.4, -5, -.8);
+  g.children.forEach((o, i) => { o.userData.vivo = {ph:i*1.7, y0:o.position.y, rz:o.rotation.z}; });   /* 29/11: tudo se mexe um pouco (vivo) */
   const gf = new T.Group(); gf.position.set(tx, 0, tz); g.add(gf); xmGift(gf, .45, .9, 0, .5, 0xd8263a); xmGift(gf, .38, -.7, 0, .7, 0x3ac06a); xmGift(gf, .3, .2, 0, 1.0, 0x4ab0ff);
   g.traverse(o => { if(o.isMesh && o.material.isMeshLambertMaterial){ if(!o.material.userData.hubC){ o.material = o.material.clone(); o.material.color.multiplyScalar(.62); o.material.userData.hubC = 1; } } });
   scene.add(g); ncXmasSnow = xmSnowFx(0, -2, 9, 7); scene.add(ncXmasSnow); }
