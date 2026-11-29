@@ -6192,7 +6192,7 @@ const NC_ZOOM_MAX_CEL = 4;   // 26/11/2026 (Arnold): no celular o zoom vai no m�
 const NC_CAM_FIX = 1;
 /* 27/11/2026 (Arnold): o Close ficou perto demais. Continua atrás do herói, mas com 3 distâncias: Perto, Médio (padrão) e Longe.
    Pinça (dois dedos), rodinha do mouse, + e - e o botão da câmera trocam a distância. */
-const NC_CLOSE_LV = [{n:'Perto', R:6.5, lift:3.2}, {n:'Médio', R:10.8, lift:4.8}, {n:'Longe', R:13, lift:5.6}];
+const NC_CLOSE_LV = [{n:'Perto', R:6.5, lift:3.2}, {n:'Médio', R:10.8, lift:4.8}, {n:'Longe', R:13, lift:5.6}, {n:'Mais longe', R:17, lift:7.6}, {n:'Bem longe', R:22, lift:10.5}];   /* 29/11 (Arnold): o zoom tem que afastar mais */
 const ncCloseLv = () => NC_CLOSE_LV[clamp(save.closeLv ?? 1, 0, NC_CLOSE_LV.length - 1)];
 function ncCamLv(lv, announce){ save.closeLv = clamp(lv, 0, NC_CLOSE_LV.length - 1); save.zoom = NC_CAM_FIX; persist(); applyZoom(); if(announce) flashCamLabel(); }
 function ncCamCiclo(announce){ ncCamLv(((save.closeLv ?? 1) + 1) % NC_CLOSE_LV.length, announce); }
@@ -6205,6 +6205,12 @@ setInterval(() => { try{ const st = mode === 'stage', pa = document.getElementBy
   const open = ch && ch.classList.contains('open'), now = Date.now();
   const L = st && !open && ncCoop.chat ? ncCoop.chat.filter(m => now - m.t < 9000).slice(-2) : []; ct.hidden = !L.length;
   const esc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); const h = L.map(m => '<p><b>' + esc(m.nm) + ':</b> ' + esc(m.tx) + '</p>').join('<br>'); if(ct._h !== h){ ct._h = h; ct.innerHTML = h; }
+  /* 29/11/2026 (Arnold): na fase, o chat é uma bolinha ao lado do Menu e as mensagens (e a caixa de escrever) ficam embaixo, no meio */
+  const cbt = ch && ch.querySelector('.ch-b'), mb = document.querySelector('.nc-hb [data-hb="menu"]');
+  if(ch && cbt){ if(st && mb && mb.getClientRects().length){ const r = mb.getBoundingClientRect(); ch.classList.add('nc-chm');
+      cbt.style.left = Math.round(r.left - 44) + 'px'; cbt.style.top = Math.round(r.top + r.height/2 - 19) + 'px';
+      ch.style.left = Math.round(Math.max(8, innerWidth/2 - ch.offsetWidth/2)) + 'px'; }
+    else { ch.classList.remove('nc-chm'); cbt.style.left = cbt.style.top = ''; ch.style.left = ''; } }
   if(!st){ document.body.classList.remove('nc-topo'); [on, pa].forEach(e => { if(e){ e.style.top = ''; e.style.left = ''; e.style.maxHeight = ''; } }); return; }
   const hl = document.querySelector('#hud .hud-l'); if(!hl) return; let y = hl.getBoundingClientRect().bottom + 4;
   const baixa = innerHeight < 430, hb = document.querySelector('#hud .hud-l .bar.hp');
@@ -10680,7 +10686,8 @@ var ncCoop = {
   async leave(quiet){ const ch = this.ch; this.ch = null; this.ok = false; this.list = []; Object.keys(this.peers).forEach(k => this.drop(k));
     if(ch){ try{ await ch.untrack(); }catch(_){} try{ await this.sb.removeChannel(ch); }catch(_){} }
     if(!quiet){ this.code = ''; this.host = false; save.room = ''; try{ persist(); }catch(_){} this.msg = 'Você saiu da sala. O código ' + (save.myRoom || '') + ' continua sendo seu.'; this.draw(); } },
-  send(ev, payload){ if(this.ch && this.ok) try{ this.ch.send({type:'broadcast', event:ev, payload}); }catch(_){} },
+  send(ev, payload){ if(ev === 'pst' && payload){ this.ptyV = Math.max((this.ptyV || 0) + 1, Date.now()); payload = Object.assign({}, payload, {v:this.ptyV}); }   /* 29/11: lista do grupo numerada (a velha não tira ninguém) */
+    if(this.ch && this.ok) try{ this.ch.send({type:'broadcast', event:ev, payload}); }catch(_){} },
   pty:{lead:null, mem:[]},
   /* 28/11/2026 (Arnold): modo de loot do grupo, escolhido pelo líder no painel do grupo (embaixo da sua vida):
      Livre = quem pegar primeiro · Sorteio = cada item sorteado para um do grupo · Revezar = um item para cada, na vez */
@@ -10699,8 +10706,9 @@ var ncCoop = {
       + '<div class="peer-row"><button class="btn primary" data-pacc="' + p.from + '">Aceitar</button><button class="btn" data-peerclose>Recusar</button></div></div>';
     try{ ncNotify('Convite de grupo de ' + (p.nm || 'um jogador') + '.', 'party'); }catch(_){} },
   accept(lead){ this.pty = {lead, mem:[lead, this.id]}; this.send('pacc', {to:lead, from:this.id}); const el = document.getElementById('ncPeerPop'); if(el) el.hidden = true; try{ banner('Você entrou no grupo', 'Siga o líder: ele escolhe a fase'); }catch(_){} this.draw(); },
+  ptyBeat(){ try{ if(this.isLead() && this.pty.mem.length > 1 && performance.now() - (this.ptyBT || 0) > 5000){ this.ptyBT = performance.now(); this.send('pst', {lead:this.id, mem:this.pty.mem}); } }catch(_){} },
   onPacc(p){ if(!p || p.to !== this.id || this.pty.lead !== this.id) return; if(!this.pty.mem.includes(p.from)) this.pty.mem.push(p.from); this.send('pst', {lead:this.id, mem:this.pty.mem}); try{ banner('Grupo', this.pName(p.from) + ' entrou no grupo'); }catch(_){} this.draw(); },
-  onPst(p){ if(!p) return; if(p.mem.includes(this.id)) this.pty = {lead:p.lead, mem:p.mem.slice()}; else if(this.pty.lead === p.lead) this.pty = {lead:null, mem:[]}; this.draw(); },
+  onPst(p){ if(!p) return; this.ptyVs = this.ptyVs || {}; if(p.v){ if(p.v <= (this.ptyVs[p.lead] || 0)) return; this.ptyVs[p.lead] = p.v; } if(p.mem.includes(this.id)) this.pty = {lead:p.lead, mem:p.mem.slice()}; else if(this.pty.lead === p.lead) this.pty = {lead:null, mem:[]}; this.draw(); },
   /* 29/11/2026 (Arnold: "não sei em qual mapa meus amigos estão"): nome do lugar de cada jogador, e botão "Ir até lá" para quem está no grupo */
   onde(id){ const q = this.peers[id], d = q && q.d; if(!d || performance.now() - q.t > 8000 || d.st == null || d.st < 0) return 'Na cidade'; const s = STAGES[d.st]; if(!s) return 'Numa fase';
     if(d.dk && String(d.dk).startsWith('dg')){ const du = String(d.dk)[2] === 'd'; return (du ? 'Masmorra de dupla' : 'Masmorra') + ' · ' + s.name + (d.dr ? (d.dr >= 99 ? ' · no chefe' : ' · sala ' + d.dr) : ''); }
@@ -10750,7 +10758,7 @@ var ncCoop = {
     if(!h.mx && mxWanted(h.cls)) mxLoad(h.cls);
     return h; },
   attach(h){ if(h.mx || !mxWanted(h.cls) || !mxReady(h.cls)) return; const prev = save.cls; save.cls = h.cls; try{ mxAttach(h); } finally{ save.cls = prev; } },
-  tick(dt){ if(!this.ch) return;
+  tick(dt){ if(!this.ch) return; this.ptyBeat();
     const inStage = mode === 'stage' && P && curStage;
     this.sendT -= dt;
     if(inStage && this.sendT <= 0){ this.sendT = .2;   // 5 avisos por segundo: cabe no plano grátis com 4 jogadores
@@ -10980,7 +10988,7 @@ document.addEventListener('click', e => {
     return; }
   const b = e.target.closest('[data-nccoop]'); if(!b) return; const a = b.dataset.nccoop;
   if(a === 'new') ncCoop.join(NC_WORLD, false); else if(a === 'join'){ const i = document.getElementById('ncCoopIn'); ncCoop.join(i && i.value, false); } else if(a === 'leave') ncCoop.leave(); });
-setInterval(() => { try{ if(ncCoop.ch && mode !== 'stage') ncCoop.send('st', {id:ncCoop.id, cls:save.cls, nm:ncName(), lv:save.level, st:-1}); if(ncCoop.ch && ncCoop.ok && !ncCoop.ch.presenceState()[ncCoop.id]) ncCoop.track(); if(ncCoop.ch && ncCoop.ok) ncCoop.onSync(); if(ncCoop.ch && ncCoop.host && mode === 'stage' && curStage) ncCoop.send('go', {st:curStage.id, at:ncCoop.at, rep:1}); }catch(_){} }, 3000);
+setInterval(() => { try{ ncCoop.ptyBeat(); }catch(_){} try{ if(ncCoop.ch && mode !== 'stage') ncCoop.send('st', {id:ncCoop.id, cls:save.cls, nm:ncName(), lv:save.level, st:-1}); if(ncCoop.ch && ncCoop.ok && !ncCoop.ch.presenceState()[ncCoop.id]) ncCoop.track(); if(ncCoop.ch && ncCoop.ok) ncCoop.onSync(); if(ncCoop.ch && ncCoop.host && mode === 'stage' && curStage) ncCoop.send('go', {st:curStage.id, at:ncCoop.at, rep:1}); }catch(_){} }, 3000);
 setTimeout(() => ncCoop.draw(), 500);
 setInterval(() => { try{ ncCoop.hud(); ncCoop.chatDraw(); ncCoop.lobbyTrack(); }catch(_){} }, 1000);
 setTimeout(() => { try{ ncCoop.lobbyOn(); }catch(_){} }, 2500);
@@ -12598,7 +12606,7 @@ html body #hub>:is(aside.panel,#rightPanel){overflow-x:hidden!important;overscro
    sem nada em cima do joystick; o chat mostra só as 2 últimas mensagens, no meio do topo, e some sozinho */
 #ncChatTop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:29;max-width:46vw;pointer-events:none;font:600 12px/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000;text-align:center}
 #ncChatTop[hidden]{display:none}#ncChatTop p{margin:1px 0;background:rgba(8,8,20,.55);border-radius:8px;padding:1px 8px;display:inline-block}#ncChatTop b{color:#ffd36a}
-#ncChat.st:not(.open) .ch-log{display:none}body.nc-topo #ncParty.st .pt-h{display:none}body.nc-topo .nc-me{display:none!important}body.nc-topo #ncParty.st{max-width:140px}
+#ncChat.st:not(.open) .ch-log{display:none}#ncChat.nc-chm{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(340px,56vw)}#ncChat.nc-chm .ch-b{position:fixed;z-index:41;margin:0;background:rgba(20,16,44,.9);border:1px solid #8a78e0}#ncChat.nc-chm .ch-log{text-align:center}body.nc-topo #ncParty.st .pt-h{display:none}body.nc-topo .nc-me{display:none!important}body.nc-topo #ncParty.st{max-width:140px}
 #ncParty.st .pt-loot .pt-lb:not(.on){display:none}#ncParty.st.lootab .pt-loot .pt-lb:not(.on){display:inline-block}#ncParty.st .pt-loot span{cursor:pointer;text-decoration:underline dotted}#ncOnline i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}#ncOnline i.on{background:#4ade80;box-shadow:0 0 6px #4ade80}
 #ncOnline.novo{animation:ncOnNovo 1.2s ease-out 2}@keyframes ncOnNovo{0%{transform:scale(1.25);border-color:#4ade80}100%{transform:none}}
 #ncOnPop{position:fixed;inset:0;z-index:90;display:grid;place-items:center}#ncOnPop[hidden]{display:none}.h-lugar{display:block;color:#ffd27a;font-weight:800}.rh-onde{display:block;font-size:10px;color:#c8c0d8;font-weight:600}.peer-onde{display:block;margin-top:6px;color:#e8e2f4}.nc-aqui{color:#7affb0!important}
