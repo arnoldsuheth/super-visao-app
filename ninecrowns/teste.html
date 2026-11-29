@@ -6263,7 +6263,7 @@ setInterval(() => { try{ const st = mode === 'stage', pa = document.getElementBy
   const open = ch && ch.classList.contains('open'), now = Date.now();
   const L = st && !open && ncCoop.chat ? ncCoop.chat.filter(m => now - m.t < 9000).slice(-2) : []; ct.hidden = !L.length;
   const esc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); const h = L.map(m => '<p><b>' + esc(m.nm) + ':</b> ' + esc(m.tx) + '</p>').join('<br>'); if(ct._h !== h){ ct._h = h; ct.innerHTML = h; }
-  if(st && (document.body.classList.contains('nc-l') || document.body.classList.contains('nc-r'))) document.body.classList.remove('nc-l', 'nc-r');   /* 29/11: painel da cidade que ficou aberto não esconde o chat e o sino na fase */
+  if(st && !ncInst && (document.body.classList.contains('nc-l') || document.body.classList.contains('nc-r'))){ try{ window.ncMenu.close('l'); window.ncMenu.close('r'); }catch(_){ document.body.classList.remove('nc-l', 'nc-r'); } }   /* 29/11: painel da cidade que ficou aberto não esconde o chat e o sino na fase. B001: não fecha o que o jogador abriu pelo Menu (ncInst) e fecha pelo próprio menu, para ele não achar que a janela continua aberta */
   /* 29/11 (Arnold: "nenhuma janela do jogo deve ficar em cima da outra sem prioridade"): com o Menu, um painel ou uma janela aberta,
      os botões flutuantes (chat, sino, online, grupo, zoom, evento) somem até fechar */
   const janela = !!document.querySelector('.nc-hb [data-hb="menu"][aria-expanded="true"]') || (!st && (document.body.classList.contains('nc-l') || document.body.classList.contains('nc-r')))
