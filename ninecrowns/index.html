@@ -6187,7 +6187,28 @@ function ncCamLv(lv, announce){ save.closeLv = clamp(lv, 0, NC_CLOSE_LV.length -
 function ncCamCiclo(announce){ ncCamLv(((save.closeLv ?? 1) + 1) % NC_CLOSE_LV.length, announce); }
 document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-nczoom]'); if(!z) return; e.stopPropagation(); setZoom((save.zoom ?? 4) + (+z.dataset.nczoom), true); }, true);
 setInterval(() => { const zb = document.getElementById('ncZoomBtns'), mm = document.getElementById('mm'); if(!zb) return; if(zb.parentNode !== document.body) document.body.appendChild(zb); const on = mode === 'stage' && mm && mm.getClientRects().length > 0;
-  zb.hidden = !on; if(!on) return; const r = mm.getBoundingClientRect(); zb.style.left = Math.round(r.left - 42) + 'px'; zb.style.top = Math.round(r.top + r.height/2 - 37) + 'px'; }, 400);   /* botões ao lado esquerdo do minimapa */
+  zb.hidden = !on; if(!on) return; const r = mm.getBoundingClientRect(); zb.style.left = Math.round(r.left - 76) + 'px'; zb.style.top = Math.round(r.bottom - 34) + 'px'; }, 400);   /* 29/11: lado a lado, no canto de baixo do minimapa (não cobre o texto do evento) */   /* botões ao lado esquerdo do minimapa */
+setInterval(() => { try{ const st = mode === 'stage', pa = document.getElementById('ncParty'), on = document.getElementById('ncOnline'), ch = document.getElementById('ncChat');
+  if(pa) pa.classList.toggle('st', st);
+  let ct = document.getElementById('ncChatTop'); if(!ct){ ct = document.createElement('div'); ct.id = 'ncChatTop'; document.body.appendChild(ct); }
+  const open = ch && ch.classList.contains('open'), now = Date.now();
+  const L = st && !open && ncCoop.chat ? ncCoop.chat.filter(m => now - m.t < 9000).slice(-2) : []; ct.hidden = !L.length;
+  const esc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); const h = L.map(m => '<p><b>' + esc(m.nm) + ':</b> ' + esc(m.tx) + '</p>').join('<br>'); if(ct._h !== h){ ct._h = h; ct.innerHTML = h; }
+  if(!st){ document.body.classList.remove('nc-topo'); [on, pa].forEach(e => { if(e){ e.style.top = ''; e.style.left = ''; e.style.maxHeight = ''; } }); return; }
+  const hl = document.querySelector('#hud .hud-l'); if(!hl) return; let y = hl.getBoundingClientRect().bottom + 4;
+  const baixa = innerHeight < 430, hb = document.querySelector('#hud .hud-l .bar.hp');
+  document.body.classList.toggle('nc-topo', baixa && st);
+  if(baixa && hb){   // tela baixa (celular deitado): online e grupo no espaço vazio do topo, entre as barras e o Menu
+    const r = hb.getBoundingClientRect(), x = Math.round(r.right + 10); let yt = Math.round(r.top);
+    if(on && !on.hidden && on.getClientRects().length){ on.style.left = x + 'px'; on.style.top = yt + 'px'; yt += on.offsetHeight + 3; }
+    if(pa && !pa.hidden){ pa.style.left = x + 'px'; pa.style.top = yt + 'px'; pa.style.maxHeight = Math.max(40, Math.round(innerHeight*.42 - yt)) + 'px'; pa.style.overflow = 'hidden'; }
+    return; }
+  [on, pa].forEach(e => { if(e) e.style.left = ''; });
+  if(on && !on.hidden && on.getClientRects().length){ on.style.top = Math.round(y) + 'px'; y += on.offsetHeight + 4; }
+  const jz = document.getElementById('joy'), cb = ch && ch.querySelector('.ch-b'); let lim = innerHeight;
+  [jz, cb].forEach(e => { if(e && e.getClientRects().length){ const r = e.getBoundingClientRect(); if(r.left < 220) lim = Math.min(lim, r.top - 4); } });
+  if(pa && !pa.hidden){ pa.style.top = Math.round(y) + 'px'; pa.style.maxHeight = Math.max(30, Math.round(lim - y)) + 'px'; pa.style.overflow = 'hidden'; } }catch(_){} }, 250);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#ncParty.st .pt-loot span'); if(t){ e.stopPropagation(); document.getElementById('ncParty').classList.toggle('lootab'); } }, true);
 function setZoom(i, announce){ if(save.zoom === NC_CAM_FIX){ const lv = save.closeLv ?? 1; if(i > NC_CAM_FIX) ncCamLv(lv + 1, announce); else if(i < NC_CAM_FIX) ncCamLv(lv - 1, announce); else applyZoom(); return; } i = NC_CAM_FIX;
   const was = (ZOOMS[save.zoom] || {}).close;
   if(COARSE && i > NC_ZOOM_MAX_CEL) i = (save.zoom >= NC_ZOOM_MAX_CEL ? 0 : NC_ZOOM_MAX_CEL);
@@ -6624,7 +6645,7 @@ function ncNmFrame(){ requestAnimationFrame(ncNmFrame); try{ if(!ncNmBox){ ncNmB
     I.sort((a, b) => a.z - b.z); const pos = [];   // o mais perto primeiro; os de trás sobem um pouco ou somem para não ficar um nome em cima do outro
     for(const it of I){ const sp = it.sp; let d = ncNmDom.get(sp); if(!d){ d = document.createElement('div'); d.className = 'ncnm' + (it.chefe ? ' ch' : ''); d.textContent = sp.userData.nm.t; d.style.color = sp.userData.nm.c; ncNmBox.appendChild(d); ncNmDom.set(sp, d); d._w = d.offsetWidth || 90; }
       let y = it.y, ok = false; for(let t = 0; t < 3 && !ok; t++){ ok = !pos.some(p => Math.abs(p.x - it.x) < (p.w + d._w)/2 + 2 && Math.abs(p.y - y) < 14); if(!ok) y -= 15; }
-      seen.add(sp); if(!ok){ d.style.visibility = 'hidden'; continue; } d.style.visibility = ''; pos.push({x:it.x, y, w:d._w});
+      seen.add(sp); if(!ok || y < 66){ d.style.visibility = 'hidden'; continue; }   /* 29/11: não cobre as barras do topo */ d.style.visibility = ''; pos.push({x:it.x, y, w:d._w});
       d.style.transform = 'translate(' + Math.round(it.x) + 'px,' + Math.round(y) + 'px) translate(-50%,-50%)'; } }
   for(const [sp, d] of ncNmDom) if(!seen.has(sp)){ d.remove(); ncNmDom.delete(sp); } }catch(_){} }
 requestAnimationFrame(ncNmFrame);
@@ -8234,11 +8255,16 @@ function updateAllies(dt){
     if(a.life <= 0 || P.dead){ burst(a.pos, 0x6aff9a, 10, 3, 4, .5); removeObj(cr.root); if(a.bar) removeObj(a.bar.g); allies.splice(i, 1); continue; }
     let tg = null, bd = 14;
     for(const e of enemies){ if(e.dead || e.dying || (e.kind === 'boss' && !e.awake)) continue; const d = Math.hypot(e.pos.x - a.pos.x, e.pos.z - a.pos.z) - e.r; if(d < bd){ bd = d; tg = e; } }
-    let tx = P.pos.x, tz = P.pos.z, near = 2.5;
-    if(tg){ tx = tg.pos.x; tz = tg.pos.z; near = a.mago ? 8 : tg.r + 1.1; }
+    /* 29/11/2026 (Arnold: "as caveirinhas ficam todas coladas, parece que só tem uma"): cada uma tem o seu lugar numa roda
+       (em volta de você, ou em volta do monstro) e elas se empurram quando encostam */
+    const vz = allies.filter(o => o !== a && !o.mago === !a.mago), n = vz.length + 1, k = allies.filter(o => !o.mago === !a.mago).indexOf(a), ang = (k/n)*Math.PI*2 + (a.mago ? .5 : 0);
+    let tx = P.pos.x + Math.sin(ang)*2.4, tz = P.pos.z + Math.cos(ang)*2.4, near = .6;
+    if(tg){ const rr = a.mago ? 6 : tg.r + 1.1; tx = tg.pos.x + Math.sin(ang)*rr; tz = tg.pos.z + Math.cos(ang)*rr; near = a.mago ? 1.5 : .5; }
+    for(const o of allies){ if(o === a) continue; const sx = a.pos.x - o.pos.x, sz = a.pos.z - o.pos.z, sd = Math.hypot(sx, sz); if(sd < 1.2){ const f = (1.2 - (sd || .01))*dt*6, ux = sd ? sx/sd : Math.sin(i), uz = sd ? sz/sd : Math.cos(i); a.pos.x += ux*f; a.pos.z += uz*f; } }
     const dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz) || .001;
-    cr.root.rotation.y = lerpAngle(cr.root.rotation.y, Math.atan2(dx, dz), Math.min(1, dt*8));
+    { const ox = (tg ? tg.pos.x : tx) - a.pos.x, oz = (tg ? tg.pos.z : tz) - a.pos.z; cr.root.rotation.y = lerpAngle(cr.root.rotation.y, Math.atan2(tg ? ox : dx, tg ? oz : dz), Math.min(1, dt*8)); }   // olha para o monstro
     if(d > near){ a.pos.x += dx/d*5.5*dt; a.pos.z += dz/d*5.5*dt; a.walk += dt*11; cr.legL.rotation.x = Math.sin(a.walk)*.7; cr.legR.rotation.x = -Math.sin(a.walk)*.7; }
+    if(!tg || Math.hypot(tg.pos.x - a.pos.x, tg.pos.z - a.pos.z) > (a.mago ? 8 : tg.r + 1.6)){}   // longe do monstro: só anda
     else if(tg && a.atkT <= 0 && a.mago){ a.atkT = 1.1; cr.armR.rotation.x = -2; setTimeout(() => cr.armR.rotation.x = 0, 150); ncCavMagia(a, tg); }   /* encapuzado: bola de magia roxa de longe */
     else if(tg && a.atkT <= 0){ a.atkT = .8; cr.armR.rotation.x = -2; setTimeout(() => cr.armR.rotation.x = 0, 150); hitEnemy(tg, a.cav ? NC_ESQ2.necro.cavAtk : .45, {noProc:true, kb:3, quiet:'dot', y:a.pos.y}); }
     clampPos(a.pos, bossActive && Math.hypot(a.pos.x, a.pos.z - ARENA_Z) < ARENA_R, .4); a.pos.y = heightAt(a.pos.x, a.pos.z);
@@ -11642,7 +11668,7 @@ body.nc-l #hub>aside.panel::before,body.nc-r #hub>#rightPanel::before{transform:
 .vr-det{margin-top:10px;min-height:52px;padding:8px 12px;border-radius:12px;background:#1b2035;color:var(--mute);font-size:14px}
 .vr-act{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:-2px;z-index:2;padding:8px 0 4px;background:linear-gradient(transparent,#17163a 30%)}.vr-act .btn{flex:1;min-height:46px}
 .vr-more{margin-top:6px}
-#ncZoomBtns{position:fixed;z-index:45;display:flex;flex-direction:column;gap:6px}#ncZoomBtns[hidden]{display:none}#ncZoomBtns button{width:34px;height:34px;border-radius:50%;border:2px solid #a8741f;background:rgba(14,18,34,.88);color:#fff;font:800 20px/1 system-ui,sans-serif;padding:0;display:grid;place-items:center}
+#ncZoomBtns{position:fixed;z-index:45;display:flex;flex-direction:row;gap:6px}#ncZoomBtns[hidden]{display:none}#ncZoomBtns button{width:34px;height:34px;border-radius:50%;border:2px solid #a8741f;background:rgba(14,18,34,.88);color:#fff;font:800 20px/1 system-ui,sans-serif;padding:0;display:grid;place-items:center}
 #mmTag{align-self:flex-end;margin-top:4px;width:max-content;background:rgba(10,12,26,.85);border:1px solid #3a4166;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;white-space:nowrap;pointer-events:none}
 #mmFull{position:fixed;inset:0;z-index:40;background:rgba(6,8,18,.94);display:flex;gap:18px;padding:12px 70px 12px 16px;align-items:flex-start}
 #mmFull[hidden]{display:none}
@@ -12555,7 +12581,13 @@ html body #hub>:is(aside.panel,#rightPanel){overflow-x:hidden!important;overscro
 </script>
 <style>
 #ncOnline{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 118px);z-index:31;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;border:1px solid #4a5070;background:rgba(14,16,30,.82);color:#fff;font:700 11px/1.2 system-ui,sans-serif;pointer-events:auto}
-#ncOnline[hidden]{display:none}#ncOnline i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}#ncOnline i.on{background:#4ade80;box-shadow:0 0 6px #4ade80}
+#ncOnline[hidden]{display:none}
+/* 29/11/2026 (Arnold: "tela poluída, uma coisa em cima da outra"): na fase, a coluna da esquerda vira uma pilha (objetivo, online, grupo),
+   sem nada em cima do joystick; o chat mostra só as 2 últimas mensagens, no meio do topo, e some sozinho */
+#ncChatTop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:29;max-width:46vw;pointer-events:none;font:600 12px/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000;text-align:center}
+#ncChatTop[hidden]{display:none}#ncChatTop p{margin:1px 0;background:rgba(8,8,20,.55);border-radius:8px;padding:1px 8px;display:inline-block}#ncChatTop b{color:#ffd36a}
+#ncChat.st:not(.open) .ch-log{display:none}body.nc-topo #ncParty.st .pt-h{display:none}body.nc-topo .nc-me{display:none!important}body.nc-topo #ncParty.st{max-width:140px}
+#ncParty.st .pt-loot .pt-lb:not(.on){display:none}#ncParty.st.lootab .pt-loot .pt-lb:not(.on){display:inline-block}#ncParty.st .pt-loot span{cursor:pointer;text-decoration:underline dotted}#ncOnline i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}#ncOnline i.on{background:#4ade80;box-shadow:0 0 6px #4ade80}
 #ncOnline.novo{animation:ncOnNovo 1.2s ease-out 2}@keyframes ncOnNovo{0%{transform:scale(1.25);border-color:#4ade80}100%{transform:none}}
 #ncOnPop{position:fixed;inset:0;z-index:90;display:grid;place-items:center}#ncOnPop[hidden]{display:none}.h-lugar{display:block;color:#ffd27a;font-weight:800}.rh-onde{display:block;font-size:10px;color:#c8c0d8;font-weight:600}.peer-onde{display:block;margin-top:6px;color:#e8e2f4}.nc-aqui{color:#7affb0!important}
 #ncOnPop .pop-box{position:relative;width:min(420px,92vw);max-height:80vh;overflow:auto}
