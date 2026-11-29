@@ -6470,7 +6470,7 @@ const NC_DG_ON = true;   // 22/11: fotos aprovadas pelo Arnold
 let ncDG = null, ncDgG = null;
 const NC_DG_COL = [0x6a5a8a, 0x5a7a9a, 0x8a5a4a, 0x4a7a5a, 0x9a3a3a];   // cor das tochas de cada sala
 function ncDgParty(){ try{ return (ncCoop && ncCoop.ch && ncCoop.peers) ? Math.max(1, Object.keys(ncCoop.peers).length + 1) : 1; }catch(_){ return 1; } }
-function ncDgStart(stId, duo){ ncDG = {st:stId, room:0, rooms:4,   /* 26/11/2026 (Arnold): a 5ª sala é a do chefe */ duo:!!duo, mult:duo ? (ncDgParty() > 1 ? 1.7 : 2.4) : 1.5, door:false, boss:false, boosted:false, live:[]}; startStage(stId, true, false, {}); }
+function ncDgStart(stId, duo){ ncDG = {t0:Date.now(), st:stId, room:0, rooms:4,   /* 26/11/2026 (Arnold): a 5ª sala é a do chefe */ duo:!!duo, mult:duo ? (ncDgParty() > 1 ? 1.7 : 2.4) : 1.5, door:false, boss:false, boosted:false, live:[]}; startStage(stId, true, false, {}); }
 /* 25/11 (Arnold): estilo novo das masmorras. Antes era uma muralha redonda no meio da arena (céu e grama aparecendo).
    Agora é um salão fechado de verdade: paredes altas, chão de lajotas, colunas, escuridão em volta e luz das tochas.
    3 estilos para ele escolher (save.dgStyle ou window.ncDgStyle): A Calabouço, B Caverna de cristal, C Cripta. */
@@ -6553,11 +6553,12 @@ function ncDgBuild(){ const D = ncDG, C = D.C, TH = D.th, LK = D.lk || 1, y0 = D
   D.traps = []; }
 function ncDgTraps(){ const D = ncDG, G = ncDgG; if(!G) return; (D.traps || []).forEach(t => { try{ G.remove(t.m); }catch(_){} }); D.traps = []; if(D.boss) return;
   const iron = mat(0x9aa0aa, {metalness:.7, roughness:.35}), base = mat(0x3a2a30, {roughness:.9}), hl = NC_DG_L/2, hw = NC_DG_W/2;
+  let sd = ((curStage ? curStage.id : 0)*97 + D.room*13 + (D.duo ? 7 : 0)) >>> 0; const rnd = () => { sd = (sd*1664525 + 1013904223) >>> 0; return sd/4294967296; };   /* 28/11: mesmas armadilhas no aparelho de todos */
   const nS = D.room >= 2 ? Math.min(5, D.room + 1) : 0, used = new Set();
-  for(let i = 0; i < nS; i++){ let x, z, k, tries = 0; do{ x = -hw + 2 + 2*Math.floor(Math.random()*(hw - 1)); z = -hl + 2 + 2*Math.floor(Math.random()*((hl + NC_DG_CZ - 3)/2)); k = x + ',' + z; tries++; }while((used.has(k) || Math.abs(x) < 2 && z < -hl + 3) && tries < 20); used.add(k);
+  for(let i = 0; i < nS; i++){ let x, z, k, tries = 0; do{ x = -hw + 2 + 2*Math.floor(rnd()*(hw - 1)); z = -hl + 2 + 2*Math.floor(rnd()*((hl + NC_DG_CZ - 3)/2)); k = x + ',' + z; tries++; }while((used.has(k) || Math.abs(x) < 2 && z < -hl + 3) && tries < 20); used.add(k);
     const m = new T.Group(); m.position.set(x, 0, z); G.add(m); const b = new T.Mesh(new T.BoxGeometry(1.9, .06, 1.9), base); b.position.y = .12; m.add(b);
     const sp = new T.Group(); m.add(sp); for(let a = 0; a < 9; a++){ const c = new T.Mesh(new T.ConeGeometry(.1, .6, 4), iron); c.position.set(((a % 3) - 1)*.55, .3, (Math.floor(a/3) - 1)*.55); sp.add(c); }
-    D.traps.push({kind:'spike', m, sp, x, z, ph:Math.random()*3}); }
+    D.traps.push({kind:'spike', m, sp, x, z, ph:rnd()*3}); }
   if(D.room === 4){ const m = new T.Group(); m.position.set(0, 0, -4.5); G.add(m); const ax = new T.Mesh(new T.CylinderGeometry(.18, .22, 1.4, 8), iron); ax.position.y = .7; m.add(ax);
     const bl = new T.Group(); bl.position.y = .9; m.add(bl); for(let k = 0; k < 2; k++){ const b = new T.Mesh(new T.BoxGeometry(5.4, .08, .45), iron); b.rotation.y = k*Math.PI/2; bl.add(b); }
     D.traps.push({kind:'blade', m, bl, x:0, z:-4.5, a:0}); } }
@@ -6623,12 +6624,26 @@ function ncNomeTag(e){ if(e.ncNm || !e.bar || !e.bar.g) return; const [t, c] = n
 function ncNomeChefe(b, st){ try{ const dg = typeof ncDG !== 'undefined' && ncDG, V = dg ? ncDgVar() : null, t = dg ? st.boss + (V ? ' ' + V.n : '') + ' das Profundezas' : (worldFight ? 'Chefe Mundial · ' : '') + st.boss;
   const sp = ncNmSprite(t, dg ? NC_NM_COR.dg : NC_NM_COR.chefe), k = b.cr.root.scale.x || 1; sp.scale.set(4.2/k, .6/k, 1); sp.position.y = 2.9; b.cr.root.add(sp); b.ncNm = sp;
   if(dg && V){ const ring = new T.Mesh(new T.RingGeometry(1.1, 1.45, 32), bmat(V.cor, Object.assign({opacity:.55, side:T.DoubleSide}, ADD))); ring.rotation.x = -Math.PI/2; ring.position.y = .06; b.cr.root.add(ring); b.ncAura = ring; } }catch(_){} }
-function ncDgRoom(){ const D = ncDG, st = curStage; D.room++; try{ save.dgBest = save.dgBest || {}; const bk = (D.duo ? 'd' : 's') + st.id; save.dgBest[bk] = Math.max(save.dgBest[bk] || 0, D.room - 1); }catch(_){} D.door = false; if(D.gate) D.gate.visible = true; if(D.portal) D.portal.visible = false; if(D.stairs) D.stairs.visible = false;
+function ncDgRoom(segue, onda){ const D = ncDG, st = curStage; D.room++; try{ save.dgBest = save.dgBest || {}; const bk = (D.duo ? 'd' : 's') + st.id; save.dgBest[bk] = Math.max(save.dgBest[bk] || 0, D.room - 1); }catch(_){} D.door = false; if(D.gate) D.gate.visible = true; if(D.portal) D.portal.visible = false; if(D.stairs) D.stairs.visible = false;
   const pal = (D.th && D.th.flame) || NC_DG_COL, col = pal[(D.room - 1) % pal.length]; if(ncDgG) ncDgG.traverse(o => { if(o.userData.dgFlame){ o.material.color.setHex(col); o.material.emissive.setHex(col); } }); (D.lights || []).forEach(l => l.color.setHex(col)); if(D.portal) D.portal.material.color.setHex(col);
   P.pos.set(D.C.x, heightAt(D.C.x, D.C.z), D.C.z + NC_DG_L/2 - 1.5); P.face = P.targetFace = Math.PI;
-  D.live = []; D.wave = 0; ncDgOnda();
+  D.live = []; D.wave = 0; if(segue){ D.wave = onda || 1; try{ ncCoop.susp = []; D.live = Object.values(ncCoop.rems).filter(e => e && !e.dead && e.kind !== 'boss'); }catch(_){} } else ncDgOnda();   /* 28/11: quem segue recebe os monstros do anfitrião */
   ncDgTraps();
   banner((D.duo ? 'Masmorra de dupla' : 'Masmorra') + ' · Sala ' + D.room + ' de ' + (D.rooms + 1), D.room >= 2 ? 'Cuidado com as armadilhas. Derrote todos para abrir a porta' : 'Derrote todos os monstros para abrir a porta', D.room >= D.rooms ? 'danger' : ''); }
+/* 28/11/2026 (Arnold: na masmorra a gente batia nos mesmos monstros e depois separou; a porta fechava para ela e abria para mim).
+   Agora a masmorra do grupo é uma só: quem está mais adiante comanda (cria as ondas e abre a porta) e manda sala, onda e porta 5x por segundo.
+   Quem segue passa de sala junto. Se o amigo sair, quem ficou continua dali, sozinho. */
+function ncDgSeguindo(){ try{ return !!(ncDG && ncDG.C && ncCoop.shared && !ncCoop.host && ncCoop.hostIn()); }catch(_){ return false; } }
+function ncDgAvanca(){ const D = ncDG; if(!D || D.busy) return; $('#fade').classList.add('on'); D.busy = true; D.door = false;
+  setTimeout(() => { if(!ncDG) return; D.busy = false; if(D.room < D.rooms) ncDgRoom(); else ncDgBoss(); setTimeout(() => $('#fade').classList.remove('on'), 150); }, 380); }
+function ncDgSegue(g){ const D = ncDG; if(!D || !D.C || D.busy) return;
+  if(g.b && !D.boss){ $('#fade').classList.add('on'); D.busy = true; D.door = false; setTimeout(() => { if(!ncDG) return; D.busy = false; ncDgBoss(true); setTimeout(() => $('#fade').classList.remove('on'), 150); }, 380); return; }
+  if(!g.b && !D.boss && g.r !== D.room){ $('#fade').classList.add('on'); D.busy = true; D.door = false; setTimeout(() => { if(!ncDG) return; D.busy = false; D.room = g.r - 1; ncDgRoom(true, g.w); setTimeout(() => $('#fade').classList.remove('on'), 150); }, 380); return; }
+  if(D.boss) return;
+  if(g.w !== D.wave){ if(g.w > 1 && g.w > (D.wave || 0)) try{ banner('Onda ' + g.w + ' de ' + NC_DG_ONDAS, g.w === NC_DG_ONDAS && D.room >= 2 ? 'Elites chegando!' : 'Mais monstros!', D.room >= 2 ? 'danger' : ''); }catch(_){} D.wave = g.w; }
+  const dr = !!g.d; if(dr !== !!D.door){ D.door = dr; if(D.gate) D.gate.visible = !dr; const last = D.room >= D.rooms;
+    if(D.stairs) D.stairs.visible = dr && last; if(D.portal) D.portal.visible = dr && !last;
+    if(dr){ try{ SFX.drop && SFX.drop(); banner('Sala limpa!', last ? 'A escada para o chefe abriu' : 'A porta abriu: siga para a próxima sala'); }catch(_){} } } }
 function ncDgClamp(p, door){ const D = ncDG, C = D.C, hw = NC_DG_W/2 - .7, hl = NC_DG_L/2 - .7, cw = NC_DG_CW - .7, cz = C.z + NC_DG_CZ - .7;
   let x = p.x - C.x; if(p.z > cz){ if(Math.abs(x) > cw){ const pen = p.z - cz, side = Math.abs(x) - cw; if(pen < side) p.z = cz; else x = Math.sign(x)*cw; } } else x = Math.max(-hw, Math.min(hw, x));
   p.x = C.x + x; const zmin = door ? -1e9 : C.z - hl; p.z = Math.max(zmin, Math.min(C.z + hl, p.z)); }
@@ -6638,21 +6653,21 @@ function ncDgTick(dt){ const D = ncDG; if(!D || mode !== 'stage' || !D.C) return
   ncDgTrapTick(dt);
   if(D.boss){ ncDgClamp(P.pos, false); if(boss && boss.pos) ncDgClamp(boss.pos, false); }
   if(!D.boss){ const dx = P.pos.x - D.C.x, dz = P.pos.z - D.C.z, lim = NC_DG_L/2 - .7;
-    const atDoor = D.door && Math.abs(dx) < 1.6 && dz < -lim + 1.5;
+    const atDoor = D.door && Math.abs(dx) < 1.6 && dz < -lim + 1.5 && !(ncDgSeguindo() && dz < -lim - (D.room >= D.rooms ? 3.2 : .4));
     ncDgClamp(P.pos, atDoor);
     for(const e of D.live) if(!e.dead) ncDgClamp(e.pos, false);
     ncDgPintar();
-    if(!D.door && D.live.every(e => e.dead || e.hp <= 0) && (D.wave || NC_DG_ONDAS) < NC_DG_ONDAS){ D.live = D.live.filter(e => !e.dead); ncDgOnda(); }
+    if(ncDgSeguindo()){}   /* 28/11 (Arnold): quem segue o amigo não cria ondas nem abre porta sozinho: vem tudo do anfitrião */
+    else if(!D.door && D.live.every(e => e.dead || e.hp <= 0) && (D.wave || NC_DG_ONDAS) < NC_DG_ONDAS){ D.live = D.live.filter(e => !e.dead); ncDgOnda(); }
     else if(!D.door && D.live.every(e => e.dead || e.hp <= 0)){ D.door = true; if(D.gate) D.gate.visible = false; const last = D.room >= D.rooms; if(last && D.stairs) D.stairs.visible = true; else if(D.portal) D.portal.visible = true; SFX.drop && SFX.drop(); banner('Sala limpa!', last ? 'A escada para o chefe abriu' : 'A porta abriu: siga para a próxima sala'); }
     if(D.portal && D.portal.visible) D.portal.material.opacity = .55 + Math.sin(performance.now()/180)*.2;
     const goZ = D.room >= D.rooms ? -lim - 2.5 : -lim + .6;   // na escada, desce um pouco antes de trocar
     if(D.door && dz < goZ && Math.abs(dx) < 1.6){
-      $('#fade').classList.add('on'); D.busy = true;
-      setTimeout(() => { if(!ncDG) return; D.busy = false; if(D.room < D.rooms) ncDgRoom(); else ncDgBoss(); setTimeout(() => $('#fade').classList.remove('on'), 150); }, 380);
-      D.door = false; }
+      if(ncDgSeguindo()){ const t = performance.now(); if(t - (D.pedT || 0) > 900){ D.pedT = t; try{ ncCoop.send('dgnx', {dk:ncCoop.dk(), r:D.room, b:D.boss ? 1 : 0}); }catch(_){} } }   /* 28/11: amigo comanda a sala: pede para ele passar todo mundo */
+      else ncDgAvanca(); }
     if(D.door && D.room >= D.rooms && dz < -lim){ try{ P.pos.y = heightAt(P.pos.x, P.pos.z) - Math.min(2.4, (-lim - dz)*.42); }catch(_){} } }
   else if(!D.boosted && boss){ D.boosted = true; boss.hp = boss.maxHp = Math.round(boss.maxHp*NC_DG_CHEFE.hp); boss.dmg *= NC_DG_CHEFE.dmg; } }
-function ncDgBoss(){ const D = ncDG; D.boss = true; ncDgBuild(); ncDgTraps();
+function ncDgBoss(segue){ const D = ncDG; D.boss = true; D.door = false; if(segue) try{ ncCoop.susp = []; }catch(_){} ncDgBuild(); ncDgTraps();
   try{ save.dgBest = save.dgBest || {}; const bk = (D.duo ? 'd' : 's') + curStage.id; save.dgBest[bk] = Math.max(save.dgBest[bk] || 0, 5); persist(); }catch(_){}
   if(!boss || boss.dead || boss.dying){ try{ spawnBoss(curStage); D.boosted = false; }catch(_){} }   /* 26/11/2026 (Arnold: a sala do chefe ficou vazia): o chefe é criado de novo se não existir */ if(D.gate) D.gate.visible = true; if(D.portal) D.portal.visible = false;
   const pal = (D.th && D.th.flame) || NC_DG_COL, col = pal[4 % pal.length]; if(ncDgG) ncDgG.traverse(o => { if(o.userData.dgFlame){ o.material.color.setHex(col); o.material.emissive.setHex(col); } });
@@ -7134,7 +7149,7 @@ setInterval(() => { try{ const A = ncAuto(), a1 = $('#tPotA'), a2 = $('#tPot2A')
   if(mode !== 'stage' || !P || P.dead || !running) return;
   if(A.hp && save.potions > 0 && !(P.potT > 0) && P.hp <= P.S.hp*NC_AUTO_PCT) usePotion();
   if(A.res && ncRes() === 'mp' && save.potRes > 0 && !(P.pot2T > 0)){ ncResInit(); if(P.res <= ncResMax()*NC_AUTO_PCT) usePotRes(); } }catch(_){} }, 300);
-setInterval(() => { try{ const b = $('#tBuff'); b.style.display = ncBuffLivres().length ? '' : 'none'; const r = P ? Math.max(0, Math.ceil((P.ncBuffCd || 0) - clock)) : 0; if(r) b.setAttribute('data-cd', r); else b.removeAttribute('data-cd'); b.style.setProperty('--cd', r ? r/NC_BUFF_CD : 0); }catch(_){} }, 250);
+setInterval(() => { try{ const b = $('#tBuff'); const LV = ncBuffLivres(); b.style.display = LV.length ? '' : 'none'; if(LV.length){ const ic = ncBuffIc(LV[LV.length - 1].k); if(b._ic !== ic){ b._ic = ic; b.style.backgroundImage = ic; b.classList.add('bf-ic'); } }   /* 28/11 (Arnold): o botão mostra o desenho do buff */ const r = P ? Math.max(0, Math.ceil((P.ncBuffCd || 0) - clock)) : 0; if(r) b.setAttribute('data-cd', r); else b.removeAttribute('data-cd'); b.style.setProperty('--cd', r ? r/NC_BUFF_CD : 0); }catch(_){} }, 250);
 $('#tSk2').addEventListener('pointerdown', e => { e.preventDefault(); useSkill(1); });
 $('#tMount').addEventListener('pointerdown', e => { e.preventDefault(); toggleMount(); });
 $('#tPot').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); usePotion(); });
@@ -7253,6 +7268,21 @@ function ncMountBuild(cls, i, heroH){ const d = typeof cls === 'object' ? cls : 
 window.__ncMountPrev = (cls, i) => { const S = save; S.cls = cls; return new Promise(res => { try{ buildHub(); hubCamera(); }catch(_){}
   const go0 = () => { if(!hero.mx) return setTimeout(go0, 200); let hh = 1.9; try{ const sk = []; hero.root.traverse(o => { if(o.isSkinnedMesh) sk.push(o); }); const hb = new T.Box3(); sk.forEach(o => { o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); hb.union(bb); }); if(!hb.isEmpty()) hh = Math.min(3, Math.max(1, hb.max.y - hb.min.y)); }catch(_){}
   ncMountBuild(cls, i, hh).then(w => { ncMountAttach(hero, w, hh); hubDragT = 1e9; hero.root.rotation.y = -1.1; res(w.userData.def.nm); }, e => res('erro ' + e)); }; go0(); }); };
+/* 28/11/2026 (Arnold): a esquiva do Xamã vira um lobo espiritual (meio transparente, brilho verde-água) por 2,5 s.
+   Enquanto é lobo, os monstros perdem ele de vista (não perseguem nem atacam). Os amigos também veem o lobo. Recarga 8 s. */
+const NC_LOBO = {nm:'Lobo invisível', m:'Wolf', tintAll:0x7affd0, glowAll:0x1a7a6a, fx:0x7affd0, sc:1.05};
+function ncLoboSet(h, on){ if(!h || !h.root) return;
+  if(!on){ h._loboQ = false; if(h._lobo){ h.root.remove(h._lobo); h._lobo = null; } if(h.mx) h.mx.m.visible = true; else if(h.body) h.body.visible = true; return; }
+  h._loboQ = true; if(h._lobo) return;
+  const usa = w => { if(!h._loboQ || h._lobo) return; h._loboW = w; h.root.add(w); h._lobo = w; if(h.mx) h.mx.m.visible = false; else if(h.body) h.body.visible = false; };
+  if(h._loboW) return usa(h._loboW);
+  if(h._loboL) return; h._loboL = true;
+  ncMountBuild(NC_LOBO, 0, ncHeroH(h)).then(w => { h._loboL = false; w.traverse(o => { if(o.isMesh){ const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { m.transparent = true; m.opacity = .5; m.depthWrite = false; }); o.castShadow = false; } }); usa(w); }, () => { h._loboL = false; }); }
+function ncLoboAnda(h, dt, moving){ const w = h && h._lobo; if(!w) return; const u = w.userData, a = u.acts, want = moving ? (a.Gallop || a.Run || a.Walk) : a.Idle;
+  if(want && u.cur !== want){ want.reset().play(); if(u.cur) u.cur.crossFadeTo(want, .15, false); u.cur = want; } u.mix.update(dt); }
+function ncLoboTick(dt){ if(!P) return; if(P.loboT > 0){ P.loboT -= dt; if(P.loboT <= 0 || P.dead || mode !== 'stage'){ P.loboT = 0; ncLoboSet(hero, false); } else ncLoboAnda(hero, dt, !!P.mv); }
+  else if(hero && (hero._lobo || hero._loboQ)) ncLoboSet(hero, false); }
+setInterval(() => { try{ if(save.cls === 'shaman') ncMountLoad('Wolf'); }catch(_){} }, 5000);   // já deixa o lobo carregado para não demorar na 1ª vez
 /* ================= HORSE ================= */
 function toggleMount(force){
   if(mode !== 'stage' || !P || P.dead || inputLocked) return;
@@ -7798,7 +7828,7 @@ function doAttack(){
    Na rampa a diferença é pequena e o golpe pega. o.y = altura de onde saiu o golpe (padrão: o herói); o.anyY ignora. */
 const NC_ESQ = {guard:.9, guardCd:1, reach:8, charge:.3, chargeDmg:.8, stun:1.2};
 /* 26/11/2026 (Arnold): esquiva própria das outras 7 classes (sugestões do Claude) */
-const NC_ESQ2 = {warrior:{dmg:.4, kb:13}, archer:{range:12, espinho:.5, lento:1.5, dura:4}, mage:{rad:3.5, frio:1.6}, necro:{segura:2, rad:5, maxPorGrade:[1, 2, 3, 4, 5, 5], cd:30, maxCav:5, cavHp:.5, cavAtk:.6},   /* 28/11/2026 (Arnold): esquiva do Necro carrega em 30 s, vai para frente e solta caveira que só some quando morre (até 5) */ shaman:{rad:5, lobo:2, rapido:1.8}, priest:{cura:.08}, monk:{dmg:1.2, kb:10, alc:2.8}};   // esquivas: escudo do Paladino (s), alcance do avanço da Assassina (m), investida do Bárbaro (s, dano, atordoar s)
+const NC_ESQ2 = {warrior:{dmg:.4, kb:13}, archer:{range:12, espinho:.5, lento:1.5, dura:4}, mage:{rad:3.5, frio:1.6}, necro:{segura:2, rad:5, maxPorGrade:[1, 2, 3, 4, 5, 5], cd:30, maxCav:5, cavHp:.5, cavAtk:.6},   /* 28/11/2026 (Arnold): esquiva do Necro carrega em 30 s, vai para frente e solta caveira que só some quando morre (até 5) */ shaman:{rad:5, lobo:2.5, rapido:1.8, cd:8}, priest:{cura:.08}, monk:{dmg:1.2, kb:10, alc:2.8}};   // esquivas: escudo do Paladino (s), alcance do avanço da Assassina (m), investida do Bárbaro (s, dano, atordoar s)
 const NC_STAB = {back:1.6, bleed:.2, bleedT:4, afterShadow:1.5};   // estocada: pelas costas 60% a mais; sangramento = 20% do ataque por segundo, 4 s
 const Y_TOL = 1.6, NC_ALTO = {erro:.35};   // 26/11: acima da tolerância de altura, 35% de chance de errar
 const yOk = (ey, oy, tol) => Math.abs(ey - oy) <= (tol || Y_TOL);
@@ -7822,7 +7852,7 @@ function ncEsquiva(cls){
     for(const e of enemies){ if(e.dead || e.dying || (e.kind === 'boss' && !e.awake)) continue; if(Math.hypot(e.pos.x - ox, e.pos.z - oz) < E.rad + e.r) hitEnemy(e, .05, {stun:E.segura, freeze:E.segura, kb:0, noProc:true, quiet:true}); }
     P.dashDir.set(b.x, 0, b.z); P.dashT = .22; P.dashCd = E.cd; P.inv = Math.max(P.inv, .45); burst(P.pos, 0x8a3dff, 16, 3, 4, 1.2); floatText(P.pos, 'Levante-se! ' + allies.filter(a => a.cav).length + '/' + E.maxCav, 'heal'); SFX.dash(); }
   else if(cls === 'shaman' && E.lobo){   /* 26/11 (Arnold escolheu B): vira lobo espiritual e corre bem rápido por 2 s */
-    P.loboT = E.lobo; P.dashCd = 1.4; P.inv = Math.max(P.inv, .3); burst(P.pos, 0x7ad9a0, 20, 4, 4, 1.3); floatText(P.pos, 'Lobo espiritual!', 'block'); SFX.dash(); }
+    P.loboT = E.lobo; P.dashCd = E.cd; P.inv = Math.max(P.inv, .3); burst(P.pos, 0x7ad9a0, 20, 4, 4, 1.3); floatText(P.pos, 'Lobo invisível!', 'block'); SFX.dash(); ncLoboSet(hero, true); }
   else if(cls === 'shaman'){ let n = 0;
     for(const e of enemies){ if(e.dead || e.dying || (e.kind === 'boss' && !e.awake)) continue; if(Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < E.rad + e.r){ if(hitEnemy(e, .1, {stun:E.prende, freeze:E.prende, kb:0, noProc:true, quiet:true}) !== false){ n++; burst(e.pos, 0x6fbf4a, 8, 2, 3, 1); } } }
     const b = longe(nearestEnemy(E.rad)); P.dashDir.set(b.x, 0, b.z); P.dashT = .1; P.dashCd = .9; P.inv = Math.max(P.inv, .3);
@@ -8395,7 +8425,24 @@ const ncBuffIc = k => (window.ncIconUrl || (() => 'none'))(NC_BUFF_IC[k] || 'aeg
 const ncBuffLivres = () => (NC_BUFF[save.cls] || []).filter((d, i) => ncLvOf(save.cls) >= NC_BUFF_NV[i]);
 function ncBuffTreeHTML(){ const L = NC_BUFF[save.cls]; if(!L) return ''; const lv = ncLvOf(save.cls);
   return '<div class="arv-h">Buffs · botão Buff (tecla 3)</div>' + L.map((d, i) => { const ok = lv >= NC_BUFF_NV[i];
-    return '<div class="tnode' + (ok ? ' on' : ' lock') + '"><i style=\'background-image:' + ncBuffIc(d.k) + '\'></i><div><b>' + d.n + '</b><small>' + (ok ? 'Liberado · dura ' + Math.round(ncBuffDur(ncBuffLv())/60) + ' min' + (d.so ? ' · só você' : ' · vale para o grupo') : 'Libera no nível ' + NC_BUFF_NV[i]) + '</small></div></div>'; }).join(''); }
+    return '<div class="tnode' + (ok ? ' on' : ' lock') + '"><i style=\'background-image:' + ncBuffIc(d.k) + '\'></i><div><b>' + d.n + '</b><small>' + ncBuffTxt(d, ncBuffLv()) + '</small><small>' + (ok ? 'Liberado · dura ' + Math.round(ncBuffDur(ncBuffLv())/60) + ' min' + (d.so ? ' · só você' : ' · vale para o grupo') : 'Libera no nível ' + NC_BUFF_NV[i]) + '</small></div></div>'; }).join(''); }
+/* 28/11/2026 (Arnold): tocar no buff mostra o que ele dá */
+function ncBuffTxt(d, lv){ const m = 1 + ((lv || 1) - 1)*.1, pc = v => '+' + Math.round(v*m*100) + '%', L = [];
+  const fx = d.fx || {}; if(fx.atkPct) L.push(pc(fx.atkPct) + ' de ataque'); if(fx.defPct) L.push(pc(fx.defPct) + ' de defesa'); if(fx.hpPct) L.push(pc(fx.hpPct) + ' de vida máxima');
+  if(fx.aspd) L.push(pc(fx.aspd) + ' de velocidade de ataque'); if(fx.spdPct) L.push(pc(fx.spdPct) + ' de velocidade de corrida'); if(fx.crit) L.push(pc(fx.crit) + ' de chance de crítico');
+  if(fx.block) L.push(pc(fx.block) + ' de chance de bloquear'); if(fx.leech) L.push('rouba ' + Math.round(fx.leech*m*1000)/10 + '% do dano como vida'); if(fx.range) L.push('+' + (fx.range*m).toFixed(1).replace('.', ',') + ' de alcance');
+  if(fx.burn) L.push('golpes com veneno'); if(d.cura) L.push('cura ' + (d.cura*m*100).toFixed(1).replace('.', ',') + '% da vida por segundo'); if(d.res) L.push(pc(d.res) + ' na recuperação de mana');
+  if(d.escudo) L.push('escudo que segura ' + Math.round(d.escudo*(1 + ((lv || 1) - 1)*.15)*100) + '% da vida'); if(d.mira) L.push('mira mais longe');
+  return L.join(' · ') || d.n; }
+function ncBuffPop(k, anchor){ const A = ncBuffAtivos(), b = A[k] || (k === 'manaesc' && P && P.ncEscudo > 0 ? {d:ncBuffDef('manaesc'), lv:ncBuffLv(), ate:0} : null); if(!b) return;
+  let el = document.getElementById('ncBuffPop'); if(!el){ el = document.createElement('div'); el.id = 'ncBuffPop'; document.body.appendChild(el); el.addEventListener('click', () => { el.hidden = true; }); }
+  const r = b.ate ? Math.max(0, Math.round((b.ate - Date.now())/1000)) : 0;
+  el.innerHTML = '<i style=\'background-image:' + ncBuffIc(k) + ';border-color:' + b.d.c + '\'></i><div><b style="color:' + b.d.c + '">' + b.d.n + ' · nv ' + (b.lv || 1) + '</b><span>' + ncBuffTxt(b.d, b.lv) + '</span>'
+    + '<small>' + (r ? 'Acaba em ' + Math.floor(r/60) + ':' + String(r % 60).padStart(2, '0') : 'Escudo: ' + P.ncEscudo + ' de vida') + (b.de && b.de !== save.name ? ' · de ' + b.de : '') + '</small></div>';
+  el.hidden = false; try{ const rc = anchor.getBoundingClientRect(); el.style.left = Math.max(6, Math.min(innerWidth - 260, rc.left - 20)) + 'px'; el.style.top = (rc.bottom + 6) + 'px'; }catch(_){}
+  clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 4500); }
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('#hBuff [data-bk]'); if(h){ e.stopPropagation(); ncBuffPop(h.dataset.bk, h); return; }
+  const pp = document.getElementById('ncBuffPop'); if(pp && !pp.hidden && !e.target.closest('#ncBuffPop')) pp.hidden = true; }, true);
 const ncBuffDur = lv => 180*lv;   // 3 min por nível: 3, 6, 9, 12, 15 min
 const NC_BUFF_CD = 30;
 let ncBuffs = {};   // k -> {d, ate, lv, de}
@@ -8420,9 +8467,12 @@ function ncBuffStats(s){ const A = ncBuffAtivos(); for(const k in A){ const d = 
 function ncBuffHud(){ let el = document.getElementById('hBuff'); const hl = document.querySelector('#hud .hud-l'); if(!hl) return;
   if(!el || el.parentNode !== hl){ if(el) el.remove(); el = document.createElement('div'); el.id = 'hBuff'; hl.appendChild(el); }
   const A = ncBuffAtivos(), ks = Object.keys(A); el.hidden = !ks.length || mode !== 'stage'; if(el.hidden) return; const t = Date.now();
+  /* 28/11: só redesenha quando muda a lista; o relógio é atualizado no lugar (antes o toque no ícone se perdia na troca) */
+  const sig = ks.join(',') + (P && P.ncEscudo > 0 ? '|e' : ''); if(el._sig === sig){ ks.forEach(k => { const r = Math.max(0, Math.round((A[k].ate - t)/1000)), x = el.querySelector('[data-bk="' + k + '"] em'); if(x) x.textContent = Math.floor(r/60) + ':' + String(r % 60).padStart(2, '0'); });
+    const xe = el.querySelector('[data-bk="manaesc"].esc em'); if(xe) xe.textContent = P.ncEscudo; return; } el._sig = sig;
   el.innerHTML = ks.map(k => { const b = A[k], r = Math.max(0, Math.round((b.ate - t)/1000)), mm = Math.floor(r/60), ss = String(r % 60).padStart(2, '0');
-    return '<span class="hb" style="--c:' + b.d.c + '" title="' + b.d.n + (b.de && b.de !== save.name ? ' (de ' + b.de + ')' : '') + '"><i style=\'background-image:' + ncBuffIc(k) + '\'></i>' + mm + ':' + ss + '</span>'; }).join('')
-    + (P && P.ncEscudo > 0 ? '<span class="hb esc" style="--c:#6a8aff" title="Escudo de Mana"><i style=\'background-image:' + ncBuffIc('manaesc') + '\'></i>' + P.ncEscudo + '</span>' : ''); }
+    return '<span class="hb" data-bk="' + k + '" style="--c:' + b.d.c + '" title="' + b.d.n + (b.de && b.de !== save.name ? ' (de ' + b.de + ')' : '') + '"><i style=\'background-image:' + ncBuffIc(k) + '\'></i><em>' + mm + ':' + ss + '</em></span>'; }).join('')
+    + (P && P.ncEscudo > 0 ? '<span class="hb esc" data-bk="manaesc" style="--c:#6a8aff" title="Escudo de Mana"><i style=\'background-image:' + ncBuffIc('manaesc') + '\'></i><em>' + P.ncEscudo + '</em></span>' : ''); }
 setInterval(() => { try{ ncBuffHud(); }catch(_){} }, 500);
 /* 27/11/2026 (Arnold): no celular deitado com tela baixa, os botões subiam em cima do minimapa. Agora o bloco de botões encolhe só o necessário para caber embaixo do minimapa */
 setInterval(() => { try{ const tb = document.querySelector('.tbtns'); if(!tb) return; const land = innerWidth > innerHeight && innerHeight < 560;
@@ -8431,7 +8481,7 @@ setInterval(() => { try{ const tb = document.querySelector('.tbtns'); if(!tb) re
   const r = tb.getBoundingClientRect(), k0 = parseFloat((tb.style.transform.match(/scale\(([\d.]+)/) || [0, 0])[1]) || .88, alto = r.height/k0, base = innerHeight - r.bottom;
   const k = Math.max(.5, Math.min(.88, (innerHeight - bot - 6 - base)/alto)); if(Math.abs(k - k0) > .005 || !tb.style.transform) tb.style.transform = 'scale(' + k.toFixed(3) + ')'; }catch(_){} }, 400);
 
-function ncResTick(dt){ try{ ncBuffTick(dt); }catch(_){} if(!P) return; ncResInit(); const m = ncResMax(); if(ncRes() === 'sp'){ if(P.res > 0 && clock - Math.max(P.atkT || 0, P.resT || 0) > 6) P.res = Math.max(0, P.res - m*.03*dt); return; } if(P.res < m && clock - (P.resT || 0) > .6) P.res = Math.min(m, P.res + ncResRegen()*dt); }
+function ncResTick(dt){ try{ ncBuffTick(dt); }catch(_){} try{ ncLoboTick(dt); }catch(_){} if(!P) return; ncResInit(); const m = ncResMax(); if(ncRes() === 'sp'){ if(P.res > 0 && clock - Math.max(P.atkT || 0, P.resT || 0) > 6) P.res = Math.max(0, P.res - m*.03*dt); return; } if(P.res < m && clock - (P.resT || 0) > .6) P.res = Math.min(m, P.res + ncResRegen()*dt); }
 function usePotion(){
   if(mode !== 'stage' || !running || inputLocked || P.dead) return;
   if(save.potions <= 0){ floatText(P.pos, 'Sem poções', 'hurt'); return; }
@@ -8962,7 +9012,7 @@ function updatePlayer(dt){
           if(hitEnemy(t, 1, {nx:P.dashDir.x, nz:P.dashDir.z, kb:2}) !== false && !t.dead && !t.dying){ t.burnT = NC_STAB.bleedT; t.burnAcc = t.burnAcc || 0; t.burnDps = Math.max(t.burnDps || 0, S.atk*NC_STAB.bleed); t.burnCol = 0xc81e2a; } } } }
     else if(P.guardT > 0){ P.guardT -= dt; P.blockT = Math.max(P.blockT, .05); const sp = S.spd*.3*wxSlow(); vx = mx*sp; vz = mz*sp; }
     else { const sp = S.spd*(P.mounted ? 2 : P.swingT > 0 ? .55 : P.castT > 0 ? .7 : 1)*wxSlow()*(P.loboT > 0 ? NC_ESQ2.shaman.rapido : 1); vx = mx*sp; vz = mz*sp;
-      if(P.loboT > 0){ P.loboT -= dt; if(Math.random() < .5) burst(P.pos, 0x7ad9a0, 1, .6, 1, .7); } }
+      if(P.loboT > 0 && Math.random() < .5) burst(P.pos, 0x7ad9a0, 1, .6, 1, .7); }
     P.pos.x += vx*dt; P.pos.z += vz*dt;
     clampPos(P.pos, bossActive, P.mounted ? .8 : .45);
     hero.root.position.y = heightAt(P.pos.x, P.pos.z);
@@ -9060,7 +9110,8 @@ function updateEnemies(dt){
     if(e.burnT > 0){ e.burnT -= dt; e.burnAcc += e.burnDps*dt; if(e.burnAcc >= Math.max(1, e.burnDps*.5)){ const d = Math.round(e.burnAcc); e.burnAcc = 0; if(Math.random() < .6) burst(e.pos, e.burnCol || 0xff7a2a, 2, 1, 3, 1); damageEnemy(e, d, false, 0, 0, 0, 'dot'); if(e.dead || e.dying) continue; } }
     if(e.rem){ ncCoop.remUpd(e, dt); unflash(e, e.cr.mats, dt); continue; }   // monstro do anfitrião: só copia o que ele manda
     if(e.kind === 'boss'){ updateBoss(e, dt); unflash(e, e.cr.mats, dt); continue; }
-    const TP = ncCoop.tgtFor(e); ncAiPeer = !!TP.peer; e.tg = TP.id;
+    const TP = ncCoop.tgtFor(e); ncAiPeer = !!TP.peer; e.tg = TP.inv ? '' : TP.id;
+    if(TP.inv){ e.windT = 0; unflash(e, e.cr.mats, dt); continue; }   /* 28/11: Xamã virou lobo invisível: o monstro perde ele de vista */
     const dx = TP.x - e.pos.x, dz = TP.z - e.pos.z, dist = Math.hypot(dx, dz) || .001;
     const cr = e.cr;
     cr.root.visible = dist < (COARSE ? 34 : 80);   // celular: so desenha quem esta perto
@@ -9462,7 +9513,7 @@ function ncSunFollow(px, pz){
 function updateCamera(dt){
   const paused = !running && !$('#pause').hidden, Z = ZOOMS[save.zoom] || ZOOMS[4];
   const fp = !!Z.fp && !paused && mode === 'stage';
-  hero.body.visible = !fp && !hero.mx && !mxWaiting(hero); if(hero.mx) hero.mx.m.visible = !fp; hero.horse.g.visible = false; if(hero._mtw) hero._mtw.visible = !fp; if(fp) hero.arc.material.opacity = 0;
+  hero.body.visible = !fp && !hero.mx && !mxWaiting(hero) && !hero._lobo; if(hero.mx) hero.mx.m.visible = !fp && !hero._lobo;   /* 28/11: lobo do Xamã esconde o boneco */ hero.horse.g.visible = false; if(hero._mtw) hero._mtw.visible = !fp; if(fp) hero.arc.material.opacity = 0;
   { const d = $('#fpDot'); if(d) d.hidden = !(fp && running); }
   if(fp){
     // olho na altura da cabeça; o corpo some e a direção do herói segue a câmera
@@ -10548,6 +10599,7 @@ var ncCoop = {
       .on('broadcast', {event:'lt'}, m => { const p = m.payload; if(p && this.shared && mode === 'stage' && !loot.some(l => l.lid === p.lid)){ const it = p.it; it.id = save.nextId++; dropLoot({x:p.x, z:p.z}, it.tier, {item:it, x:p.x, z:p.z, lid:p.lid, own:p.own || null}); } })
       .on('broadcast', {event:'lm'}, m => { const q = m.payload; if(q && q.lead && q.lead === this.pty.lead && ['livre', 'sorteio', 'vez'].includes(q.m)){ this.lootModo = q.m; const pp = document.getElementById('ncParty'); if(pp) pp._h = ''; } })
       .on('broadcast', {event:'pk'}, m => { const p = m.payload; const i = p ? loot.findIndex(l => l.lid === p.lid) : -1; if(i >= 0){ const l = loot[i]; removeObj(l.g); if(l.tag) l.tag.remove(); loot.splice(i, 1); } })
+      .on('broadcast', {event:'dgnx'}, m => { const p = m.payload; try{ if(p && this.host && ncDG && ncDG.C && !ncDG.busy && ncDG.door && p.dk === this.dk() && p.r === ncDG.room && ncDG.boss === !!p.b) ncDgAvanca(); }catch(_){} })
       .on('broadcast', {event:'post'}, m => { const p = m.payload; try{ if(p && mode === 'stage' && curStage && p.st === curStage.id && (p.dk || '') === this.dk()){ const r = runes[p.i]; if(r && !r.taken) postFreed(r, true); } }catch(_){} })
       .on('broadcast', {event:'gp'}, m => this.onGp(m.payload)).on('broadcast', {event:'gpk'}, m => this.onGpk(m.payload))
       .on('broadcast', {event:'tr'}, m => this.onTr(m.payload))
@@ -10639,7 +10691,7 @@ var ncCoop = {
     if(inStage && this.sendT <= 0){ this.sendT = .2;   // 5 avisos por segundo: cabe no plano grátis com 4 jogadores
       if(P.swingT > this.lastSw + .001 || P.castT > .17){ this.atkN++; } this.lastSw = P.swingT;
       const gp = ncGearPack(), gk = JSON.stringify(gp); this.gN = (this.gN || 0) + 1; const mandaG = gk !== this.gK0 || this.gN % 25 === 0; this.gK0 = gk;
-      this.send('st', {dk:ncCoop.dk(), g:mandaG ? gp : undefined, id:this.id, cls:save.cls, nm:ncName(), st:curStage.id, x:+P.pos.x.toFixed(2), y:+P.pos.y.toFixed(2), z:+P.pos.z.toFixed(2), f:+P.face.toFixed(2), mv:P.mv ? 1 : 0, a:this.atkN, hp:Math.round(P.hp/P.S.hp*100), hv:Math.round(P.hp), rs:Math.round((P.res || 0)/ncResMax()*100), rt:ncRes(), lv:save.level}); }
+      this.send('st', {lb:P.loboT > 0 ? 1 : undefined, dk:ncCoop.dk(), dr:ncDG ? this.dgPr(ncDG) : undefined, dt:ncDG ? ncDG.t0 : undefined, g:mandaG ? gp : undefined, id:this.id, cls:save.cls, nm:ncName(), st:curStage.id, x:+P.pos.x.toFixed(2), y:+P.pos.y.toFixed(2), z:+P.pos.z.toFixed(2), f:+P.face.toFixed(2), mv:P.mv ? 1 : 0, a:this.atkN, hp:Math.round(P.hp/P.S.hp*100), hv:Math.round(P.hp), rs:Math.round((P.res || 0)/ncResMax()*100), rt:ncRes(), lv:save.level}); }
     const now = performance.now();
     for(const k in this.peers){ const q = this.peers[k], d = q.d; if(!d) continue;
       if(now - q.t > 6000 || !inStage || d.st !== curStage.id){ if(q.h && q.h.root.parent) q.h.root.parent.remove(q.h.root); if(q.tag) q.tag.hidden = true; if(now - q.t > 15000) this.drop(k); continue; }
@@ -10647,7 +10699,8 @@ var ncCoop = {
       { let top = q.h.root; while(top.parent) top = top.parent; if(top !== scene){ if(q.h.root.parent) q.h.root.parent.remove(q.h.root); scene.add(q.h.root); } }   /* 28/11 (Juliana não via o Arnold, só o nome): ao reiniciar a fase o boneco do amigo ficava preso na cena velha */
       if(!q.h.mx){ this.attach(q.h); if(q.h.mx) q.gK = null; }
       if(q.h.mx && q.g) ncGearRemote(q);
-      if(!q.h.mx) q.h.body.visible = true;
+      if(!q.h.mx && !q.h._lobo) q.h.body.visible = true;
+      if(!!d.lb !== !!q.h._loboQ) ncLoboSet(q.h, !!d.lb); ncLoboAnda(q.h, dt, !!d.mv);
       const r = q.h.root.position, dx = d.x - r.x, dz = d.z - r.z, dist = Math.hypot(dx, dz);
       if(dist > 12){ r.x = d.x; r.z = d.z; } else { const k2 = Math.min(1, dt*8); r.x += dx*k2; r.z += dz*k2; }
       if(d.y != null) r.y += (d.y - r.y)*Math.min(1, dt*10); else try{ r.y = heightAt(r.x, r.z); }catch(_){}
@@ -10680,26 +10733,27 @@ var ncCoop = {
     if(mode === 'stage' && curStage && this.suspSt === curStage.id) (this.susp || []).forEach(e => { e.susp = false; scene.add(e.cr.root); if(e.bar) scene.add(e.bar.g); enemies.push(e); });
     this.susp = []; this.shared = false; },
   hostIn(){ return this.ch && this.ok && !this.host && mode === 'stage' && curStage && this.hostSt === curStage.id && performance.now() - (this.hostEnT || 0) < 4000; },
-  tgtFor(e){ let b = {x:P.pos.x, z:P.pos.z, id:this.id, peer:false}, bd = P.dead ? 1e9 : Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
-    if(this.ch && this.host && curStage){ const now = performance.now(); for(const k in this.peers){ const q = this.peers[k], d = q.d; if(!d || d.st !== curStage.id || now - q.t > 4000 || d.hp === 0) continue; const dd = Math.hypot(d.x - e.pos.x, d.z - e.pos.z); if(dd < bd){ bd = dd; b = {x:d.x, z:d.z, id:d.id, peer:true}; } } }
+  tgtFor(e){ const inv = P.loboT > 0; let b = {x:P.pos.x, z:P.pos.z, id:this.id, peer:false, inv}, bd = (P.dead || inv) ? 1e9 : Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
+    if(this.ch && this.host && curStage){ const now = performance.now(); for(const k in this.peers){ const q = this.peers[k], d = q.d; if(!d || d.st !== curStage.id || now - q.t > 4000 || d.hp === 0 || d.lb) continue; const dd = Math.hypot(d.x - e.pos.x, d.z - e.pos.z); if(dd < bd){ bd = dd; b = {x:d.x, z:d.z, id:d.id, peer:true}; } } }
     return b; },
   onSpawn(e){ if(this.mk || !this.hostIn() || !this.shared) return;   // convidado: monstro próprio fica guardado (volta se o anfitrião sair)
     if(e.cr.root.parent) e.cr.root.parent.remove(e.cr.root); if(e.bar && e.bar.g.parent) e.bar.g.parent.remove(e.bar.g); e.susp = true; this.susp.push(e); const i = enemies.indexOf(e); if(i >= 0) enemies.splice(i, 1); },
   enSend(){ const list = [], now = performance.now(); const near = (x, z) => { if(Math.hypot(x - P.pos.x, z - P.pos.z) < 55) return true; for(const k in this.peers){ const d = this.peers[k].d; if(d && d.st === curStage.id && now - this.peers[k].t < 4000 && Math.hypot(x - d.x, z - d.z) < 55) return true; } return false; };
     for(const e of enemies){ if(e.dead || !e.nid || !near(e.pos.x, e.pos.z)) continue; if(list.length >= 45) break;
       list.push([e.nid, e.kind === 'boss' ? 'b' : (e.type || ''), e.elite ? 1 : 0, +e.pos.x.toFixed(1), +e.pos.z.toFixed(1), Math.round(Math.max(0, e.hp)/e.maxHp*1000), e.awake ? 1 : 0, e.tg || '', +e.cr.root.rotation.y.toFixed(2), e.dying ? 1 : 0]); }
-    this.send('en', {st:curStage.id, dk:this.dk(), l:list, pf:runes.filter(r => r.taken).map(r => r.idx)}); },
+    this.send('en', {st:curStage.id, dk:this.dk(), l:list, pf:runes.filter(r => r.taken).map(r => r.idx), dg:ncDG && ncDG.C ? {r:ncDG.room, w:ncDG.wave || 0, d:ncDG.door ? 1 : 0, b:ncDG.boss ? 1 : 0} : undefined}); },
   onEn(p){ if(!p || this.host || (p.dk || '') !== this.dk()) return;   /* 28/11: quem está numa masmorra não mistura monstros com quem está fora */ this.hostSt = p.st; this.hostEnT = performance.now(); if(!(mode === 'stage' && curStage && curStage.id === p.st)) return;
     if(!this.shared){ this.shared = true; this.susp = []; this.suspSt = curStage.id;   /* 28/11: os monstros do convidado ficam guardados (não apagados); se o anfitrião sair, eles voltam */
       enemies.forEach(e => { if(!e.rem && !e.dead && e.kind !== 'boss'){ if(e.cr.root.parent) e.cr.root.parent.remove(e.cr.root); if(e.bar && e.bar.g.parent) e.bar.g.parent.remove(e.bar.g); this.susp.push(e); e.susp = true; } });
       enemies = enemies.filter(e => !e.susp); }
     try{ (p.pf || []).forEach(i => { const r = runes[i]; if(r && !r.taken) postFreed(r, true); }); }catch(_){}
+    try{ if(p.dg && ncDG && ncDG.C) ncDgSegue(p.dg); }catch(_){}
     const seen = {};
     p.l.forEach(a => { const [n, ty, el, x, z, hp, aw, tg, ry, dy] = a; seen[n] = 1; let e = this.rems[n];
       if(!e || (e.dead && !e.dying)){ if(dy) return;
         if(ty === 'b'){ e = enemies.find(o => o.kind === 'boss' && !o.dead); if(!e) return; }
         else { this.mk = true; try{ e = spawnMinion(curStage, x, z, true, !!el, ty || undefined); } finally{ this.mk = false; } }
-        e.rem = n; this.rems[n] = e; }
+        e.rem = n; this.rems[n] = e; try{ if(ncDG && ncDG.C && e.kind !== 'boss'){ const V = ncDgVar(); e.dmg *= ncDG.mult; if(V){ e.dgCor = V.cor; e.cr.root.scale.multiplyScalar(V.esc*(el ? 1.1 : 1)); e.barY *= V.esc; } ncDG.live.push(e); } }catch(_){} }
       e.net = {x, z, ry, aw, tg, t:performance.now()}; const nh = hp/1000*e.maxHp; if(e.net0 && nh < e.hp - .5){ try{ floatText(e.pos, Math.round(e.hp - nh), 'zap'); }catch(_){} } e.net0 = 1; if(nh < e.hp || hp >= 1000) e.hp = Math.max(1, nh);   /* número do dano que o amigo deu */
       e.awake = !!aw; });
     for(const n in this.rems){ const e = this.rems[n]; if(!seen[n] && !e.dead && performance.now() - ((e.net && e.net.t) || 0) > 3000){ if(e.kind !== 'boss'){ e.dead = true; removeObj(e.cr.root); removeObj(e.bar.g); } delete this.rems[n]; } } },
@@ -10849,9 +10903,13 @@ setInterval(() => { try{ ncCoop.hud(); ncCoop.chatDraw(); ncCoop.lobbyTrack(); }
 setTimeout(() => { try{ ncCoop.lobbyOn(); }catch(_){} }, 2500);
 /* 28/11/2026 (Arnold e Juliana viam monstros diferentes): o anfitrião agora é escolhido entre quem está NA MESMA FASE
    (o que entrou primeiro no jogo). Antes era o primeiro da sala inteira, que podia estar na cidade ou em outra fase, e aí ninguém mandava os monstros. */
-ncCoop.dk = function(){ return (typeof ncDG !== 'undefined' && ncDG) ? 'dg' + this.id : ''; };   /* masmorra = mundo só seu */
+ncCoop.dk = function(){ if(!(typeof ncDG !== 'undefined' && ncDG)) return ''; const g = this.inPty() ? this.pty.lead : this.id; return 'dg' + (ncDG.duo ? 'd' : 's') + ncDG.st + ':' + g; };   /* 28/11/2026 (Arnold): masmorra = uma só para o grupo (fora do grupo continua só sua) */
+ncCoop.dgPr = function(d){ return d ? (d.boss ? 99 : (d.room || 0)) : 0; };
 ncCoop.stageIds = function(){ const now = performance.now(), ids = [this.id], me = this.dk(); for(const k in this.peers){ const d = this.peers[k].d; if(d && curStage && d.st === curStage.id && (d.dk || '') === me && now - this.peers[k].t < 4000) ids.push(k); }
-  const ord = id => { const i = this.list.findIndex(p => p.id === id); return i < 0 ? 1e9 : i; }; return ids.sort((a, b) => ord(a) - ord(b)); };
+  const ord = id => { const i = this.list.findIndex(p => p.id === id); return i < 0 ? 1e9 : i; };
+  if(me && typeof ncDG !== 'undefined' && ncDG){ const pr = id => id === this.id ? this.dgPr(ncDG) : ((this.peers[id] || {}).d || {}).dr || 0, t0 = id => id === this.id ? (ncDG.t0 || 0) : ((this.peers[id] || {}).d || {}).dt || 0;
+    return ids.sort((a, b) => (pr(b) - pr(a)) || (t0(a) - t0(b)) || (ord(a) - ord(b))); }
+  return ids.sort((a, b) => ord(a) - ord(b)); };
 setInterval(() => { try{ const c = ncCoop, inS = mode === 'stage' && P && curStage; if(!c.ch || !inS) return; const ids = c.stageIds(), era = c.host; c.host = ids[0] === c.id;
   if(c.host && !era) c.unshare();
   if(!c.host && era) c.shared = false;   /* deixei de ser anfitrião: o próximo aviso do novo anfitrião guarda os meus monstros */
@@ -12152,7 +12210,7 @@ body.nc-ov #ncXp2{display:none}
  #ncGire svg{width:84px;height:84px;animation:ncGira 2.2s ease-in-out infinite}#ncGire b{font:700 22px Cinzel,serif;color:#f2c14e}}
 @keyframes ncGira{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
 .nc-tabs.nc-herotabs,.fsel.nc-tabs{position:sticky;top:var(--nchead,0px);z-index:5;background:#1c163c;box-shadow:0 8px 10px -6px #0009;padding-top:6px;padding-bottom:8px}
-#tBuff{right:208px;bottom:140px;width:52px;height:52px;background:rgba(200,150,40,.85);font:800 12px/1 system-ui,sans-serif;color:#fff}
+#tBuff{right:208px;bottom:140px;width:52px;height:52px;background:rgba(200,150,40,.85);font:800 12px/1 system-ui,sans-serif;color:#fff}#tBuff.bf-ic{background-size:cover;background-position:center;background-color:#222;border:2px solid #f2c14e}#tBuff.bf-ic svg{display:none}#hBuff{pointer-events:auto!important}#hBuff .hb em{font-style:normal}#hBuff .hb{cursor:pointer}#ncBuffPop{position:fixed;z-index:80;display:flex;gap:8px;align-items:flex-start;max-width:250px;background:rgba(10,8,24,.94);border:1px solid #f2c14e;border-radius:10px;padding:8px 10px;color:#fff;font:600 12.5px/1.35 system-ui,sans-serif}#ncBuffPop[hidden]{display:none}#ncBuffPop i{flex:none;width:34px;height:34px;border-radius:7px;border:2px solid;background-size:cover;background-position:center}#ncBuffPop div{display:flex;flex-direction:column;gap:2px}#ncBuffPop small{color:#c8c0d8;font-weight:600}
 #hBuff{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:6px;pointer-events:none}#hBuff[hidden]{display:none}
 #hBuff .hb{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--c);background:rgba(10,8,24,.75);border-radius:8px;padding:1px 5px 1px 2px;font:700 10.5px/1.4 system-ui,sans-serif;color:#fff;text-shadow:0 1px 1px #000}
 #hBuff .hb i{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--c);color:#111;font-size:8.5px;text-shadow:none}
