@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Placar de metas · Rota Arnold Suheth</title>
+<style>
+:root{--bg:#0c0e11;--card:#15171b;--card2:#1a1d22;--ln:#262a31;--tx:#eceef2;--mut:#8d929c;--or:#f97316;--or2:#fbbf24;--ok:#22c55e;--okt:#4ade80;--at:#f5a524;--att:#fbbf24;--ur:#ef4444;--urt:#f87171;--r:14px}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 48px;background:radial-gradient(ellipse 90% 380px at 50% 0,#21160d 0,transparent 70%)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.nw{white-space:nowrap}
+/* cabeçalho */
+.top{padding:22px 0 16px;border-bottom:3px solid var(--or);display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.eb{margin:0;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--or)}
+h1{margin:8px 0 4px;font-size:clamp(26px,6.5vw,34px);line-height:1.1;letter-spacing:-.4px}
+.sub{margin:0;color:var(--mut);font-size:13.5px}
+.dias{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px 12px}
+.dias b{font-size:22px;color:var(--or)}.dias span{font-size:12px;color:var(--mut);line-height:1.2}
+.ex{margin:14px 0 0;background:#2a1a0c;border:1px dashed var(--or);color:var(--or2);font-size:12.5px;font-weight:600;border-radius:10px;padding:9px 12px;text-align:center}
+/* seletor de período */
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:4px;margin:16px 0 0}
+.seg button{appearance:none;border:0;background:none;color:var(--mut);border-radius:9px;min-height:46px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font:700 13.5px/1.1 system-ui,sans-serif}
+.seg button small{font:600 10.5px/1 system-ui;opacity:.8}
+.seg button[aria-pressed=true]{background:var(--or);color:#160b02}
+.seg button:disabled{opacity:.35;cursor:default}
+/* números */
+.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:13px 14px;min-width:0}
+.box .lb{display:block;color:var(--mut);font:700 10.5px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.box .vl{display:block;margin-top:6px;font-size:clamp(18px,4.8vw,22px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box .ds{display:block;margin-top:3px;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box.hl{border-color:#f9731688;background:linear-gradient(160deg,#21160d,var(--card) 60%)}.box.hl .vl{font-size:clamp(30px,8vw,36px);color:var(--or)}
+.bar{height:7px;background:#2a2d33;border-radius:6px;margin-top:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--or),var(--or2))}
+@media(min-width:760px){.k{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* placar */
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.st div{border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:64px}
+.st b{font-size:24px;line-height:1}.st span{font-size:12px;font-weight:700;margin-top:4px}
+.sok{background:#22c55e1a;color:var(--okt)}.sat{background:#f5a5241a;color:var(--att)}.sur{background:#ef44441a;color:var(--urt)}
+/* leitura */
+.nota{margin-top:12px;border-left:3px solid var(--or);background:var(--card);border-radius:0 12px 12px 0;padding:12px 14px;font-size:14px;line-height:1.5;color:#d6d8dd}
+.nota b{color:var(--or)}
+h2{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--or);text-transform:uppercase}
+h2::after{content:"";flex:1;height:1px;background:var(--ln)}
+.dq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}@media(min-width:760px){.dq{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dq div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dq span{font:700 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.dq b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dq small{font-size:12px;color:var(--mut);white-space:nowrap}
+.dq .ok{color:var(--okt)}.dq .no{color:var(--urt)}
+/* pódio */
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.pd{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:12px 8px;text-align:center;min-width:0}
+.pd .md{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font:800 14px system-ui;color:#1b1203}
+.pd .nm{font-size:12.5px;font-weight:800;line-height:1.2;min-height:30px;display:flex;align-items:center;justify-content:center}
+.pd .pc{font-size:22px;font-weight:800;margin-top:4px}
+.p1{order:2;padding-top:20px;border-color:#d4a01788}.p1 .md{background:#e8b923}.p1 .pc{color:#f3c843}
+.p2{order:1}.p2 .md{background:#b9c0c8}.p3{order:3}.p3 .md{background:#c7843f}
+/* cartões das lojas */
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;min-width:0}
+.c .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.c .ps{flex:0 0 auto;min-width:30px;height:22px;border-radius:6px;background:#f973161f;color:var(--or);font:800 12px/22px ui-monospace,Menlo,monospace;text-align:center;padding:0 5px}
+.c .nm{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .bd{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center}
+.ring{width:76px;height:76px;position:relative}.ring svg{width:76px;height:76px;display:block}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.rows{display:grid;gap:3px;min-width:0}
+.rw{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.rw span{color:var(--mut)}.rw b{white-space:nowrap;font-weight:700}
+.rw.big b{font-size:15.5px;font-weight:800}.rw.fx b{color:var(--or2)}
+.ind{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.ind div{background:var(--card2);border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.ind span{color:var(--tx);font-weight:700;line-height:1.15}.ind span small{display:block;color:var(--mut);font-weight:500;font-size:10.5px}.ind b{font-size:15px}.ind b.ok{color:var(--okt)}.ind b.no{color:var(--urt)}
+/* plano de ação */
+.pa-l{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:700px){.pa-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pa{background:#ef44440f;border:1px solid #ef444440;border-radius:var(--r);padding:12px 14px}
+.pa .nm{font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.pa .nm em{font-style:normal;color:var(--urt)}
+.pa .rows{margin-top:8px}.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.tg i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--urt);background:#ef44441c;border-radius:999px;padding:4px 9px;white-space:nowrap}
+/* evolução */
+.ev{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:16px 14px 12px}
+.evb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;height:150px}
+.evb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.evb i{display:block;width:100%;max-width:64px;border-radius:8px 8px 3px 3px;background:#2a2d33;position:relative}
+.evb i u{position:absolute;left:0;right:0;bottom:0;border-radius:8px 8px 3px 3px;background:linear-gradient(0deg,var(--or),var(--or2))}
+.evb small{font-size:11.5px;color:var(--mut);text-align:center;line-height:1.2}.evb b{font-size:12.5px}
+.leg{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* tabela */
+.tw{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font:700 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--mut);text-align:right;padding:11px 6px;border-bottom:1px solid #f9731655;white-space:nowrap}
+td{padding:10px 6px;border-bottom:1px solid #1f2228;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:12px}th:nth-child(4),td:nth-child(4){text-align:center}th:last-child,td:last-child{padding-right:12px}
+td.l{font-weight:700}.dt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.pl{display:inline-block;min-width:48px;text-align:center;border-radius:999px;padding:3px 6px;font-weight:800;font-size:12px}
+.pl.ok{background:#22c55e22;color:var(--okt)}.pl.at{background:#f5a52422;color:var(--att)}.pl.ur{background:#ef444422;color:var(--urt)}
+tfoot td{font-weight:800;border-top:1px solid var(--or);border-bottom:0;background:#1a1410}
+@media(max-width:560px){.hpv{display:none}table{font-size:12px}td,th{padding-left:4px;padding-right:4px}}
+.rod{margin-top:26px;text-align:center;color:var(--mut);font-size:12px}
+.vazio{background:var(--card);border:1px dashed var(--ln);border-radius:var(--r);padding:26px 16px;text-align:center;color:var(--mut)}
+</style></head><body><div id="gate" class="gt"><p class="eb">SUPER VISÃO · PLACAR DE METAS</p><h1 id="gt-t">Abrindo…</h1><p class="sub" id="gt-m">Conferindo o seu acesso.</p><a class="gtb" href="../" id="gt-b" hidden>Voltar ao painel</a></div>
+<style>.gt{max-width:520px;margin:12vh auto 0;padding:0 20px;text-align:center}.gt h1{margin-top:10px}.gtb{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;min-height:46px;padding:0 22px;border-radius:12px;background:#f97316;color:#160b02;font-weight:800;text-decoration:none}.wrap.off{display:none}</style>
+<div class="wrap off" id="main">
+<header class="top"><div><p class="eb">INDUS · ROTA ARNOLD SUHETH</p><h1>Metas de dezembro</h1><p class="sub" id="sub"></p></div>
+<div class="dias"><b id="dr"></b><span>dias para<br>fechar o mês</span></div></header>
+<div class="ex" id="ex" hidden>VISUAL DE EXEMPLO · as metas são as reais de dezembro; o valor vendido é inventado.</div>
+<nav class="seg" id="seg" aria-label="Período"></nav>
+<section class="k" id="k"></section>
+<section class="st" id="st"></section>
+<section class="dq" id="dq"></section>
+<h2>Pódio</h2><section class="pod" id="pod"></section>
+<h2>Lojas · do melhor para o pior</h2><section class="grid" id="grid"></section>
+<div id="pa-w"><h2>Precisam de atenção</h2><section class="pa-l" id="pa"></section></div>
+<h2>Evolução das semanas</h2><section class="ev"><div class="evb" id="ev"></div><div class="leg"><span><i style="background:linear-gradient(0deg,#f97316,#fbbf24)"></i>Vendido</span><span><i style="background:#2a2d33"></i>Meta</span></div></section>
+<h2>Resumo para a diretoria</h2><section class="tw"><table><thead><tr><th>LOJA</th><th>META (R$)</th><th>VENDIDO (R$)</th><th>%</th><th class="hpv">PA</th><th class="hpv">VVPA</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></section>
+<p class="rod" id="rod"></p>
+</div>
+<script type="text/plain" id="tpl">
+const D=window.__D;
+const NB=' ';
+const brl=v=>'R$'+NB+Math.round(v).toLocaleString('pt-BR');
+const num=v=>Math.round(v).toLocaleString('pt-BR');
+const pc=v=>Math.round(v*100)+'%';
+const dec=(v,c=2)=>v.toFixed(c).replace('.',',');
+const nm=n=>n.toLowerCase().replace(/(^|\s|\.|-\s)(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/\bIi\b/,'II').replace(/ (Da|De|Do|Das|Dos) /g,m=>m.toLowerCase()).replace(/\bBa\b/,'BA').replace(/\bM\. á/,'M. Á');
+const cor=p=>p>=1?'ok':p>=.85?'at':'ur';
+const COR={ok:'#22c55e',at:'#f5a524',ur:'#ef4444'};
+const semFeitas=D.lojas[0].real.map((_,i)=>D.lojas.every(l=>l.real[i]!=null));
+const ultima=semFeitas.lastIndexOf(true);
+let per=ultima>=0?ultima:0; // índice da semana ou 4 = mês
+const ate=D.ate?new Date(D.ate+'T12:00:00'):null;const dia=ate?ate.getDate():0;const diasRest=31-dia;
+const frac=D.semanas.map(([a,b])=>{const i=+a.slice(0,2),f=+b.slice(0,2);return Math.max(0,Math.min(1,(dia-i+1)/(f-i+1)))});
+const vazio=ultima<0;
+document.getElementById('dr').textContent=ate?diasRest:31;
+document.getElementById('ex').hidden=!D.exemplo;
+document.getElementById('sub').textContent='12 lojas · '+(D.atualizado?'resultado até '+D.atualizado:'aguardando o 1º resultado');
+document.getElementById('rod').textContent='SUPER VISÃO · Arnold Suheth';
+function seg(){const s=document.getElementById('seg');s.innerHTML='';
+ ['1ª sem','2ª sem','3ª sem','4ª sem','Mês'].forEach((t,i)=>{const b=document.createElement('button');
+  const sub=i<4?D.semanas[i][0].slice(0,2)+'–'+D.semanas[i][1]:'dezembro';
+  b.innerHTML=`<span>${t}</span><small>${i<4&&!semFeitas[i]?'em breve':sub}</small>`;
+  b.setAttribute('aria-pressed',String(i===per));b.disabled=i<4&&!semFeitas[i];b.onclick=()=>{per=i;tudo()};s.appendChild(b)})}
+function dados(){return D.lojas.map(l=>{
+ let meta,real,pa,vv;
+ if(per<4){meta=l.metas[per];real=l.real[per]||0;pa=l.rpa[per];vv=l.rvv[per]}
+ else{meta=l.mes;real=l.real.reduce((a,b)=>a+(b||0),0);const k=l.rpa.filter(x=>x!=null);pa=k.reduce((a,b)=>a+b,0)/k.length;const v=l.rvv.filter(x=>x!=null);vv=v.reduce((a,b)=>a+b,0)/v.length}
+ const metaFeita=l.metas.reduce((a,m,i)=>a+m*frac[i],0);const realMes=l.real.reduce((a,b)=>a+(b||0),0);
+ const proj=metaFeita?realMes/metaFeita*l.mes:0;
+ return {...l,meta,rl:real,p:meta?real/meta:0,pa2:pa,vv2:vv,falta:Math.max(l.mes-realMes,0)/Math.max(diasRest,1),proj}}).sort((a,b)=>b.p-a.p)}
+function anel(p){const r=32,C=2*Math.PI*r,d=C*Math.min(p,1),c=COR[cor(p)];
+ return `<div class="ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="${r}" stroke="#2a2d33" stroke-width="7" fill="none"/><circle cx="38" cy="38" r="${r}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><b>${pc(p)}</b></div>`}
+function soMetas(){document.getElementById('seg').hidden=true;
+ ['st','dq','pod','pa-w','grid'].forEach(id=>{const e=document.getElementById(id);if(e){e.hidden=true;const h=e.previousElementSibling;if(h&&h.tagName==='H2')h.hidden=true}});
+ const TM=D.lojas.reduce((a,l)=>a+l.mes,0),T1=D.lojas.reduce((a,l)=>a+l.metas[0],0),PAM=D.lojas.reduce((a,l)=>a+l.pa,0)/12,VVM=D.lojas.reduce((a,l)=>a+l.vv,0)/12;
+ document.getElementById('k').innerHTML=`<div class="box hl"><span class="lb">Meta do mês</span><span class="vl" style="font-size:clamp(19px,5.2vw,26px)">${brl(TM)}</span><span class="ds">12 lojas</span></div>
+ <div class="box"><span class="lb">Meta da 1ª semana</span><span class="vl">${brl(T1)}</span><span class="ds">${D.semanas[0][0]} a ${D.semanas[0][1]}</span></div>
+ <div class="box"><span class="lb">PA meta</span><span class="vl">${dec(PAM)}</span><span class="ds">média da rota</span></div>
+ <div class="box"><span class="lb">VVPA meta</span><span class="vl">${brl(VVM)}</span><span class="ds">média da rota</span></div>`;
+ const ex=document.getElementById('ex');ex.hidden=false;ex.textContent='Aguardando o 1º resultado. Por enquanto, só as metas do mês.';
+ const S=[0,1,2,3].map(i=>D.lojas.reduce((a,l)=>a+l.metas[i],0)),mx=Math.max(...S);
+ document.getElementById('ev').innerHTML=S.map((m,i)=>`<div><b>${(m/1e6).toFixed(2).replace('.',',')} mi</b><i style="height:${m/mx*100}%"></i><small>${i+1}ª semana<br>${D.semanas[i][0].slice(0,2)}–${D.semanas[i][1]}</small></div>`).join('');
+ document.querySelector('.leg').hidden=true;document.querySelector('#ev').closest('section').previousElementSibling.textContent='Metas das semanas';
+ const L=[...D.lojas].sort((a,b)=>b.mes-a.mes);
+ document.querySelector('thead tr').innerHTML='<th>LOJA</th><th>1ª SEM (R$)</th><th>MÊS (R$)</th><th class="hpv">PA</th><th class="hpv">VVPA</th>';
+ document.getElementById('tb').innerHTML=L.map(l=>`<tr><td class="l">${nm(l.n)}</td><td>${num(l.metas[0])}</td><td><b>${num(l.mes)}</b></td><td class="hpv">${dec(l.pa)}</td><td class="hpv">${num(l.vv)}</td></tr>`).join('');
+ document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(T1)}</td><td>${num(TM)}</td><td class="hpv">${dec(PAM)}</td><td class="hpv">${num(VVM)}</td></tr>`;
+ document.querySelector('.tw').previousElementSibling.textContent='Metas por loja';}
+function tudo(){if(vazio)return soMetas();seg();const L=dados();
+ const TM=L.reduce((a,x)=>a+x.meta,0),TR=L.reduce((a,x)=>a+x.rl,0),TMES=D.lojas.reduce((a,l)=>a+l.mes,0),TP=L.reduce((a,x)=>a+x.proj,0);
+ const PA=L.reduce((a,x)=>a+x.pa2,0)/L.length,VV=L.reduce((a,x)=>a+x.vv2,0)/L.length,PAM=D.lojas.reduce((a,l)=>a+l.pa,0)/12,VVM=D.lojas.reduce((a,l)=>a+l.vv,0)/12;
+ const nome=per<4?'da '+(per+1)+'ª semana':'do mês';
+ document.getElementById('k').innerHTML=`
+ <div class="box hl"><span class="lb">Meta ${nome}</span><span class="vl">${pc(TR/TM)}</span><div class="bar"><i style="width:${Math.min(TR/TM,1)*100}%"></i></div></div>
+ <div class="box"><span class="lb">Vendido</span><span class="vl">${brl(TR)}</span><span class="ds">meta ${brl(TM)}</span></div>
+ <div class="box"><span class="lb">Meta do mês</span><span class="vl">${brl(TMES)}</span><span class="ds">PA ${dec(PAM)} · VVPA ${num(VVM)}</span></div>
+ <div class="box"><span class="lb">Projeção do mês</span><span class="vl">${brl(TP)}</span><span class="ds">${pc(TP/TMES)} da meta do mês</span></div>`;
+ const ok=L.filter(x=>x.p>=1),pt=L.filter(x=>x.p>=.85&&x.p<1),ab=L.filter(x=>x.p<.85);
+ document.getElementById('st').innerHTML=`<div class="sok"><b>${ok.length}</b><span>bateram</span></div><div class="sat"><b>${pt.length}</b><span>perto</span></div><div class="sur"><b>${ab.length}</b><span>abaixo</span></div>`;
+ const pior=L[L.length-1];
+ document.getElementById('dq').innerHTML=`<div><span>Líder</span><b>${nm(L[0].n)}</b><small>${pc(L[0].p)} da meta</small></div>
+ <div><span>Mais longe da meta</span><b class="no">${nm(pior.n)}</b><small>${pc(pior.p)} da meta</small></div>
+ <div><span>PA da rota</span><b class="${PA>=PAM?'ok':'no'}">${dec(PA)}</b><small>meta ${dec(PAM)}</small></div>
+ <div><span>VVPA da rota</span><b class="${VV>=VVM?'ok':'no'}">${brl(VV)}</b><small>meta ${brl(VVM)}</small></div>`;
+ document.getElementById('pod').innerHTML=L.slice(0,3).map((x,i)=>`<div class="pd p${i+1}"><div class="md">${i+1}º</div><div class="nm">${nm(x.n)}</div><div class="pc">${pc(x.p)}</div></div>`).join('');
+ document.getElementById('grid').innerHTML=L.map((x,i)=>`<article class="c"><div class="hd"><span class="ps">${i+1}º</span><span class="nm">${nm(x.n)}</span></div><div class="bd">${anel(x.p)}<div class="rows">
+  <div class="rw big"><span>Vendido</span><b>${brl(x.rl)}</b></div><div class="rw"><span>Meta</span><b>${brl(x.meta)}</b></div><div class="rw fx"><span>Falta por dia</span><b>${brl(x.falta)}</b></div></div></div>
+  <div class="ind"><div><span>PA<small>meta ${dec(x.pa,2)}</small></span><b class="${x.pa2>=x.pa?'ok':'no'}">${dec(x.pa2)}</b></div><div><span>VVPA<small>meta ${num(x.vv)}</small></span><b class="${x.vv2>=x.vv?'ok':'no'}">${num(x.vv2)}</b></div></div></article>`).join('');
+ document.getElementById('pa-w').hidden=!ab.length;
+ document.getElementById('pa').innerHTML=ab.map(x=>{const dif=x.meta-x.rl;
+  const tags=[x.pa2<x.pa?`<i>PA ${dec(x.pa2)} · meta ${dec(x.pa)}</i>`:'',x.vv2<x.vv?`<i>VVPA ${num(x.vv2)} · meta ${num(x.vv)}</i>`:''].join('');
+  return `<div class="pa"><div class="nm"><span>${nm(x.n)}</span><em>${pc(x.p)}</em></div><div class="rows"><div class="rw"><span>Faltou para a meta</span><b>${brl(dif)}</b></div><div class="rw fx"><span>Precisa por dia até 31/12</span><b>${brl(x.falta)}</b></div></div>${tags?`<div class="tg">${tags}</div>`:''}</div>`}).join('');
+ const S=[0,1,2,3].map(i=>({m:D.lojas.reduce((a,l)=>a+l.metas[i],0),r:semFeitas[i]?D.lojas.reduce((a,l)=>a+l.real[i],0):null}));const mx=Math.max(...S.map(s=>Math.max(s.m,s.r||0)));
+ document.getElementById('ev').innerHTML=S.map((s,i)=>`<div><b>${s.r!=null?pc(s.r/s.m):'—'}</b><i style="height:${s.m/mx*100}%">${s.r!=null?`<u style="height:${Math.min(s.r/s.m,1.15)*100}%"></u>`:''}</i><small>${i+1}ª semana<br>meta ${(s.m/1e6).toFixed(2).replace('.',',')} mi</small></div>`).join('');
+ document.getElementById('tb').innerHTML=L.map(x=>`<tr><td class="l"><i class="dt" style="background:${COR[cor(x.p)]}"></i>${nm(x.n)}</td><td>${num(x.meta)}</td><td><b>${num(x.rl)}</b></td><td><span class="pl ${cor(x.p)}">${pc(x.p)}</span></td><td class="hpv">${dec(x.pa2)}</td><td class="hpv">${num(x.vv2)}</td></tr>`).join('');
+ document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(TM)}</td><td>${num(TR)}</td><td>${pc(TR/TM)}</td><td class="hpv">${dec(PA)}</td><td class="hpv">${num(VV)}</td></tr>`;}
+tudo();
+</script>
+<script>
+(async function(){
+const DB='https://mgqwzaizkllkqqqbbcna.supabase.co',KEY='sb_publishable_nBJrSlD-qcQg26UIhVCWkQ_d9_fZCPc';
+const CFG=new URLSearchParams(location.search).get('k')||'6f4d9def-670c-470b-893d-e1d8da46a971';
+const $=id=>document.getElementById(id);
+const falha=(t,m)=>{$('gt-t').textContent=t;$('gt-m').textContent=m;$('gt-b').hidden=false};
+let cod='';try{cod=localStorage.getItem('eq-codigo')||''}catch(e){}
+if(!/^\d{4}$/.test(cod))return falha('Entre pelo painel','Abra o painel dos gerentes e entre com o seu código primeiro.');
+try{
+ const r=await fetch(DB+'/rest/v1/rpc/metas_chave',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_cfg:CFG,p_codigo:cod})});
+ const j=await r.json();if(!j||!j.chave)return falha('Em breve','O placar de metas ainda não está liberado para este acesso.');
+ const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(j.chave),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const f=await fetch('placar.enc?'+Date.now(),{cache:'no-store'});if(!f.ok)throw Error('arquivo');
+ const u=new Uint8Array(await f.arrayBuffer());
+ const txt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12)));
+ window.__D=JSON.parse(txt);$('gate').remove();$('main').classList.remove('off');
+ new Function($('tpl').textContent)();
+}catch(e){falha('Sem conexão','Não deu para abrir o placar agora. Tente de novo em instantes.')}
+})();
+</script></body></html>

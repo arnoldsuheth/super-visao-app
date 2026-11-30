@@ -190,7 +190,8 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}body{touch-a
   <p class="dica" id="cxErro" style="color:#ff9b8a;min-height:0"></p>
   <button type="button" class="enviar" id="entrar" style="margin-top:12px">Entrar</button></div>
  <div id="lojaOk" class="oculto"><div class="okl"><span class="ck"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff8a2a" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b id="lojaNome"></b><small>Código confirmado. Fica gravado neste celular.</small></span></div>
-  <button type="button" class="trocar" id="trocarLoja">Não é sua loja?</button></div></div>
+  <button type="button" class="trocar" id="trocarLoja">Não é sua loja?</button>
+  <a class="enviar oculto" id="metasBt" href="metas/" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Placar de metas</a></div></div>
  <div class="seg"><button id="tNovo" class="on" type="button"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Novo funcionário</button><button id="tOc" type="button"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7"/><path d="M9 17h5"/></svg> Ocorrência</button><button id="tAt" type="button"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="M9 14h6"/></svg> Atestado</button></div>
 
  <form id="fNovo" autocomplete="off">
@@ -281,7 +282,7 @@ function fecharIntro(){const i=$('intro');if(!i)return;i.classList.add('sai');se
 function trocarLoja(){try{localStorage.removeItem('eq-codigo')}catch(e){}location.reload()}
 function mostrarLoja(){const ok=!!loja;const n=ok?String(loja.nome).replace(' — ',' · '):'';
  $('blCodigo').classList.toggle('oculto',ok);$('introLoja').classList.toggle('oculto',!ok);$('introLojaNome').textContent=n;
- $('lojaOk').classList.toggle('oculto',!ok);if(ok)$('lojaNome').textContent=n;pessoas()}
+ $('lojaOk').classList.toggle('oculto',!ok);{const m=$('metasBt');if(m){m.classList.toggle('oculto',!(ok&&loja.teste));m.href='metas/?k='+encodeURIComponent(CFG)}}   /* 30/11: placar de metas só nos acessos de teste por enquanto */if(ok)$('lojaNome').textContent=n;pessoas()}
 function desenharCx(){const v=$('codigo').value;[...$('cx').children].forEach((c,i)=>{c.textContent=v[i]||'';c.classList.toggle('f',i===v.length)})}
 async function entrar(c,silencioso){if(!/^\d{4}$/.test(c)){if(!silencioso){if($('intro'))$('cxErro').textContent='Digite os 4 números do código.';else aviso('Digite os 4 números do código.')}return}
  $('entrar').disabled=true;$('entrar').textContent='Conferindo…';
