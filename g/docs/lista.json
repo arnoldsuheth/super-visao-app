@@ -46,6 +46,11 @@
    "nome": "Benefício de descontos para funcionários",
    "cifrado": "gerenciais/beneficio-descontos-funcionarios.enc",
    "nomeArquivo": "Beneficio descontos funcionarios.docx"
+  },
+  {
+   "nome": "Resultados dos vendedores (planilha)",
+   "cifrado": "gerenciais/resultados-vendedores.enc",
+   "nomeArquivo": "Resultados vendedores.xlsx"
   }
  ],
  "parede": [
