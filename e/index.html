@@ -26,7 +26,9 @@
 .rod{color:var(--gr);font-size:12px;margin-top:24px;text-align:center}.erro{padding:30px 10px;text-align:center;color:var(--gr)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;transition:.3s;z-index:9;max-width:92vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8}
-</style></head><body>
+.it{align-items:center;cursor:default}.it .tx{flex:1;min-width:0}.btR{flex:0 0 auto;margin-left:auto;border:2px solid var(--ok);color:var(--ok);background:#fff;border-radius:10px;padding:8px 12px;font:800 13px system-ui;min-height:42px;cursor:pointer}.btD{border-color:var(--ln);color:var(--ink)}.it.on{background:#f6fbf7}
+.tabsE{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}.tabsE button{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 2px;font:800 12.5px system-ui;color:var(--gr);min-height:54px;cursor:pointer}.tabsE button b{display:block;font-size:19px;color:var(--ink)}.tabsE button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabsE button.on b{color:#fff}.tabsE .r:not(.on) b{color:var(--ru)}
+.toast{display:flex;gap:14px;align-items:center;white-space:nowrap}.toast button{background:none;border:0;color:#ffb27a;font:800 15px system-ui;padding:4px 2px;cursor:pointer}</style></head><body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <main class="wrap" id="app"><p class="erro">Carregando os reparos…</p></main><div class="toast" id="toast" role="status"></div>
 <script>
@@ -34,31 +36,42 @@
 const URL_DB='https://mgqwzaizkllkqqqbbcna.supabase.co',KEY='sb_publishable_nBJrSlD-qcQg26UIhVCWkQ_d9_fZCPc';
 let id=new URLSearchParams(location.search).get('r');const K=new URLSearchParams(location.search).get('k'),$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dm=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+const dm=iso=>{iso=String(iso||'');if(!iso)return '';if(iso.length>10){const d=new Date(iso);if(!isNaN(d))return d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})}return iso.slice(8,10)+'/'+iso.slice(5,7)};   /* 29/11: data com hora vira horário de Brasília */const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
 const dias=(a,b)=>Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/864e5));
 const rpc=(f,b)=>fetch(URL_DB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0;return r.json()});
-let D=null,aba='mes';
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+let D=null,aba=null,ultimo=null;
+/* 29/11/2026 (Arnold, opção B): abas por prioridade, botão grande "Resolvido" e "Desfazer" (aviso de 10 s + botão no item) */
+function toast(t,desf){const e=$('#toast');e.innerHTML=esc(t)+(desf?' <button type="button" id="tdesf">Desfazer</button>':'');e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('on');ultimo=null},desf?10000:2200);
+ const b=$('#tdesf');if(b)b.onclick=()=>{e.classList.remove('on');if(ultimo)marcar(ultimo,false)}}
 async function carregar(){if(!id&&!K){$('#app').innerHTML='<p class="erro">Link incompleto. Peça o link de novo ao Arnold.</p>';return}
- try{const j=K?await rpc('sv_ler_curto',{p_k:K}):await rpc('sv_ler',{p_id:id});if(j&&j.id)id=j.id;if(!j||j.tipo!=='ely')throw 0;D=j;desenhar()}catch(e){console.error(e);$('#app').innerHTML='<p class="erro">Não foi possível abrir a lista agora. Tente de novo em instantes.</p>'}}
-function desenhar(){const S=D.dados.semanas||[],R=D.resolvidos||{};
- // abas Semana 1..N (pelo dia em que o problema foi visto) e Mês (tudo em aberto)
- const W=null; /* 23/11/2026: o Ely vê tudo junto, sem abas */ const L=(D.dados.lojas||[]).map(l=>({...l,itens:l.itens.filter(i=>!W||(i.desde>=W.ini&&i.desde<=W.fim))})).filter(l=>l.itens.length);
- const conta=w=>(D.dados.lojas||[]).reduce((a,l)=>a+l.itens.filter(i=>!R[i.id]&&(!w||(i.desde>=w.ini&&i.desde<=w.fim))).length,0);const total=L.reduce((a,l)=>a+l.itens.length,0),feitos=L.reduce((a,l)=>a+l.itens.filter(i=>R[i.id]).length,0);
- $('#app').innerHTML=`<p class="eb">INDUS.CORP · REPAROS DAS LOJAS</p><h1>Checklist de reparos</h1><p class="sub">Para: Ely · todas as pendências em aberto, separadas por loja</p>
- <div class="prog"><b id="pf">${feitos} de ${total}</b> <small>resolvidos</small><div class="bar"><i id="pb"></i></div></div>
- <div class="aviso">Toque no quadradinho quando o conserto ficar pronto. O Arnold recebe na hora em que abrir o app. Marcou errado? Toque de novo para desmarcar.</div>
- ${L.map(l=>{const nu=l.itens.filter(i=>i.urg&&!R[i.id]).length,ab=l.itens.filter(i=>!R[i.id]).length;return `<section class="loja"><div class="lh"><span class="dot ${!ab?'v':nu?'r':''}"></span><b>${esc(l.loja)}</b><small>${ab?ab+(ab===1?' em aberto':' em aberto'):'tudo pronto ✓'}</small></div>
-  ${l.itens.map(i=>{const at=i.prazo&&i.prazo<hoje;const on=!!R[i.id];return `<div class="it ${on?'on':''}" data-id="${esc(i.id)}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="ck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>${i.urg?'<span class="u">URGENTE</span>':''}${esc(i.txt)}</b>${i.com?`<small>${esc(i.com)}</small>`:''}
-   ${on?`<small class="ok">Resolvido em ${dm(String(R[i.id]).slice(0,10))}</small>`:`<small class="${at?'v':''}">${i.prazo?(at?`Prazo era ${dm(i.prazo)} · atrasado ${dias(i.prazo,hoje)} ${dias(i.prazo,hoje)===1?'dia':'dias'}`:`Prazo ${dm(i.prazo)}`):''} · aberto desde ${dm(i.desde)}</small>`}</span></div>`}).join('')}</section>`}).join('')}
- ${!L.length?`<p class="erro">${W?'Nenhum reparo aberto nesta semana.':'Nenhum reparo em aberto. Tudo certo nas lojas!'}</p>`:''}
+ try{const j=K?await rpc('sv_ler_curto',{p_k:K}):await rpc('sv_ler',{p_id:id});if(j&&j.id)id=j.id;if(!j||j.tipo!=='ely')throw 0;D=j;D.resolvidos=D.resolvidos||{};desenhar()}catch(e){console.error(e);$('#app').innerHTML='<p class="erro">Não foi possível abrir a lista agora. Tente de novo em instantes.</p>'}}
+function grupos(){const R=D.resolvidos,abertos=(D.dados.lojas||[]).flatMap(l=>l.itens.map(i=>({...i,loja:l.loja})));
+ const atras=i=>i.prazo&&i.prazo<hoje;
+ const feitos=[...abertos.filter(i=>R[i.id]).map(i=>({...i,em:R[i.id],meu:true})),...(D.dados.feitos||[]).filter(f=>!abertos.some(a=>a.id===f.id)&&!(D.desfeitos||[]).includes(f.id)).map(f=>({...f,meu:!!R[f.id]}))];
+ const ab=abertos.filter(i=>!R[i.id]);
+ return {u:ab.filter(i=>i.urg),a:ab.filter(i=>!i.urg&&atras(i)),n:ab.filter(i=>!i.urg&&!atras(i)),f:feitos}}
+function desenhar(){const G=grupos();if(!aba)aba=G.u.length?'u':G.a.length?'a':G.n.length?'n':'f';
+ const tot=G.u.length+G.a.length+G.n.length+G.f.length,fe=G.f.length;
+ const ABAS=[['u','Urgentes'],['a','Atrasados'],['n','No prazo'],['f','Resolvidos']];
+ const linha=i=>{const on=aba==='f';const at=i.prazo&&i.prazo<hoje;return `<div class="it ${on?'on':''}"><span class="tx"><b>${i.urg&&!on?'<span class="u">URGENTE</span>':''}${esc(i.txt)}</b>${i.com?`<small>${esc(i.com)}</small>`:''}
+  ${on?`<small class="ok">${i.meu?'Marcado por você em '+dm(i.em)+' · o Arnold recebe no app':'Resolvido em '+dm(i.em)}</small>`:`<small class="${at?'v':''}">${i.prazo?(at?`Atrasado ${dias(i.prazo,hoje)} ${dias(i.prazo,hoje)===1?'dia':'dias'} (prazo ${dm(i.prazo)})`:`Prazo ${dm(i.prazo)}`):''} · aberto desde ${dm(i.desde)}</small>`}</span>
+  ${on?(i.meu?`<button type="button" class="btR btD" data-id="${esc(i.id)}" data-on="0">Desfazer</button>`:''):`<button type="button" class="btR" data-id="${esc(i.id)}" data-on="1">Resolvido</button>`}</div>`};
+ const lista=G[aba],lojas=[...new Set(lista.map(i=>i.loja))];
+ $('#app').innerHTML=`<p class="eb">INDUS.CORP · REPAROS DAS LOJAS</p><h1>Checklist de reparos</h1><p class="sub">Para: Ely · atualizado em ${dm(D.atualizado)}</p>
+ <div class="prog"><b>${fe} de ${tot}</b> <small>resolvidos</small><div class="bar"><i id="pb"></i></div></div>
+ <div class="aviso">Toque em <b>Resolvido</b> quando o conserto ficar pronto. O Arnold recebe no app. Errou? Toque em <b>Desfazer</b>.</div>
+ <div class="tabsE" role="tablist">${ABAS.map(([k,n])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${aba===k}" class="${aba===k?'on':''} ${k==='u'&&G.u.length?'r':''}"><b>${G[k].length}</b>${n}</button>`).join('')}</div>
+ ${lojas.map(lj=>{const it=lista.filter(i=>i.loja===lj);return `<section class="loja"><div class="lh"><span class="dot ${aba==='u'?'r':aba==='f'?'v':''}"></span><b>${esc(lj)}</b><small>${it.length} ${it.length===1?'item':'itens'}</small></div>${it.map(linha).join('')}</section>`}).join('')}
+ ${!lista.length?`<p class="erro">${aba==='f'?'Nada resolvido nos últimos 7 dias.':'Nada aqui. Tudo certo!'}</p>`:''}
  <p class="rod">Lista enviada em ${new Date(D.atualizado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · Indus.corp · Uso interno</p>`;
- requestAnimationFrame(()=>{$('#pb').style.width=(total?feitos/total*100:100)+'%'});
- document.querySelectorAll('.it').forEach(el=>{const f=()=>marcar(el);el.onclick=f;el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();f()}}})}
-async function marcar(el){const item=el.dataset.id,on=!el.classList.contains('on');el.classList.add('busy');
+ requestAnimationFrame(()=>{$('#pb').style.width=(tot?fe/tot*100:100)+'%'});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{aba=b.dataset.t;desenhar()});
+ document.querySelectorAll('.btR').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.on==='1',b))}
+async function marcar(item,on,el){if(el){el.disabled=true;el.closest('.it').classList.add('busy')}
  try{const ok=await rpc('sv_marcar',{p_id:id,p_item:item,p_on:on});if(!ok)throw 0;
-  if(on){D.resolvidos[item]=new Date().toISOString();toast('Resolvido! ✓');confete(el)}else{delete D.resolvidos[item];toast('Desmarcado')}desenhar()}
- catch(e){el.classList.remove('busy');toast('Sem conexão. Tente de novo.')}}
+  if(on){D.resolvidos[item]=new Date().toISOString();ultimo=item;if(el)confete(el);desenhar();toast('Marcado como resolvido',true)}
+  else{delete D.resolvidos[item];D.desfeitos=[...(D.desfeitos||[]),item];ultimo=null;desenhar();toast('Desfeito. O Arnold recebe no app')}}
+ catch(e){if(el){el.disabled=false;el.closest('.it').classList.remove('busy')}toast('Sem conexão. Tente de novo.')}}
 function confete(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),g=c.getContext('2d'),r=devicePixelRatio||1;c.width=innerWidth*r;c.height=innerHeight*r;g.scale(r,r);
  const b=el.getBoundingClientRect(),x0=b.left+28,y0=b.top+24,cores=['#16a34a','#4ade80','#f97316','#ffd76a'];
  const P=Array.from({length:36},()=>({x:x0,y:y0,vx:(Math.random()-.5)*7,vy:-Math.random()*6-2,s:3+Math.random()*4,c:cores[Math.random()*4|0],l:50+Math.random()*25}));
