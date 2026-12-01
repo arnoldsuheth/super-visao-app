@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<body><div id="c"></div><div class="dica">Arraste para girar a galáxia</div>
+<script type="module">
+/* Constelação do Gestão: cada projeto é uma estrela; os braços da galáxia são faixas de código */
+import {montar} from './meta3d/const3d.js?v=7';
+const st=['mensal','mensal','andamento','andamento','andamento','teste','prospectar','prospectar'];
+const clientes=st.map((s,i)=>({nome:'Projeto '+(i+1),st:s}));
+const w=Math.min(innerWidth,560);montar(document.getElementById('c'),{largura:w,altura:Math.min(innerHeight-24,Math.round(w*.8)),clientes});
+</script></body></html>

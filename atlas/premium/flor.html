@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<style>canvas{width:min(92vw,92vh);height:min(92vw,92vh);touch-action:none}</style>
+<body><canvas id="cv"></canvas><div class="dica" id="d">Toque na flor para nascer pétalas · arraste para inclinar</div>
+<script src="flor_aquarela.js"></script>
+<script>
+/* Flor aquarela do Life Trail: 5 pétalas do dia; cada toque cria pétalas até virar girassol */
+try{localStorage.removeItem('atlas_girassol')}catch(e){}
+florAquarela(document.getElementById('cv'),{P:[['Rotina',.8],['Treino',1],['Água',.5],['Fé',1],['Estudo',.3]],chave:'atlas_girassol',aoTocar:n=>{document.getElementById('d').textContent=n<30?n+' pétala(s) nova(s) · continue tocando':'Girassol completo!'}});
+</script></body></html>

@@ -1,0 +1,8 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<body><div id="c"></div><div class="dica">Arraste para girar · o líquido enche até a meta</div>
+<script type="module">
+/* Logo 3D do Gestão do Studio: vidro com líquido que sobe até a % da meta */
+import {montar} from './meta3d/meta3d.js?v=2';
+const pc=+(new URLSearchParams(location.search).get('pc')||72)/100;
+const s=Math.min(innerWidth,innerHeight*1.06,380);montar(document.getElementById('c'),{pc,largura:s,altura:Math.round(s*.94)});
+</script></body></html>
