@@ -1,9 +1,9 @@
 ﻿# AI Node Lite - partes usadas por todos os arquivos (endereço da caixa de recados e leitura da configuração)
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$LiteVersao = '0.2.0'
+$LiteVersao = '0.2.1'
 $LiteUrl    = 'https://mgqwzaizkllkqqqbbcna.supabase.co/rest/v1/rpc/'
 $LiteChave  = 'sb_publishable_nBJrSlD-qcQg26UIhVCWkQ_d9_fZCPc'   # chave pública: sozinha não abre nada
-$LiteApp    = 'https://arnoldsuheth.github.io/super-visao-app/lite/'
+$LiteApp    = 'https://www.studioevolutiontech.com.br/ainodelite/'
 $LiteArquivos = 'comum.ps1','acoes.ps1','ai-node-lite.ps1','ligar-celular.ps1','desinstalar.ps1'
 $LiteBase   = Join-Path $env:LOCALAPPDATA 'AI-Node-Lite'
 $LiteCfg    = Join-Path $LiteBase 'config.json'
