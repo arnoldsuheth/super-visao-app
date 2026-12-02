@@ -8,49 +8,55 @@
  ],
  "gerenciais": [
   {
+   "nome": "Ficha de adesão ao plano de saúde (Unimed)",
+   "arquivo": "gerenciais/ficha-adesao-plano-de-saude-unimed.pdf",
+   "nomeArquivo": "Ficha adesao plano de saude Unimed.pdf",
+   "desc": "Quando o funcionário concluir o período total de experiência, preencha esta ficha, envie em PDF pelo WhatsApp ao RH e informe qual plano odontológico ele deseja."
+  },
+  {
    "nome": "Documentos para admissão (lista)",
-   "cifrado": "gerenciais/documentos-para-admissao.enc",
-   "nomeArquivo": "Documentos para admissao.docx"
+   "nomeArquivo": "Documentos para admissao.docx",
+   "arquivo": "gerenciais/documentos-para-admissao.docx"
   },
   {
    "nome": "Formulário de cadastro para admissão",
-   "cifrado": "gerenciais/formulario-cadastro-admissao.enc",
-   "nomeArquivo": "Formulario cadastro admissao.doc"
+   "nomeArquivo": "Formulario cadastro admissao.doc",
+   "arquivo": "gerenciais/formulario-cadastro-admissao.doc"
   },
   {
    "nome": "Avaliação do período de experiência",
-   "cifrado": "gerenciais/avaliacao-periodo-experiencia.enc",
-   "nomeArquivo": "Avaliacao periodo de experiencia.pdf"
+   "nomeArquivo": "Avaliacao periodo de experiencia.pdf",
+   "arquivo": "gerenciais/avaliacao-periodo-experiencia.pdf"
   },
   {
    "nome": "Termo de uso do celular",
-   "cifrado": "gerenciais/termo-uso-de-celular.enc",
-   "nomeArquivo": "Termo uso do celular.docx"
+   "nomeArquivo": "Termo uso do celular.docx",
+   "arquivo": "gerenciais/termo-uso-de-celular.docx"
   },
   {
    "nome": "Modelo de advertência",
-   "cifrado": "gerenciais/modelo-advertencia.enc",
-   "nomeArquivo": "Modelo advertencia.docx"
+   "nomeArquivo": "Modelo advertencia.docx",
+   "arquivo": "gerenciais/modelo-advertencia.docx"
   },
   {
    "nome": "Carta de pedido de demissão",
-   "cifrado": "gerenciais/carta-pedido-de-demissao.enc",
-   "nomeArquivo": "Carta pedido de demissao.pdf"
+   "nomeArquivo": "Carta pedido de demissao.pdf",
+   "arquivo": "gerenciais/carta-pedido-de-demissao.pdf"
   },
   {
    "nome": "Carta de oposição ao sindicato",
-   "cifrado": "gerenciais/carta-de-oposicao.enc",
-   "nomeArquivo": "Carta de oposicao.pdf"
+   "nomeArquivo": "Carta de oposicao.pdf",
+   "arquivo": "gerenciais/carta-de-oposicao.pdf"
   },
   {
    "nome": "Benefício de descontos para funcionários",
-   "cifrado": "gerenciais/beneficio-descontos-funcionarios.enc",
-   "nomeArquivo": "Beneficio descontos funcionarios.docx"
+   "nomeArquivo": "Beneficio descontos funcionarios.docx",
+   "arquivo": "gerenciais/beneficio-descontos-funcionarios.docx"
   },
   {
    "nome": "Resultados dos vendedores (modelo da loja, 5 vendedores)",
-   "cifrado": "gerenciais/resultados-vendedores.enc",
-   "nomeArquivo": "Resultados vendedores - modelo.xlsx"
+   "nomeArquivo": "Resultados vendedores - modelo.xlsx",
+   "arquivo": "gerenciais/resultados-vendedores.xlsx"
   }
  ],
  "parede": [
