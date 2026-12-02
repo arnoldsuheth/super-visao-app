@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="versao" content="202612021300"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#121316">
+<meta name="versao" content="202612021305"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#121316">
 <title>Gerentes · Indus</title>
 <meta name="description" content="Equipe da loja em 1 minuto: cadastro de funcionário novo e ocorrências direto pelo celular.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Gerentes · Indus">
@@ -282,7 +282,7 @@ function fecharIntro(){const i=$('intro');if(!i)return;i.classList.add('sai');se
 function trocarLoja(){try{localStorage.removeItem('eq-codigo')}catch(e){}location.reload()}
 function mostrarLoja(){const ok=!!loja;const n=ok?String(loja.nome).replace(' — ',' · '):'';
  $('blCodigo').classList.toggle('oculto',ok);$('introLoja').classList.toggle('oculto',!ok);$('introLojaNome').textContent=n;
- $('lojaOk').classList.toggle('oculto',!ok);{const m=$('metasBt');if(m){m.classList.toggle('oculto',!(ok&&loja.teste));m.href='metas/?k='+encodeURIComponent(CFG)}}{const c=$('acsBt');if(c)c.classList.toggle('oculto',!(ok&&loja.teste))}   /* 02/12: calculadora de acessórios ao lado do placar (mesma regra: só acessos de teste) */   /* 30/11: placar de metas só nos acessos de teste por enquanto */if(ok)$('lojaNome').textContent=n;pessoas()}
+ $('lojaOk').classList.toggle('oculto',!ok);{const m=$('metasBt');if(m){m.classList.toggle('oculto',!(ok&&loja.teste));m.href='metas/?k='+encodeURIComponent(CFG)}}{const c=$('acsBt');if(c)c.classList.toggle('oculto',!ok)}   /* 02/12: calculadora de acessórios liberada para todas as lojas (o placar continua só no teste) */   /* 30/11: placar de metas só nos acessos de teste por enquanto */if(ok)$('lojaNome').textContent=n;pessoas()}
 function desenharCx(){const v=$('codigo').value;[...$('cx').children].forEach((c,i)=>{c.textContent=v[i]||'';c.classList.toggle('f',i===v.length)})}
 async function entrar(c,silencioso){if(!/^\d{4}$/.test(c)){if(!silencioso){if($('intro'))$('cxErro').textContent='Digite os 4 números do código.';else aviso('Digite os 4 números do código.')}return}
  $('entrar').disabled=true;$('entrar').textContent='Conferindo…';
