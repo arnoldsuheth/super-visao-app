@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="description" content="Lista de reparos por loja. Toque para abrir e marcar o que foi resolvido.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SUPER VISÃO · Arnold Suheth"><meta property="og:title" content="Reparos das lojas · Indus"><meta property="og:description" content="Lista de reparos por loja. Toque para abrir e marcar o que foi resolvido.">
 <meta property="og:image" content="https://arnoldsuheth.github.io/super-visao-app/e/cartao.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -28,7 +28,7 @@
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8}
 .it{align-items:center;cursor:default}.it .tx{flex:1;min-width:0}.btR{flex:0 0 auto;margin-left:auto;border:2px solid var(--ok);color:var(--ok);background:#fff;border-radius:10px;padding:8px 12px;font:800 13px system-ui;min-height:42px;cursor:pointer}.btD{border-color:var(--ln);color:var(--ink)}.it.on{background:#f6fbf7}
 .tabsE{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}.tabsE button{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 2px;font:800 12.5px system-ui;color:var(--gr);min-height:54px;cursor:pointer}.tabsE button b{display:block;font-size:19px;color:var(--ink)}.tabsE button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabsE button.on b{color:#fff}.tabsE .r:not(.on) b{color:var(--ru)}
-.toast{display:flex;gap:14px;align-items:center;white-space:nowrap}.toast button{background:none;border:0;color:#ffb27a;font:800 15px system-ui;padding:4px 2px;cursor:pointer}</style></head><body>
+.toast{display:flex;gap:14px;align-items:center;white-space:nowrap}.toast button{background:none;border:0;color:#ffb27a;font:800 15px system-ui;padding:4px 2px;cursor:pointer}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head><body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <main class="wrap" id="app"><p class="erro">Carregando os reparos…</p></main><div class="toast" id="toast" role="status"></div>
 <script>
