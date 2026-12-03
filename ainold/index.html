@@ -110,7 +110,7 @@ details.it .t b::before{content:"▸ ";color:var(--mu)}details.it[open] .t b::be
 /* externos: cor invertida */
 .ext{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
 .ext-card{position:relative;overflow:hidden;border:0;background:linear-gradient(160deg,#0b1220,#13213d);color:#e2e8f0;padding:14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 12px 26px rgba(11,18,32,.28)}
-.ext-card .c{border-color:#22d3ee}.ext-card .chip{background:rgba(34,211,238,.12);box-shadow:inset 0 0 0 1px rgba(34,211,238,.4)}
+.ext-card .c{border-color:#22d3ee}.ext-lite{grid-column:1/-1;flex-direction:row!important;align-items:center!important}.ext-card .chip{background:rgba(34,211,238,.12);box-shadow:inset 0 0 0 1px rgba(34,211,238,.4)}
 .ext-card .chip svg{filter:brightness(0) invert(1) sepia(1) hue-rotate(150deg) saturate(4)}
 .ext-card b{font:700 13px var(--mono);color:#fff}.ext-card small{display:block;font:500 10.5px/1.4 var(--mono);color:#94a3b8;margin-top:3px}
 .ext-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(34,211,238,.18) 50%,transparent 60%);transform:translateX(-100%);animation:ext 3.9s ease-in-out infinite}
@@ -480,6 +480,7 @@ nav .c.tl{--dx:-3px;--dy:-3px}nav .c.tr{--dx:3px;--dy:-3px}nav .c.bl{--dx:-3px;-
   <div class="ext">
     <button class="bt ext-card" data-link="https://claude.ai/new"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><span class="chip" data-i="claude"></span><span class="tx"><b><em>&gt;</em>claude</b><small>Abre o chat para pensar e criar ↗</small></span></button>
     <button class="bt ext-card" data-sheet="apps"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><span class="chip" data-i="apps"></span><span class="tx"><b><em>&gt;</em>meus_apps</b><small>Links dos seus apps e sites ☰</small></span></button>
+    <button class="bt ext-card ext-lite" data-link="https://www.studioevolutiontech.com.br/ainodelite/painel.html" data-nopn><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><span class="chip" data-i="lite"></span><span class="tx"><b><em>&gt;</em>lite_clientes</b><small>Painel do AI Node Lite ↗</small></span></button>
   </div>
   </div><div class="colB"><div class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="busca" type="search" placeholder="O que você quer fazer? ex.: backup, fotos" autocomplete="off"><button id="buscaX" aria-label="Limpar" hidden>✕</button></div>
   <div id="buscaCem" hidden></div>
@@ -537,7 +538,7 @@ backup:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" s
 relatorio:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><path d="M7 3h7l5 5v13H7z"/><path class="a-escreve" pathLength="1" d="M10 12h6M10 15.5h6M10 19h4"/></svg>',
 publicar:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><g class="a-sobe"><path d="M12 18V6M7 11l5-5 5 5"/></g><path d="M9 21h6" opacity=".5"/></svg>',
 claude:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>',
-apps:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+lite:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',apps:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
 area:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12"/><path d="M9 20h6M12 16v4"/></svg>',
 downloads:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><path d="M3 7h6l2 2h10v10H3z"/><g class="a-cai"><path d="M12 11v5M10 14l2 2 2-2"/></g></svg>',
 fotos:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>',
@@ -889,7 +890,7 @@ const semAc=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
  $$('#menus .menu .ml').forEach(ml=>{[...ml.children].filter(c=>c.classList.contains('lin')).sort(cmp).forEach(l=>ml.appendChild(l))});
  const box=$('#menus');[...box.querySelectorAll(':scope>.menu')].sort((a,b)=>mn(a)-mn(b)).forEach(m=>box.appendChild(m))}
 $$('#menus .menu .ml').forEach(ml=>{let c=0;[...ml.children].filter(x=>x.classList.contains('lin')&&x.dataset.k).forEach(l=>{c++;const n=NUM[l.dataset.k];const e=document.createElement('i');e.className='nn';e.textContent=c;e.title=n?'Número do menu do PWS: '+n:'Só existe no app (ainda não tem número no PWS)';l.insertBefore(e,l.firstChild);if(n){const b=l.querySelector('.tx b');if(b){const w=document.createElement('u');w.className='pw';w.textContent='PWS '+n;b.appendChild(w)}}})});
-$$('.ext-card').forEach(c=>{const b=c.querySelector('.tx b');if(b)b.insertAdjacentHTML('afterbegin','<u class="pn">'+(c.dataset.link?'3':'2')+'</u> ')});
+$$('.ext-card').forEach(c=>{const b=c.querySelector('.tx b');if(b&&c.dataset.nopn===undefined)b.insertAdjacentHTML('afterbegin','<u class="pn">'+(c.dataset.link?'3':'2')+'</u> ')});
 function inventario(){const it=[...$$('.lin[data-k]')].map(l=>({k:l.dataset.k,m:l.closest('.menu').dataset.m,n:l.querySelector('.tx b').textContent.trim(),num:NUM[l.dataset.k]||''}));const cob=new Set([2,3,14]);it.forEach(x=>x.num&&cob.add(parseInt(x.num)));return{it,cob,falta:PWS34.map((n,i)=>[i+1,n]).filter(([i])=>!cob.has(i))}}
 function montarContador(){const inv=inventario(),keys=inv.it.map(x=>x.m+':'+x.k),ant=lsg('ainode_cmd_v1'),nAt=CEM.reduce((a,[,L])=>a+L.length,0);
  const novos=ant?keys.filter(k=>!ant.keys.includes(k)):[],sumiu=ant?ant.keys.filter(k=>!keys.includes(k)):[];
