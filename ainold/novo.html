@@ -85,7 +85,7 @@ main{padding:22px 18px 30px;position:relative}
   </section>
   <section class="aba" id="fazer"><div class="lbl" style="margin-top:6px">O que o PC fez</div><div class="lista" id="feitos"></div></section>
   <section class="aba" id="auto"><div class="lbl" style="margin-top:6px">Rotinas que rodam sozinhas</div><div class="lista" id="rotinas"></div></section>
-  <section class="aba" id="mais"><div class="lbl" style="margin-top:6px">Tudo o mais</div><div class="lista"><div class="it"><b>Abrir o AI Node completo</b><small>Clientes, backups, projetos, modo viagem e as outras ferramentas, enquanto o novo é montado.</small><div style="margin-top:10px"><a class="bt" style="display:inline-grid;place-items:center;text-decoration:none" href="./">Abrir</a></div></div></div></section>
+  <section class="aba" id="mais"><div class="lbl" style="margin-top:6px">Tudo o mais</div><div class="lista"><div class="it"><b>Tela do PC</b><small>Apagar a tela ou acender e ouvir a saudação da Thalita.</small><div style="margin-top:10px;display:flex;gap:8px"><button class="bt" data-tela="tela_apagar">Apagar a tela</button><button class="bt" data-tela="tela_acender">Acender e saudar</button></div></div><div class="it"><b>Abrir o AI Node completo</b><small>Clientes, backups, projetos, modo viagem e as outras ferramentas, enquanto o novo é montado.</small><div style="margin-top:10px"><a class="bt" style="display:inline-grid;place-items:center;text-decoration:none" href="./">Abrir</a></div></div></div></section>
  </main>
  <aside class="right">
   <div class="lbl" id="diaLbl">Seu dia</div><div id="tarefas"><div class="vazio">Carregando a agenda…</div></div>
@@ -110,7 +110,7 @@ async function gh(path,opts={}){const r=await fetch('https://api.github.com'+pat
 async function arquivo(nome){const j=await gh(`/repos/${OWNER}/${REPO}/contents/${nome}?t=${Date.now()}`);const txt=j.content?deb64u(j.content):await (await fetch(j.download_url,{cache:'no-store'})).text();return {sha:j.sha,dados:JSON.parse(txt.replace(/^﻿/,''))}}
 let sha;async function ler(){try{const r=await arquivo(ARQ);sha=r.sha;return r.dados}catch(e){if(e.status===404){sha=undefined;return {pedidos:[]}}throw e}}
 async function gravar(obj,msg){return gh(`/repos/${OWNER}/${REPO}/contents/${ARQ}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64u(JSON.stringify(obj,null,1)),sha})})}
-const NOMES={fechar_dia:'Salvar tudo',publicar:'Publicar',sites:'Sites no ar?',arrumar:'Arrumar o PC',disco:'Espaço do PC',checkup:'Check-up',assistente:'Meu dia',anotar:'Anotar ideia',ping:'PC ligado?',vigia:'Vigia das clientes',chave:'Vencimento da chave',backup_dados:'Cópia dos dados',estudo:'Treino de hoje',resumo_semana:'Resumo da semana',teste_restauro:'Teste de restauração',maiores_c:'O que ocupa o C:',duplicados:'Duplicados'};
+const NOMES={fechar_dia:'Salvar tudo',publicar:'Publicar',sites:'Sites no ar?',arrumar:'Arrumar o PC',disco:'Espaço do PC',checkup:'Check-up',assistente:'Meu dia',tela_apagar:'Apagar a tela',tela_acender:'Acender a tela',anotar:'Anotar ideia',ping:'PC ligado?',vigia:'Vigia das clientes',chave:'Vencimento da chave',backup_dados:'Cópia dos dados',estudo:'Treino de hoje',resumo_semana:'Resumo da semana',teste_restauro:'Teste de restauração',maiores_c:'O que ocupa o C:',duplicados:'Duplicados'};
 const BOT=[['fechar_dia','Salvar tudo','atualiza e guarda'],['publicar','Publicar','um projeto'],['sites','Sites no ar?','confere todos'],['arrumar','Arrumar o PC','área + downloads'],['disco','Espaço do PC','livre e duplicados'],['checkup','Check-up','saúde do PC'],['assistente','Meu dia','ela fala agora'],['anotar','Anotar ideia','vai pro cérebro']];
 const PROJ=[["Site do Studio","studio-evolution-tech"],["INSIGHT + SUPER VISÃO + AI Node","super-visao-app"],["SUPER VISÃO (código)","super-visao"],["Gestão do Studio (site)","studio-evolution-gestao-app"],["Site da BLESSAINT","Blessaint"],["BLESSAINT Business","blessaint-business"],["Nine Crowns","nine-crowns"]];
 $('#tiles').innerHTML=BOT.map(b=>`<button class="tile" data-a="${b[0]}"><b>${b[1]}</b><small>${b[2]}</small></button>`).join('');
@@ -123,6 +123,7 @@ async function pedir(acao,extra={}){if(!token()){toast('Abra o AI Node uma vez p
   d.pedidos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),acao,projeto:extra.projeto||'',mensagem:extra.mensagem||'',quando:new Date().toISOString(),status:'pendente',resultado:'',feito_em:''});
   d.pedidos=d.pedidos.slice(-30);await gravar(d,'AI Node: pedido '+acao);toast('Pedido enviado ao PC');desenha(d);return}
   catch(e){if(e.status===409||e.status===422)continue;toast('Não consegui enviar. Tente de novo.');return}}}
+$$('[data-tela]').forEach(b=>b.onclick=()=>pedir(b.dataset.tela));
 $$('.tile').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
  if(a==='publicar'){abreCampo(b,'select');return}
  if(a==='anotar'){abreCampo(b,'input');return}
