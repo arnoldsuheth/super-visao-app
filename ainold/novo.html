@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#03050a">
+<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<title>AI Node · Gelo (teste)</title>
+<style>
+/* AI Node novo · visual GELO (aprovado pelo Arnold em 05/12/2026): preto, azul, prata e branco.
+   Vidro escuro, luz de gelo, anel prateado que ondula com a voz da Thalita. */
+:root{--ink:#eef3fb;--mute:#8ea2bf;--gelo:#8fc2ff;--azul:#1f5bff;--prata:#c0cad8;--vidro:#ffffff0c;--linha:#ffffff1f}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:#03050a}html,body{min-height:100%}
+body{background:linear-gradient(160deg,#0a0f1a,#03050a 60%) fixed;color:var(--ink);font:15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.luz{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+#borda{position:fixed;inset:0;pointer-events:none;z-index:50;border-radius:0;opacity:.35;transition:opacity .6s}
+#borda::before{content:'';position:absolute;inset:0;padding:3px;background:conic-gradient(from var(--a,0deg),#fff,#8fc2ff,#1f5bff,#c0cad8,#fff,#8fc2ff,#1f5bff,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 10px #5aa8ff)}
+body.falando #borda{opacity:1}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:210px minmax(0,1fr) 340px;min-height:100vh}
+.side{padding:28px 18px;border-right:1px solid var(--linha);position:sticky;top:0;height:100vh}
+.logo{font:800 23px system-ui;letter-spacing:-.5px}.logo i{font-style:normal;color:var(--gelo)}
+.navi{margin-top:30px;display:grid;gap:6px}
+.navi button{text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:11px 13px;color:var(--mute);font-size:14px}
+.navi button.on{color:#fff;background:#ffffff12;border-color:#ffffff30}
+.frase{position:absolute;bottom:26px;left:18px;font:11px ui-monospace,Consolas,monospace;letter-spacing:.14em;color:#6f819c}
+main{padding:22px 18px 30px;position:relative}
+.aba{display:none}.aba.on{display:block}
+.palco{position:relative;height:380px;display:grid;place-items:center}
+#halo{width:420px;height:380px;max-width:100%}
+.fala{text-align:center;min-height:62px;margin-top:-4px}
+.fala b{font-size:19px;font-weight:500;color:#fff}.fala small{display:block;font:11px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:#7fb2ff;margin-top:6px;text-transform:uppercase}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.tile{background:linear-gradient(160deg,#ffffff16,#ffffff05);border:1px solid #ffffff26;border-radius:16px;padding:14px 14px 12px;text-align:left;min-height:66px;transition:border-color .2s,transform .1s}
+.tile:hover{border-color:#8fc2ff99}.tile:active{transform:scale(.98)}
+.tile b{display:block;font-size:14.5px;font-weight:700}.tile small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.tile.vai{border-color:#8fc2ff;box-shadow:0 0 18px #2f7dff66}
+.right{padding:26px 22px 26px 6px}
+.lbl{font:10.5px ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:0 2px 10px}
+.task{display:flex;gap:10px;padding:11px 12px;border-radius:12px;margin-bottom:8px;background:var(--vidro);border:1px solid #ffffff1c;font-size:14px}
+.task b{font:12px ui-monospace,Consolas,monospace;color:#7fb2ff;min-width:44px;padding-top:2px}
+.task.f{opacity:.45;text-decoration:line-through}.task.agora{border-color:#8fc2ff;box-shadow:0 0 14px #2f7dff44}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.stat div{padding:10px 12px;border-radius:12px;background:var(--vidro);border:1px solid #ffffff1c;font:10.5px ui-monospace,Consolas,monospace;color:var(--mute);letter-spacing:.08em}
+.stat b{display:block;font:700 19px system-ui;color:#fff;letter-spacing:0;margin-top:2px}
+.lista .it{padding:12px 14px;border-radius:14px;background:var(--vidro);border:1px solid #ffffff1c;margin-bottom:8px}
+.lista .it b{font-size:14px}.lista .it small{display:block;color:var(--mute);font-size:12px;margin-top:3px;white-space:pre-wrap}
+.lista .st{float:right;font:11px ui-monospace,Consolas,monospace;color:#7fb2ff}
+.vazio{color:var(--mute);padding:20px;text-align:center}
+.campo{display:flex;gap:8px;margin:10px 0}.campo input,.campo select{flex:1;background:#ffffff0e;border:1px solid #ffffff2a;border-radius:12px;padding:12px;color:#fff;font-size:16px}
+.campo button,.bt{background:linear-gradient(180deg,#ffffff,#c9d4e4);color:#0a0f1a;border:0;border-radius:12px;padding:0 16px;font-weight:800;min-height:44px}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-120px);transition:transform .25s;z-index:60;padding:10px 16px;border-radius:999px;background:#fff;color:#0a0f1a;font-weight:700;font-size:13px}
+#toast.on{transform:translate(-50%,0)}
+.aviso{margin:16px 0;padding:14px;border-radius:14px;border:1px solid #8fc2ff66;background:#1f5bff18}.aviso a{color:var(--gelo)}
+.bottom{display:none}
+@media (max-width:980px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}.right{padding:24px 16px 120px}
+  main{padding:16px 16px 0}
+  .topo{display:flex!important}
+  .palco{height:280px}#halo{width:320px;height:280px}
+  .tiles{grid-template-columns:1fr 1fr;margin-top:16px}
+  .fala b{font-size:16px}
+  .bottom{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;justify-content:space-around;border-radius:18px;padding:8px;background:#0a0f1acc;backdrop-filter:blur(12px);border:1px solid #ffffff22}
+  .bottom button{background:none;border:0;color:var(--mute);font-size:13px;padding:8px 10px;min-height:44px}.bottom button.on{color:#fff}
+  body.inicio-off .right{display:none}
+}
+.topo{display:none;justify-content:space-between;align-items:center}.topo span{font:11px ui-monospace,Consolas,monospace;color:var(--gelo)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="luz" style="width:460px;height:460px;background:#1f5bff40;left:38%;top:8%"></div>
+<div class="luz" style="width:320px;height:320px;background:#ffffff14;left:62%;top:2%"></div>
+<div id="borda"></div>
+<div class="app">
+ <aside class="side"><div class="logo">ai node<i>.</i></div>
+  <nav class="navi"><button data-ir="inicio" class="on">◉ Início</button><button data-ir="fazer">Fazer</button><button data-ir="auto">Automático</button><button data-ir="mais">Mais</button></nav>
+  <div class="frase">PENSA · CONECTA<br>· EXECUTA</div></aside>
+ <main>
+  <div class="topo"><div class="logo">ai node<i>.</i></div><span id="pcMini">● conferindo o PC</span></div>
+  <div id="semToken" class="aviso" hidden>Para ligar esta página ao seu PC, abra o <a href="./">AI Node</a> uma vez neste aparelho (ele já guarda a conexão) e volte aqui.</div>
+  <section class="aba on" id="inicio">
+   <div class="palco"><svg id="halo" viewBox="0 0 420 380" aria-hidden="true"></svg></div>
+   <div class="fala"><b id="falaTx">"Fala, campeão!"</b><small id="falaSub">toque em Meu dia e ela fala no PC</small></div>
+   <div class="tiles" id="tiles"></div>
+  </section>
+  <section class="aba" id="fazer"><div class="lbl" style="margin-top:6px">O que o PC fez</div><div class="lista" id="feitos"></div></section>
+  <section class="aba" id="auto"><div class="lbl" style="margin-top:6px">Rotinas que rodam sozinhas</div><div class="lista" id="rotinas"></div></section>
+  <section class="aba" id="mais"><div class="lbl" style="margin-top:6px">Tudo o mais</div><div class="lista"><div class="it"><b>Abrir o AI Node completo</b><small>Clientes, backups, projetos, modo viagem e as outras ferramentas, enquanto o novo é montado.</small><div style="margin-top:10px"><a class="bt" style="display:inline-grid;place-items:center;text-decoration:none" href="./">Abrir</a></div></div></div></section>
+ </main>
+ <aside class="right">
+  <div class="lbl" id="diaLbl">Seu dia</div><div id="tarefas"><div class="vazio">Carregando a agenda…</div></div>
+  <div class="lbl" style="margin-top:20px">PC agora</div>
+  <div class="stat"><div>STATUS<b id="sPc">…</b></div><div>DISCO C:<b id="sC">…</b></div><div>DRIVE<b id="sG">…</b></div><div>ÚLTIMO<b id="sUlt">…</b></div></div>
+ </aside>
+</div>
+<nav class="bottom"><button data-ir="inicio" class="on">Início</button><button data-ir="fazer">Fazer</button><button data-ir="auto">Auto</button><button data-ir="mais">Mais</button></nav>
+<div id="toast"></div>
+<script>
+{
+const OWNER='arnoldsuheth',REPO='super-visao-dados',ARQ='ainold-recados.json',K='ainold_nuvem_v1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const te=new TextEncoder(),td=new TextDecoder();
+const b64u=str=>{const a=te.encode(str);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(s)};
+const deb64u=s=>td.decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const lsg=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function token(){for(const k of [K,'insight_nuvem_v1','super_visao_sessao_v1']){const v=lsg(k);if(v&&v.token)return v.token}return null}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+async function gh(path,opts={}){const r=await fetch('https://api.github.com'+path,{...opts,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+token(),...(opts.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=Error('GitHub '+r.status);e.status=r.status;throw e}return r.json()}
+async function arquivo(nome){const j=await gh(`/repos/${OWNER}/${REPO}/contents/${nome}?t=${Date.now()}`);const txt=j.content?deb64u(j.content):await (await fetch(j.download_url,{cache:'no-store'})).text();return {sha:j.sha,dados:JSON.parse(txt.replace(/^﻿/,''))}}
+let sha;async function ler(){try{const r=await arquivo(ARQ);sha=r.sha;return r.dados}catch(e){if(e.status===404){sha=undefined;return {pedidos:[]}}throw e}}
+async function gravar(obj,msg){return gh(`/repos/${OWNER}/${REPO}/contents/${ARQ}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64u(JSON.stringify(obj,null,1)),sha})})}
+const NOMES={fechar_dia:'Salvar tudo',publicar:'Publicar',sites:'Sites no ar?',arrumar:'Arrumar o PC',disco:'Espaço do PC',checkup:'Check-up',assistente:'Meu dia',anotar:'Anotar ideia',ping:'PC ligado?',vigia:'Vigia das clientes',chave:'Vencimento da chave',backup_dados:'Cópia dos dados',estudo:'Treino de hoje',resumo_semana:'Resumo da semana',teste_restauro:'Teste de restauração',maiores_c:'O que ocupa o C:',duplicados:'Duplicados'};
+const BOT=[['fechar_dia','Salvar tudo','atualiza e guarda'],['publicar','Publicar','um projeto'],['sites','Sites no ar?','confere todos'],['arrumar','Arrumar o PC','área + downloads'],['disco','Espaço do PC','livre e duplicados'],['checkup','Check-up','saúde do PC'],['assistente','Meu dia','ela fala agora'],['anotar','Anotar ideia','vai pro cérebro']];
+const PROJ=[["Site do Studio","studio-evolution-tech"],["INSIGHT + SUPER VISÃO + AI Node","super-visao-app"],["SUPER VISÃO (código)","super-visao"],["Gestão do Studio (site)","studio-evolution-gestao-app"],["Site da BLESSAINT","Blessaint"],["BLESSAINT Business","blessaint-business"],["Nine Crowns","nine-crowns"]];
+$('#tiles').innerHTML=BOT.map(b=>`<button class="tile" data-a="${b[0]}"><b>${b[1]}</b><small>${b[2]}</small></button>`).join('');
+/* Abas */
+function ir(a){$$('.aba').forEach(x=>x.classList.toggle('on',x.id===a));$$('[data-ir]').forEach(x=>x.classList.toggle('on',x.dataset.ir===a));document.body.classList.toggle('inicio-off',a!=='inicio');scrollTo(0,0)}
+$$('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+/* Pedir ao PC */
+async function pedir(acao,extra={}){if(!token()){toast('Abra o AI Node uma vez para conectar');return}
+ for(let t=0;t<3;t++){try{const d=await ler();d.pedidos=Array.isArray(d.pedidos)?d.pedidos:[];
+  d.pedidos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),acao,projeto:extra.projeto||'',mensagem:extra.mensagem||'',quando:new Date().toISOString(),status:'pendente',resultado:'',feito_em:''});
+  d.pedidos=d.pedidos.slice(-30);await gravar(d,'AI Node: pedido '+acao);toast('Pedido enviado ao PC');desenha(d);return}
+  catch(e){if(e.status===409||e.status===422)continue;toast('Não consegui enviar. Tente de novo.');return}}}
+$$('.tile').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+ if(a==='publicar'){abreCampo(b,'select');return}
+ if(a==='anotar'){abreCampo(b,'input');return}
+ b.classList.add('vai');setTimeout(()=>b.classList.remove('vai'),1500);
+ if(a==='assistente'){falar(true);setTimeout(()=>falar(false),15000)}
+ pedir(a)});
+function abreCampo(b,tipo){const sec=$('#inicio');let c=$('#campoX');if(c)c.remove();c=document.createElement('div');c.id='campoX';c.className='campo';
+ c.innerHTML=tipo==='select'?`<select id="cx">${PROJ.map(p=>`<option value="${esc(p[1])}">${esc(p[0])}</option>`).join('')}</select><button id="cxOk">Publicar</button>`:`<input id="cx" maxlength="300" placeholder="Escreva a ideia"><button id="cxOk">Guardar</button>`;
+ $('#tiles').after(c);$('#cx').focus();$('#cxOk').onclick=()=>{const v=$('#cx').value.trim();if(!v)return;tipo==='select'?pedir('publicar',{projeto:v,mensagem:'publicado pelo AI Node'}):pedir('anotar',{mensagem:v});c.remove()}}
+/* Halo: anel prateado que ondula (mais forte quando ela fala) */
+let forca=.25,alvo=.25,fase=0;
+function falar(on){alvo=on?1:.25;document.body.classList.toggle('falando',on);$('#falaSub').textContent=on?'Thalita · falando no PC':'toque em Meu dia e ela fala no PC'}
+const halo=$('#halo');
+function quadro(){forca+=(alvo-forca)*.06;fase+=.02+forca*.05;const cx=210,cy=185;
+ let h='<defs><linearGradient id="hl" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#8fc2ff"/><stop offset="1" stop-color="#c0cad8"/></linearGradient><radialGradient id="ic"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".4" stop-color="#8fc2ff" stop-opacity=".3"/><stop offset="1" stop-color="#1f5bff" stop-opacity="0"/></radialGradient></defs>';
+ h+=`<circle cx="${cx}" cy="${cy}" r="${160+forca*10}" fill="url(#ic)"/>`;
+ for(let k=0;k<4;k++){let d='';for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,r=118+k*9+Math.sin(a*6+fase+k)*(3+forca*9)*Math.sin(a*3+k*1.3-fase*.7);d+=(i?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1)}h+=`<path d="${d}Z" fill="none" stroke="url(#hl)" stroke-width="${3-k*.6}" opacity="${1-k*.2}"/>`}
+ h+=`<circle cx="${cx}" cy="${cy}" r="92" fill="#ffffff10" stroke="#ffffff40"/><circle cx="${cx}" cy="${cy}" r="${50+forca*5}" fill="#ffffff" opacity=".92"/><circle cx="${cx}" cy="${cy}" r="${50+forca*5}" fill="none" stroke="#8fc2ff" stroke-width="6" opacity=".6"/>`;
+ halo.innerHTML=h;document.getElementById('borda').style.setProperty('--a',(fase*40%360)+'deg');requestAnimationFrame(quadro)}
+requestAnimationFrame(quadro);
+/* Saudação na tela, no jeito do Arnold */
+(()=>{const h=new Date().getHours();$('#falaTx').textContent=h>=5&&h<12?'"Bom dia, meu campeão! Preparado pra mais um dia?"':h<18&&h>=12?'"Boa tarde, meu campeão!"':'"Boa noite, meu campeão!"'})();
+/* Agenda do SUPER VISÃO: mesma regra da Thalita */
+const hojeS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function ocorre(t,ds){if(!t.date||t.date>ds)return false;const b=new Date(t.date+'T12:00:00'),d=new Date(ds+'T12:00:00');
+ switch(t.repeat){case'Diária':return true;case'Semanal':return b.getDay()===d.getDay();case'Dias da semana':return (t.weekdays||[]).includes(d.getDay());case'Mensal':return b.getDate()===d.getDate();case'Anual':return b.getDate()===d.getDate()&&b.getMonth()===d.getMonth();default:return t.date===ds}}
+function doDia(tasks,ds){const L=[];for(const t of tasks){const rs=t.rescheduled||{};if(ocorre(t,ds)&&!rs[ds])L.push({h:t.time||'',t:t.title,f:(t.completed||[]).includes(ds)});for(const v of Object.values(rs))if(v&&v.date===ds&&!v.pulado)L.push({h:v.time||t.time||'',t:t.title,f:(t.completed||[]).includes(ds)})}return L.sort((a,b)=>a.h<b.h?-1:1)}
+async function agenda(){try{const {dados}=await arquivo('dados.json');const tasks=(dados.records||[]).filter(r=>r.kind==='task'&&!r.deleted).map(r=>r.data);const ds=hojeS(),agora=new Date().toTimeString().slice(0,5);
+ const L=doDia(tasks,ds);const prox=L.find(x=>!x.f&&x.h>=agora);$('#diaLbl').textContent='Seu dia · '+new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+ $('#tarefas').innerHTML=L.length?L.slice(0,8).map(x=>`<div class="task ${x.f?'f':''} ${x===prox?'agora':''}"><b>${esc(x.h)}</b>${esc(x.t)}</div>`).join(''):'<div class="vazio">Agenda livre hoje.</div>'}
+ catch(e){$('#tarefas').innerHTML='<div class="vazio">Não consegui ler a agenda agora.</div>'}}
+/* Estado do PC e pedidos */
+function quando(iso){if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);if(m<1)return'agora';if(m<60)return m+' min';if(m<1440)return Math.round(m/60)+' h';return new Date(iso).toLocaleDateString('pt-BR')}
+function desenha(d){const P=[...(d.pedidos||[])].reverse();const ult=P.find(p=>p.feito_em);const on=ult&&Date.now()-new Date(ult.feito_em)<15*60000;
+ $('#sPc').textContent=on?'Ligado':'Desligado';$('#pcMini').textContent=on?'● PC ligado':'○ PC desligado';$('#sUlt').textContent=ult?quando(ult.feito_em):'—';
+ const st=P.find(p=>/STATUS\|/.test(p.resultado||''));if(st){const m=(st.resultado.match(/C:(\d+)/)||[])[1],g=(st.resultado.match(/G:(\d+)/)||[])[1];$('#sC').textContent=m?m+'% livre':'—';$('#sG').textContent=g?g+'% livre':'—'}else{$('#sC').textContent='—';$('#sG').textContent='—'}
+ const falandoAgora=P.some(p=>p.acao==='assistente'&&(p.status==='pendente'||p.status==='rodando'||(p.feito_em&&Date.now()-new Date(p.feito_em)<20000)));if(falandoAgora)falar(true);
+ const L=P.filter(p=>p.acao!=='ping').slice(0,20);
+ $('#feitos').innerHTML=L.length?L.map(p=>`<div class="it"><span class="st">${esc(p.status)} · ${quando(p.feito_em||p.quando)}</span><b>${esc(NOMES[p.acao]||p.acao)}</b>${p.resultado?`<small>${esc(String(p.resultado).slice(0,400))}</small>`:''}</div>`).join(''):'<div class="vazio">Nenhum pedido ainda.</div>';
+ const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+ $('#rotinas').innerHTML=(d.agenda||[]).map(r=>`<div class="it"><span class="st">última: ${esc(r.ultimo?r.ultimo.split('-').reverse().slice(0,2).join('/'):'—')}</span><b>${esc((r.acoes||[]).map(a=>NOMES[a]||a).join(' + '))}</b><small>${esc((r.dias||[]).length===7?'todo dia':(r.dias||[]).map(x=>DIAS[x]).join(', '))} às ${esc(r.hora)}</small></div>`).join('')||'<div class="vazio">Nenhuma rotina.</div>'}
+async function atualiza(){if(!token()){$('#semToken').hidden=false;$('#tarefas').innerHTML='<div class="vazio">Conecte primeiro.</div>';return}try{desenha(await ler())}catch(e){}}
+atualiza();agenda();setInterval(()=>{if(!document.hidden)atualiza()},20000);setInterval(()=>{if(!document.hidden)agenda()},300000);
+}
+</script></body></html>
