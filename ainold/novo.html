@@ -6,7 +6,7 @@
 <title>AI Node · Gelo (teste)</title>
 <style>
 /* AI Node novo · visual GELO (aprovado pelo Arnold em 05/12/2026): preto, azul, prata e branco.
-   Vidro escuro, luz de gelo, anel prateado que ondula com a voz da Lovelace. */
+   Vidro escuro, luz de gelo, anel prateado que ondula com a voz do Soldado. */
 :root{--ink:#eef3fb;--mute:#8ea2bf;--gelo:#8fc2ff;--azul:#1f5bff;--prata:#c0cad8;--vidro:#ffffff0c;--linha:#ffffff1f}
 *{box-sizing:border-box;margin:0;min-width:0}
 html{background:#03050a}html,body{min-height:100%}
@@ -85,7 +85,7 @@ main{padding:22px 18px 30px;position:relative}
   </section>
   <section class="aba" id="fazer"><div class="lbl" style="margin-top:6px">O que o PC fez</div><div class="lista" id="feitos"></div></section>
   <section class="aba" id="auto"><div class="lbl" style="margin-top:6px">Rotinas que rodam sozinhas</div><div class="lista" id="rotinas"></div></section>
-  <section class="aba" id="mais"><div class="lbl" style="margin-top:6px">Tudo o mais</div><div class="lista"><div class="it"><b>Tela do PC</b><small>Apagar a tela ou acender e ouvir a saudação da Lovelace.</small><div style="margin-top:10px;display:flex;gap:8px"><button class="bt" data-tela="tela_apagar">Apagar a tela</button><button class="bt" data-tela="tela_acender">Acender e saudar</button></div></div><div class="it"><b>Abrir o AI Node completo</b><small>Clientes, backups, projetos, modo viagem e as outras ferramentas, enquanto o novo é montado.</small><div style="margin-top:10px"><a class="bt" style="display:inline-grid;place-items:center;text-decoration:none" href="./">Abrir</a></div></div></div></section>
+  <section class="aba" id="mais"><div class="lbl" style="margin-top:6px">Tudo o mais</div><div class="lista"><div class="it"><b>Tela do PC</b><small>Apagar a tela ou acender e ouvir a saudação do Soldado.</small><div style="margin-top:10px;display:flex;gap:8px"><button class="bt" data-tela="tela_apagar">Apagar a tela</button><button class="bt" data-tela="tela_acender">Acender e saudar</button></div></div><div class="it"><b>Abrir o AI Node completo</b><small>Clientes, backups, projetos, modo viagem e as outras ferramentas, enquanto o novo é montado.</small><div style="margin-top:10px"><a class="bt" style="display:inline-grid;place-items:center;text-decoration:none" href="./">Abrir</a></div></div></div></section>
  </main>
  <aside class="right">
   <div class="lbl" id="diaLbl">Seu dia</div><div id="tarefas"><div class="vazio">Carregando a agenda…</div></div>
@@ -135,7 +135,7 @@ function abreCampo(b,tipo){const sec=$('#inicio');let c=$('#campoX');if(c)c.remo
  $('#tiles').after(c);$('#cx').focus();$('#cxOk').onclick=()=>{const v=$('#cx').value.trim();if(!v)return;tipo==='select'?pedir('publicar',{projeto:v,mensagem:'publicado pelo AI Node'}):pedir('anotar',{mensagem:v});c.remove()}}
 /* Halo: anel prateado que ondula (mais forte quando ela fala) */
 let forca=.25,alvo=.25,fase=0;
-function falar(on){alvo=on?1:.25;document.body.classList.toggle('falando',on);$('#falaSub').textContent=on?'Lovelace · falando no PC':'toque em Meu dia e ela fala no PC'}
+function falar(on){alvo=on?1:.25;document.body.classList.toggle('falando',on);$('#falaSub').textContent=on?'Soldado · falando no PC':'toque em Meu dia e ela fala no PC'}
 const halo=$('#halo');
 function quadro(){forca+=(alvo-forca)*.06;fase+=.02+forca*.05;const cx=210,cy=185;
  let h='<defs><linearGradient id="hl" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#8fc2ff"/><stop offset="1" stop-color="#c0cad8"/></linearGradient><radialGradient id="ic"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".4" stop-color="#8fc2ff" stop-opacity=".3"/><stop offset="1" stop-color="#1f5bff" stop-opacity="0"/></radialGradient></defs>';
@@ -146,7 +146,7 @@ function quadro(){forca+=(alvo-forca)*.06;fase+=.02+forca*.05;const cx=210,cy=18
 requestAnimationFrame(quadro);
 /* Saudação na tela, no jeito do Arnold */
 (()=>{const h=new Date().getHours();$('#falaTx').textContent=h>=5&&h<12?'"Bom dia, meu campeão! Preparado pra mais um dia?"':h<18&&h>=12?'"Boa tarde, meu campeão!"':'"Boa noite, meu campeão!"'})();
-/* Agenda do SUPER VISÃO: mesma regra da Lovelace */
+/* Agenda do SUPER VISÃO: mesma regra do Soldado */
 const hojeS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function ocorre(t,ds){if(!t.date||t.date>ds)return false;const b=new Date(t.date+'T12:00:00'),d=new Date(ds+'T12:00:00');
  switch(t.repeat){case'Diária':return true;case'Semanal':return b.getDay()===d.getDay();case'Dias da semana':return (t.weekdays||[]).includes(d.getDay());case'Mensal':return b.getDate()===d.getDate();case'Anual':return b.getDate()===d.getDate()&&b.getMonth()===d.getMonth();default:return t.date===ds}}
