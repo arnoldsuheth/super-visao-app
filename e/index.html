@@ -28,7 +28,7 @@
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8}
 .it{align-items:center;cursor:default}.it .tx{flex:1;min-width:0}.btR{flex:0 0 auto;margin-left:auto;border:2px solid var(--ok);color:var(--ok);background:#fff;border-radius:10px;padding:8px 12px;font:800 13px system-ui;min-height:42px;cursor:pointer}.btD{border-color:var(--ln);color:var(--ink)}.it.on{background:#f6fbf7}
 .tabsE{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}.tabsE button{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 2px;font:800 12.5px system-ui;color:var(--gr);min-height:54px;cursor:pointer}.tabsE button b{display:block;font-size:19px;color:var(--ink)}.tabsE button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabsE button.on b{color:#fff}.tabsE .r:not(.on) b{color:var(--ru)}
-.toast{display:flex;gap:14px;align-items:center;white-space:nowrap}.toast button{background:none;border:0;color:#ffb27a;font:800 15px system-ui;padding:4px 2px;cursor:pointer}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head><body>
+.toast{display:flex;gap:14px;align-items:center;white-space:nowrap}.toast button{background:none;border:0;color:#ffb27a;font:800 15px system-ui;padding:4px 2px;cursor:pointer}button.lh{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:52px}.lh .chv{flex:0 0 auto;color:var(--or);transition:transform .2s}.lh .chv.on{transform:rotate(180deg)}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head><body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <main class="wrap" id="app"><p class="erro">Carregando os reparos…</p></main><div class="toast" id="toast" role="status"></div>
 <script>
@@ -39,7 +39,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const dm=iso=>{iso=String(iso||'');if(!iso)return '';if(iso.length>10){const d=new Date(iso);if(!isNaN(d))return d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})}return iso.slice(8,10)+'/'+iso.slice(5,7)};   /* 29/11: data com hora vira horário de Brasília */const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
 const dias=(a,b)=>Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/864e5));
 const rpc=(f,b)=>fetch(URL_DB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0;return r.json()});
-let D=null,aba=null,ultimo=null;
+let D=null,aba=null,ultimo=null;const abertas=new Set();/* 06/12/2026 (Arnold): lojas retráteis; toque no nome da loja abre e fecha */
 /* 29/11/2026 (Arnold, opção B): abas por prioridade, botão grande "Resolvido" e "Desfazer" (aviso de 10 s + botão no item) */
 function toast(t,desf){const e=$('#toast');e.innerHTML=esc(t)+(desf?' <button type="button" id="tdesf">Desfazer</button>':'');e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('on');ultimo=null},desf?10000:2200);
  const b=$('#tdesf');if(b)b.onclick=()=>{e.classList.remove('on');if(ultimo)marcar(ultimo,false)}}
@@ -61,11 +61,12 @@ function desenhar(){const G=grupos();if(!aba)aba=G.u.length?'u':G.a.length?'a':G
  <div class="prog"><b>${fe} de ${tot}</b> <small>resolvidos</small><div class="bar"><i id="pb"></i></div></div>
  <div class="aviso">Toque em <b>Resolvido</b> quando o conserto ficar pronto. O Arnold recebe no app. Errou? Toque em <b>Desfazer</b>.</div>
  <div class="tabsE" role="tablist">${ABAS.map(([k,n])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${aba===k}" class="${aba===k?'on':''} ${k==='u'&&G.u.length?'r':''}"><b>${G[k].length}</b>${n}</button>`).join('')}</div>
- ${lojas.map(lj=>{const it=lista.filter(i=>i.loja===lj);return `<section class="loja"><div class="lh"><span class="dot ${aba==='u'?'r':aba==='f'?'v':''}"></span><b>${esc(lj)}</b><small>${it.length} ${it.length===1?'item':'itens'}</small></div>${it.map(linha).join('')}</section>`}).join('')}
+ ${lojas.map(lj=>{const it=lista.filter(i=>i.loja===lj);const ab=abertas.has(aba+'|'+lj);return `<section class="loja"><button type="button" class="lh" data-lj="${esc(lj)}" aria-expanded="${ab}"><span class="dot ${aba==='u'?'r':aba==='f'?'v':''}"></span><b>${esc(lj)}</b><small>${it.length} ${it.length===1?'item':'itens'}</small><svg class="chv${ab?' on':''}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="its"${ab?'':' hidden'}>${it.map(linha).join('')}</div></section>`}).join('')}
  ${!lista.length?`<p class="erro">${aba==='f'?'Nada resolvido nos últimos 7 dias.':'Nada aqui. Tudo certo!'}</p>`:''}
  <p class="rod">Lista enviada em ${new Date(D.atualizado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · Indus.corp · Uso interno</p>`;
  requestAnimationFrame(()=>{$('#pb').style.width=(tot?fe/tot*100:100)+'%'});
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{aba=b.dataset.t;desenhar()});
+ document.querySelectorAll('.lh[data-lj]').forEach(b=>b.onclick=()=>{const k=aba+'|'+b.dataset.lj,on=!abertas.has(k);on?abertas.add(k):abertas.delete(k);b.setAttribute('aria-expanded',on);b.nextElementSibling.hidden=!on;b.querySelector('.chv').classList.toggle('on',on)});
  document.querySelectorAll('.btR').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.on==='1',b))}
 async function marcar(item,on,el){if(el){el.disabled=true;el.closest('.it').classList.add('busy')}
  try{const ok=await rpc('sv_marcar',{p_id:id,p_item:item,p_on:on});if(!ok)throw 0;
