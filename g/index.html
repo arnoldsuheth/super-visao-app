@@ -404,7 +404,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 // todos os botões de escolha ficam cromados
 function cromar(){document.querySelectorAll('.chips button:not(.trocar),.seg button,.enviar').forEach(b=>b.classList.add('cromo'))}
 new MutationObserver(cromar).observe(document.body,{subtree:true,childList:true});cromar();
-
+/* 08/12/2026: deixa a aba Uniformes (uniformes.js) usar a loja e o envio desta página */
+window.__eq={get loja(){return loja},get codigo(){return codigo},rpc,aviso,CFG,$};
 })();
 </script><script id="puxar-atualizar">/* 24/11/2026: página travada na lateral, puxar para baixo atualiza e versão nova entra sozinha */
 (function(){var y0=null,dy=0,el=null,V=(document.querySelector('meta[name=versao]')||{}).content||'';
@@ -421,4 +422,4 @@ var b=document.createElement('button');b.type='button';b.id='volta-sv';b.setAttr
 b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
 b.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:100000;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;border-radius:50%;border:1px solid #ff8a2a77;background:#121316e6;color:#ff8a2a;box-shadow:0 4px 14px #0007;cursor:pointer';
 b.onclick=function(){try{sessionStorage.removeItem(K)}catch(e){}location.href=base};
-function por(){document.body.appendChild(b)}if(document.body)por();else document.addEventListener('DOMContentLoaded',por)})();</script></body></html>
+function por(){document.body.appendChild(b)}if(document.body)por();else document.addEventListener('DOMContentLoaded',por)})();</script><script src="uniformes.js?v=1"></script></body></html>
