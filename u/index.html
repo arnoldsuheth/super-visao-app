@@ -99,6 +99,7 @@ function montar(){
  <h2>POR LOJA · TOQUE PARA VER A EQUIPE</h2>${env.length?env.map(l=>cartao(l.id,l.nome,l.r)).join(''):'<p class="sub">Nenhuma loja enviou ainda.</p>'}
  ${falt.length?`<h2>FALTAM ENVIAR (${falt.length})</h2>`+(ADM&&D.aberto?falt.map(l=>`<div class="falta"><b>${esc(l.nome)}</b><button class="cob" data-loja="${esc(l.nome)}">Cobrar no WhatsApp</button></div>`).join(''):`<div class="chips">${falt.map(l=>`<span>${esc(l.nome.replace(' — ',' · '))}</span>`).join('')}</div>`):''}
  ${ADM?`<div class="adm"><p><b>Só você vê esta parte.</b></p>
+  <button class="bt sec" id="bNovo">Começar pedido novo (zerado)</button>
   <button class="bt sec" id="bFecha">${D.aberto?'Fechar pedido (ninguém muda mais)':'Reabrir pedido'}</button>
   ${rt.length?`<h2 style="margin-top:16px">ENVIOS DE TESTE (NÃO ENTRAM NO TOTAL)</h2>${rt.map(r=>cartao('t:'+r.loja,'Loja Teste',r,1)).join('')}<button class="bt sec" id="bLimpa">Apagar envios de teste</button>`:''}</div>`:''}
  <p class="rod">SUPER VISÃO · a página se atualiza sozinha</p>`;
@@ -113,6 +114,11 @@ function montar(){
   document.querySelectorAll('.cob').forEach(b=>b.onclick=()=>compartilhar(`${oi()}! Falta a ${b.dataset.loja} enviar os tamanhos de camisa da equipe${D.prazo?' (prazo '+prazo(D.prazo)+')':''}. É só abrir ${linkGer()}, tocar em *Uniformes* e enviar. Obrigado!`));
   $('#bFecha').onclick=async()=>{if(D.aberto&&!confirm('Fechar o pedido? Depois disso as gerentes não conseguem mais enviar nem mudar.'))return;
    try{await rpc('uni_admin',{p_curto:K,p_adm:ADM,p_acao:D.aberto?'fechar':'reabrir'});toast(D.aberto?'Pedido fechado':'Pedido reaberto');carregar()}catch(e){toast(e.message)}};
+  $('#bNovo').onclick=async()=>{const pr=prompt('Prazo do pedido novo (dia/mês), por exemplo 19/12:');if(pr===null)return;const m=pr.match(/(\d{1,2})\/(\d{1,2})/);if(!m){toast('Escreva o prazo como 19/12');return}
+   const hoje=new Date();let y=hoje.getFullYear();const dd=m[1].padStart(2,'0'),mm=m[2].padStart(2,'0');if(+mm<hoje.getMonth()+1)y++;
+   if(!confirm('Começar um pedido novo e zerado, com prazo '+dd+'/'+mm+'? O pedido atual fica guardado e fechado.'))return;
+   try{const n=await rpc('uni_novo',{p_curto:K,p_adm:ADM,p_prazo:y+'-'+mm+'-'+dd});try{localStorage.setItem('uni-adm:'+n.curto,n.adm);localStorage.setItem('uni-ultimo',n.curto)}catch(e){}
+    location.replace(location.pathname+'?k='+n.curto)}catch(e){toast(e.message)}};
   const bl=$('#bLimpa');if(bl)bl.onclick=async()=>{if(!confirm('Apagar os envios da Loja Teste?'))return;try{await rpc('uni_admin',{p_curto:K,p_adm:ADM,p_acao:'limpar_teste'});toast('Envios de teste apagados');carregar()}catch(e){toast(e.message)}};
  }
 }
