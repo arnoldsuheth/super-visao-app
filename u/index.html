@@ -17,7 +17,7 @@ h2{font-size:13px;letter-spacing:.12em;color:var(--or);margin:22px 0 10px}
 .env{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ln);border-radius:14px;padding:12px 14px;margin:12px 0 4px}
 .env small{display:block;color:var(--gr);font:700 11px system-ui;letter-spacing:.08em}.env b{font-size:16px}.env .q{display:block;color:var(--gr);font-size:12.5px}
 .ant{color:var(--gr);font-size:12.5px;margin:6px 0 0}
-.bt{display:block;width:100%;border:0;border-radius:999px;padding:13px;font:800 14.5px system-ui;cursor:pointer;margin:8px 0 0;text-align:center}
+.bt{display:block;width:100%;border:0;border-radius:999px;padding:12px 8px;font:800 14.5px system-ui;cursor:pointer;margin:8px 0 0;text-align:center}
 .bt.zap{background:#1fa855;color:#fff}.bt.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ln)}.bt.lar{background:var(--or);color:#fff}
 .falta{display:flex;align-items:center;gap:10px;background:var(--atl);border-radius:12px;padding:10px 12px;margin:6px 0}
 .falta b{flex:1;font-size:14.5px}.falta small{display:block;color:var(--at);font-weight:700;font-size:12px}
@@ -28,10 +28,18 @@ h2{font-size:13px;letter-spacing:.12em;color:var(--or);margin:22px 0 10px}
 .tag{margin-left:auto;font:800 12.5px system-ui;padding:5px 10px;border-radius:9px;background:var(--okl);color:var(--ok);flex:0 0 auto}.tag.t{background:#eef0ff;color:#4b52c9}
 .det{padding:0 14px 10px 28px}
 table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th:nth-child(1){width:55%}th:nth-child(2){width:30%}th:nth-child(3){width:15%}td{overflow-wrap:anywhere}
-@media print{body{background:#fff}.wrap{border-top:0;padding:0}.bt,.cob,.adm,.toast,a[href]{display:none!important}.loja{break-inside:avoid}}th{text-align:left;font:700 11px system-ui;letter-spacing:.08em;color:var(--gr);padding:6px 0;border-bottom:1px solid var(--ln)}
+@media print{body{background:#fff}.wrap{border-top:0;padding:0}.bt,.cob,.adm,.toast,.ab,.dois,a[href]{display:none!important}.det{display:block!important}.loja{break-inside:avoid}}th{text-align:left;font:700 11px system-ui;letter-spacing:.08em;color:var(--gr);padding:6px 0;border-bottom:1px solid var(--ln)}
 td{padding:8px 6px 8px 0;border-bottom:1px solid var(--ln);vertical-align:top}tr:last-child td{border:0}td.t{text-align:right;font-weight:800;width:44px;padding-right:0}td.c{color:var(--gr);font-size:13px}
 .adm{background:#fff4ea;border-radius:14px;padding:12px 14px 14px;margin-top:14px}.adm p{margin:0;font-size:13.5px}
 .fech{background:#fdeaea;color:#b91c1c;border-radius:12px;padding:10px 12px;font-weight:700;margin:10px 0 0}
+.res{margin:0;font-size:16px}.prog{height:8px;border-radius:6px;background:var(--ln);margin:10px 0 0;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#ffb26b);border-radius:6px}
+.volta{display:inline-block;margin:0 0 12px;color:var(--ink);font-weight:800;text-decoration:none}
+.tot div{background:#fff;border:1.5px solid var(--ln)}.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.lh{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ab{margin-left:auto;display:flex;align-items:center;gap:4px;background:var(--or);color:#fff;border-radius:999px;padding:7px 12px;font:800 12.5px system-ui;flex:0 0 auto;white-space:nowrap}.loja.on .ab{background:var(--ink)}
+.det{display:none}.loja.on .det{display:block}
+.tg{display:inline-block;min-width:34px;text-align:center;font:800 12.5px system-ui;padding:3px 7px;border-radius:8px;background:#fde7d6;color:#e8590c}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--atl);color:#a86a00;border-radius:999px;padding:6px 11px;font:700 12.5px system-ui}
 .rod{color:var(--gr);font-size:12px;margin-top:26px;text-align:center}.erro{padding:30px 10px;text-align:center;color:var(--gr)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17181c;color:#fff;padding:10px 16px;border-radius:999px;font:700 13.5px system-ui;z-index:9;opacity:0;transition:opacity .25s}.toast.on{opacity:1}
 </style></head><body>
@@ -60,6 +68,14 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTim
 async function compartilhar(txt){if(navigator.share){try{await navigator.share({text:txt});return true}catch(e){if(e&&e.name==='AbortError')return false}}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return true}
 const linkPedido=()=>BASE+'u/?k='+K,linkGer=()=>BASE+'g/?uniformes=1';
 
+// ordem pedida pelo Arnold (08/12): Gerente, Caixa, Vendedor(a), Panfleteiro(a); depois Freelancer e sem cargo; dentro do cargo, por nome
+const ORD=['Gerente','Caixa','Vendedor(a)','Panfleteiro(a)','Freelancer',''];
+const ordena=ps=>[...ps].sort((a,b)=>{const x=ORD.indexOf(a.cargo||''),y=ORD.indexOf(b.cargo||'');return (x<0?9:x)-(y<0?9:y)||a.nome.localeCompare(b.nome,'pt-BR')});
+const abertas=new Set();
+function planilha(env){const L=[['Loja','Nome','Cargo','Camisa']];env.forEach(l=>ordena(l.r.pessoas).forEach(p=>L.push([l.nome,p.nome,p.cargo||'',p.tamanho])));
+ L.push([]);L.push(['Total por tamanho']);const t=Object.fromEntries(TAM.map(x=>[x,0]));env.forEach(l=>l.r.pessoas.forEach(p=>t[p.tamanho]++));TAM.forEach(x=>L.push([x,t[x]]));
+ const csv='﻿'+L.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='pedido-uniformes-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function montar(){
  const teste=r=>/^teste/.test(r.loja);
  const resp=D.respostas.filter(r=>!teste(r)),rt=D.respostas.filter(teste);
@@ -68,23 +84,26 @@ function montar(){
  const env=lojas.filter(l=>l.r),falt=lojas.filter(l=>!l.r);
  const tot=Object.fromEntries(TAM.map(t=>[t,0]));let n=0;resp.forEach(r=>r.pessoas.forEach(p=>{tot[p.tamanho]=(tot[p.tamanho]||0)+1;n++}));
  const ultS=D.envios_sandra.length?D.envios_sandra[D.envios_sandra.length-1]:null,antS=D.envios_sandra.length>1?D.envios_sandra[D.envios_sandra.length-2]:null;
- const tabela=ps=>'<table><tr><th>Nome</th><th>Cargo</th><th style="text-align:right">Camisa</th></tr>'+ps.map(p=>`<tr><td><b>${esc(p.nome)}</b></td><td class="c">${esc(p.cargo||'—')}</td><td class="t">${esc(p.tamanho)}</td></tr>`).join('')+'</table>';
- const cartao=(nome,r,t)=>`<div class="loja"><div class="lh"><span class="st"${t?' style="background:#4b52c9"':''}></span><span><b>${esc(nome)}</b><small>${r.pessoas.length} ${r.pessoas.length===1?'pessoa':'pessoas'} · enviado ${curto(r.atualizado)}</small></span><span class="tag${t?' t':''}">${t?'teste':'✓ enviado'}</span></div><div class="det">${tabela(r.pessoas)}</div></div>`;
- $('#app').innerHTML=`${ADM?`<a href="${BASE}" style="display:inline-block;margin:0 0 12px;color:var(--ink);font-weight:800;text-decoration:none">‹ Voltar ao SUPER VISÃO</a>`:''}<p class="eb">INDUS · UNIFORMES</p><h1>Pedido de uniformes</h1>
+ const tabela=ps=>'<table><tr><th>Nome</th><th>Cargo</th><th style="text-align:right">Camisa</th></tr>'+ordena(ps).map(p=>`<tr><td><b>${esc(p.nome)}</b></td><td class="c">${esc(p.cargo||'—')}</td><td class="t"><span class="tg">${esc(p.tamanho)}</span></td></tr>`).join('')+'</table>';
+ const cartao=(id,nome,r,t)=>{const on=abertas.has(id);return `<div class="loja${on?' on':''}"><button type="button" class="lh" data-id="${esc(id)}" aria-expanded="${on}"><span class="st"${t?' style="background:#4b52c9"':''}></span><span><b>${esc(nome)}</b><small>${r.pessoas.length} ${r.pessoas.length===1?'pessoa':'pessoas'}${t?' · teste':''}</small></span><span class="ab">${on?'Fechar ▴':'Ver equipe ▾'}</span></button><div class="det">${tabela(r.pessoas)}</div></div>`};
+ const pct=lojas.length?Math.round(env.length/lojas.length*100):0;
+ $('#app').innerHTML=`${ADM?`<a class="volta" href="${BASE}">‹ Voltar ao SUPER VISÃO</a>`:''}<p class="eb">INDUS · UNIFORMES</p><h1>Pedido de uniformes</h1>
  <p class="sub">${esc(D.titulo)}${D.prazo?' · prazo '+prazo(D.prazo):''} · atualizado ${curto(new Date().toISOString())}</p>
- ${ADM&&D.aberto?'<button class="bt lar" id="bGer" style="margin:0 0 12px">Enviar explicação às gerentes</button>':''}${D.aberto?'':`<div class="fech">Pedido fechado em ${dt(D.fechado)}. Este é o resultado final.</div>`}
- <div class="nums" style="margin-top:12px"><div><b>${env.length} de ${lojas.length}</b><small>lojas enviaram</small></div><div><b>${n}</b><small>camisas</small></div><div><b>${falt.length}</b><small>faltam enviar</small></div></div>
- <div class="env"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+ ${ADM&&D.aberto?'<button class="bt lar" id="bGer" style="margin:0 0 14px">Enviar explicação às gerentes</button>':''}${D.aberto?'':`<div class="fech">Pedido fechado em ${dt(D.fechado)}. Este é o resultado final.</div>`}
+ <p class="res"><b>${env.length} de ${lojas.length} lojas</b> enviaram · <b>${n} camisas</b></p><div class="prog"><i style="width:${pct}%"></i></div>
+ <div class="env"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
  <span><small>ÚLTIMO ENVIO PARA SANDRA (COMPRAS)</small><b>${ultS?dt(ultS):'Ainda não enviado'}</b></span></div>
- ${ADM?'<button class="bt zap" id="bSandra">Enviar para Sandra no WhatsApp</button>':''}
- ${antS?`<p class="ant">Antes: ${dt(antS)}</p>`:''}
+ ${ADM?'<button class="bt zap" id="bSandra">Enviar para Sandra no WhatsApp</button>':''}${antS?`<p class="ant">Antes: ${dt(antS)}</p>`:''}
  <h2>TOTAL POR TAMANHO</h2><div class="tot">${TAM.map(t=>`<div><b>${tot[t]}</b><small>${t}</small></div>`).join('')}</div>
- ${falt.length?`<h2>FALTAM ENVIAR (${falt.length})</h2>`+falt.map(l=>`<div class="falta"><b>${esc(l.nome)}<small>ainda não enviou</small></b>${ADM&&D.aberto?`<button class="cob" data-loja="${esc(l.nome)}">Cobrar no WhatsApp</button>`:''}</div>`).join(''):''}
- <h2>POR LOJA</h2>${env.length?env.map(l=>cartao(l.nome,l.r)).join(''):'<p class="sub">Nenhuma loja enviou ainda.</p>'}
+ <div class="dois"><button class="bt sec" id="bXls">Planilha (Excel)</button><button class="bt sec" id="bPrint">Imprimir / PDF</button></div>
+ <h2>POR LOJA · TOQUE PARA VER A EQUIPE</h2>${env.length?env.map(l=>cartao(l.id,l.nome,l.r)).join(''):'<p class="sub">Nenhuma loja enviou ainda.</p>'}
+ ${falt.length?`<h2>FALTAM ENVIAR (${falt.length})</h2>`+(ADM&&D.aberto?falt.map(l=>`<div class="falta"><b>${esc(l.nome)}</b><button class="cob" data-loja="${esc(l.nome)}">Cobrar no WhatsApp</button></div>`).join(''):`<div class="chips">${falt.map(l=>`<span>${esc(l.nome.replace(' — ',' · '))}</span>`).join('')}</div>`):''}
  ${ADM?`<div class="adm"><p><b>Só você vê esta parte.</b></p>
   <button class="bt sec" id="bFecha">${D.aberto?'Fechar pedido (ninguém muda mais)':'Reabrir pedido'}</button>
-  ${rt.length?`<h2 style="margin-top:16px">ENVIOS DE TESTE (NÃO ENTRAM NO TOTAL)</h2>${rt.map(r=>cartao('Loja Teste',r,1)).join('')}<button class="bt sec" id="bLimpa">Apagar envios de teste</button>`:''}</div>`:''}
+  ${rt.length?`<h2 style="margin-top:16px">ENVIOS DE TESTE (NÃO ENTRAM NO TOTAL)</h2>${rt.map(r=>cartao('t:'+r.loja,'Loja Teste',r,1)).join('')}<button class="bt sec" id="bLimpa">Apagar envios de teste</button>`:''}</div>`:''}
  <p class="rod">SUPER VISÃO · a página se atualiza sozinha</p>`;
+ document.querySelectorAll('.lh[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id;abertas.has(id)?abertas.delete(id):abertas.add(id);const c=b.parentElement,on=abertas.has(id);c.classList.toggle('on',on);b.setAttribute('aria-expanded',on);b.querySelector('.ab').textContent=on?'Fechar ▴':'Ver equipe ▾'});
+ $('#bXls').onclick=()=>planilha(env);$('#bPrint').onclick=()=>print();
  if(ADM){
   const bg=$('#bGer');
   $('#bSandra').onclick=async()=>{const txt=`${oi()}, Sandra! Segue o pedido de uniformes (camisas) das lojas, atualizado em ${curto(new Date().toISOString()).replace(' ',' às ')}:\n${linkPedido()}\nNa página estão o total por tamanho e a lista por loja, com nome e cargo.`;
