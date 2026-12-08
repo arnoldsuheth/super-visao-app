@@ -4,7 +4,7 @@
 // Se a loja enviar de novo, o envio novo substitui o anterior.
 (function(){
 const E=window.__eq;if(!E)return;const $=E.$,rpc=E.rpc,aviso=E.aviso,CFG=E.CFG;
-const TAM=['PP','P','M','G','GG','XG'],CARGOS=['Vendedor(a)','Gerente','Caixa','Freelancer'];
+const TAM=['PP','P','M','G','GG','XG'],CARGOS=['Vendedor(a)','Gerente','Caixa','Panfleteiro(a)','Freelancer'];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=document.createElement('style');css.textContent=`
 .seg{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}.seg button{font-size:12.5px!important;padding:10px 3px!important}
