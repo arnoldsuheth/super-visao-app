@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><title>Pedido de uniformes · Indus</title>
-<meta property="og:title" content="Pedido de uniformes · Indus"><meta property="og:description" content="Camisas por loja: total por tamanho, nome e cargo.">
+<meta property="og:title" content="Pedido de uniformes · Indus"><meta property="og:description" content="Camisas por loja: total por tamanho, nome e cargo."><meta property="og:type" content="website"><meta property="og:image" content="https://arnoldsuheth.github.io/super-visao-app/u/cartao.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 /* Pedido de uniformes (08/12/2026). Mesmo visual do relatório das lojas. Os dados vêm do envio das gerentes. */
 :root{--or:#f97316;--ink:#17181c;--gr:#7a7f8a;--ln:#e6e6e9;--bg:#f7f7f8;--ok:#16a34a;--okl:#e8f8ee;--at:#d98a00;--atl:#fff6df}
@@ -66,7 +66,7 @@ const prazo=d=>d?SEM[new Date(d+'T12:00:00Z').getUTCDay()].toLowerCase()+' '+d.s
 const oi=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)};
 async function compartilhar(txt){if(navigator.share){try{await navigator.share({text:txt});return true}catch(e){if(e&&e.name==='AbortError')return false}}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return true}
-const linkPedido=()=>BASE+'u/?k='+K,linkGer=()=>BASE+'g/?uniformes=1';
+const linkPedido=()=>BASE+'u/?k='+K+'&c=2',linkGer=()=>BASE+'g/?uniformes=1';
 
 // ordem pedida pelo Arnold (08/12): Gerente, Caixa, Vendedor(a), Panfleteiro(a); depois Freelancer e sem cargo; dentro do cargo, por nome
 const ORD=['Gerente','Caixa','Vendedor(a)','Panfleteiro(a)','Freelancer',''];
@@ -106,7 +106,7 @@ function montar(){
  $('#bXls').onclick=()=>planilha(env);$('#bPrint').onclick=()=>print();
  if(ADM){
   const bg=$('#bGer');
-  $('#bSandra').onclick=async()=>{const txt=`${oi()}, Sandra! Segue o pedido de uniformes (camisas) das lojas, atualizado em ${curto(new Date().toISOString()).replace(' ',' às ')}:\n${linkPedido()}\nNa página estão o total por tamanho e a lista por loja, com nome e cargo.`;
+  $('#bSandra').onclick=async()=>{const d=new Date(),dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();const txt=`${oi()}, Sandra!! Segue o pedido de uniformes (camisas) das lojas, atualizado em ${dd}. Toque no cartão para abrir.\n\n${linkPedido()}`;
    try{await rpc('uni_admin',{p_curto:K,p_adm:ADM,p_acao:'sandra'})}catch(e){toast('Não gravou a data: '+e.message)}
    await compartilhar(txt);carregar()};
   if(bg)bg.onclick=()=>compartilhar(`${oi()}, gerentes! Precisamos dos tamanhos de camisa da equipe${D.prazo?' até '+prazo(D.prazo):''}.\n1. Abra a página das gerentes: ${linkGer()}\n2. Toque em *Uniformes*.\n3. Escreva o nome, marque o cargo e o tamanho de cada pessoa. Use *+ Adicionar pessoa* para incluir mais gente, até freelancer.\n4. Toque em *Enviar tamanhos*.\nSe errar, é só enviar de novo que substitui.`);
