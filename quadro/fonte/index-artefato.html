@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 11/12 às 13:08</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 11/12 às 13:09</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
@@ -55,17 +55,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .and{margin-top:10px;font-size:14px;color:var(--mut)}
 .ja{display:none}
 </style>
-<section class="cd full tela" id="tela"><h2>COLOCAR NA TELA DO CELULAR <span>3 toques</span></h2>
-<div class="pass"><ol>
-<li>Abra no <b>Safari</b> este endereço: <b>arnoldsuheth.github.io/super-visao-app/quadro</b></li>
-<li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima, embaixo).</li>
-<li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
-</ol>
-<div class="mock" aria-label="Animação mostrando os toques"><div class="pg"></div><div class="bar"><div class="sh"></div></div>
-<div class="sheet">Compartilhar<div>Copiar</div><div class="al">Adicionar à Tela de Início <b>+</b></div><div>Favoritos</div></div>
-<div class="dedo"></div><div class="ic"><i>QF</i><span>Quadro fixo</span></div></div></div>
-<p class="and"><b>Android (Chrome):</b> toque nos 3 pontinhos lá em cima e em <b>Adicionar à tela inicial</b>.</p>
-</section>
+
 
 <style>
 .q{border-top:1px solid var(--ln);padding:14px 0}.q:first-of-type{border:0;padding-top:0}
@@ -152,7 +142,7 @@ $('pl').innerHTML=P.map((p,k)=>`<div class="it"><div class="n ${p[0]}">${k+1}</d
 $('ll').innerHTML=L.map(l=>`<div class="it"><div class="dt">${l[0]}</div><div><b>${l[1]}</b></div></div>`).join('');
 $('cl').innerHTML=C.map(c=>`<div class="it"><div><b>${c[0]}</b><span>${c[1]}</span></div></div>`).join('');
 desenha();
-try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.getElementById('tela').style.display='none'}catch(e){}
+
 }
 </script>
 </body></html>
