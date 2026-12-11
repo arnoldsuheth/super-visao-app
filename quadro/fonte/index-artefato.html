@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Quadro fixo do Arnold</title>
+<meta name="claude:search" content="Quadro fixo com as decisões que faltam escolher, as pendências, os lembretes agendados, os números dos anúncios e links rápidos. Cada escolha tem botões de toque e um botão para copiar as respostas e colar no chat. Visual claro com detalhes laranja, estilo mira de comando, como um painel de controle pessoal.">
+<style>
+/* VOICE: painel de comando pessoal, direto e calmo
+   IDEA: prancheta de missão com mira de comando
+   PICTURE: cartões com cantos de mira; escolhas grandes de tocar
+   COLOUR and TYPE: fundo claro, texto preto, laranja #ff7a1a; JetBrains Mono nos rótulos, Manrope no texto
+   LAYOUT: uma coluna no celular, duas no computador */
+:root{color-scheme:light;--bg:#f6f4f0;--ink:#121212;--mut:#5f5a54;--or:#ff7a1a;--ln:#e2ddd5;--pn:#fff}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head><body>
+<style>
+.hd{padding:20px 16px 8px;max-width:1100px;margin:0 auto}
+.hd h1{font-size:28px;font-weight:800;line-height:1.1}.hd h1 em{font-style:normal;color:var(--or)}
+.hd p{color:var(--mut);font:500 13px 'JetBrains Mono',monospace;margin-top:6px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 2px;max-width:1100px;margin:0 auto;scrollbar-width:none}
+.nav a{flex:none;font:700 13px 'JetBrains Mono',monospace;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:8px 12px;border-radius:8px;background:var(--pn)}
+.grid{max-width:1100px;margin:0 auto;padding:10px 16px 40px;display:grid;gap:14px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
+.cd{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.cd::before,.cd::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--or);border-style:solid}
+.cd::before{top:-1px;left:-1px;border-width:2px 0 0 2px;border-top-left-radius:12px}.cd::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;border-bottom-right-radius:12px}
+.cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.cd h2 span{color:var(--mut);font-weight:500}
+</style>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 11/12 às 11:07</p></header>
+<nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
+<main class="grid">
+<style>
+.tela{border-color:var(--or)}
+.tela .pass{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:center}
+@media(max-width:420px){.tela .pass{grid-template-columns:minmax(0,1fr) 120px}}
+.tela ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}.tela li b{color:var(--or)}
+.mock{position:relative;aspect-ratio:9/16;border:2px solid var(--ink);border-radius:18px;background:#fff;overflow:hidden}
+.mock .pg{position:absolute;inset:10px 8px 34px;border-radius:6px;background:repeating-linear-gradient(#f2efe9 0 10px,#fff 10px 18px)}
+.mock .bar{position:absolute;left:0;right:0;bottom:0;height:30px;border-top:1px solid var(--ln);display:flex;justify-content:center;align-items:center}
+.mock .sh{width:16px;height:16px;border:2px solid #1a73e8;border-top:0;position:relative}.mock .sh::after{content:"";position:absolute;left:5px;top:-9px;width:2px;height:12px;background:#1a73e8}
+.mock .sheet{position:absolute;left:4px;right:4px;bottom:4px;background:#f2f2f2;border-radius:10px;padding:6px;font:700 9px Manrope,sans-serif;transform:translateY(110%);animation:sh 6s infinite}
+.mock .sheet div{gap:6px;align-items:center;background:#fff;border-radius:6px;padding:5px;margin-top:4px;display:flex;justify-content:space-between}
+.mock .sheet div.al{outline:2px solid var(--or)}
+.mock .dedo{position:absolute;width:22px;height:22px;border-radius:50%;background:rgba(255,122,26,.55);border:2px solid var(--or);left:50%;bottom:4px;transform:translateX(-50%);animation:dd 6s infinite}
+.mock .ic{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center;opacity:0;animation:ic 6s infinite}
+.mock .ic i{width:44px;height:44px;border-radius:11px;background:var(--ink);color:var(--or);display:grid;place-items:center;font:800 14px Manrope,sans-serif;font-style:normal;box-shadow:0 0 0 3px var(--or)}
+.mock .ic span{position:absolute;top:58%;font:700 10px Manrope,sans-serif}
+@keyframes sh{0%,22%{transform:translateY(110%)}30%,62%{transform:none}70%,100%{transform:translateY(110%)}}
+@keyframes dd{0%{opacity:0;bottom:4px;left:50%}8%,18%{opacity:1;bottom:4px;left:50%}24%{opacity:0}40%{opacity:0;bottom:22px;left:50%}46%,56%{opacity:1;bottom:22px;left:50%}62%,100%{opacity:0}}
+@keyframes ic{0%,68%{opacity:0}74%,96%{opacity:1}100%{opacity:0}}
+.and{margin-top:10px;font-size:14px;color:var(--mut)}
+.ja{display:none}
+</style>
+<section class="cd full tela" id="tela"><h2>COLOCAR NA TELA DO CELULAR <span>2 toques</span></h2>
+<div class="pass"><ol>
+<li>Abra no <b>Safari</b> este endereço: <b>arnoldsuheth.github.io/super-visao-app/quadro</b></li>
+<li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima, embaixo).</li>
+<li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
+</ol>
+<div class="mock" aria-label="Animação mostrando os toques"><div class="pg"></div><div class="bar"><div class="sh"></div></div>
+<div class="sheet">Compartilhar<div>Copiar</div><div class="al">Adicionar à Tela de Início <b>+</b></div><div>Favoritos</div></div>
+<div class="dedo"></div><div class="ic"><i>QF</i><span>Quadro fixo</span></div></div></div>
+<p class="and"><b>Android (Chrome):</b> toque nos 3 pontinhos lá em cima e em <b>Adicionar à tela inicial</b>.</p>
+</section>
+
+<style>
+.q{border-top:1px solid var(--ln);padding:14px 0}.q:first-of-type{border:0;padding-top:0}
+.q b{display:block;font-size:17px;margin-bottom:4px}.q small{display:block;color:var(--mut);font-size:14px;margin-bottom:10px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}.ops:has(img){display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.op{flex:1 1 140px;min-height:48px;border:1.5px solid var(--ink);background:var(--pn);border-radius:10px;font:700 15px Manrope,sans-serif;color:var(--ink);padding:8px 10px;cursor:pointer;text-align:center}
+.op.on{background:var(--or);border-color:var(--or);color:#fff}
+.op img{display:block;width:100%;border-radius:6px;margin-bottom:6px}
+.op:focus-visible,.cp:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.cp{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:800 16px Manrope,sans-serif;cursor:pointer}
+.cm{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font:500 15px Manrope,sans-serif;resize:vertical;background:#fff}
+.txt{margin-top:10px;font:500 14px 'JetBrains Mono',monospace;background:#f2efe9;border-radius:8px;padding:10px;white-space:pre-wrap;display:none}
+</style>
+<section class="cd full" id="escolher"><h2>ESCOLHER AGORA <span id="cont"></span></h2><div id="qs"></div>
+<button class="cp" id="copiar">Copiar minhas respostas</button><div class="txt" id="txt"></div></section>
+
+<style>
+.ls{display:grid;gap:8px}.it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--ln)}.it:first-child{border:0;padding-top:0}
+.n{min-width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px 'JetBrains Mono',monospace}
+.n.o{background:var(--or)}.it b{display:block}.it span{color:var(--mut);font-size:14px}
+.dt{min-width:64px;font:700 13px 'JetBrains Mono',monospace;color:var(--or);white-space:nowrap}
+</style>
+<section class="cd full" id="dec"><h2>DECIDIDO <span>11/12</span></h2><div class="ls">
+<div class="it"><div class="n o">✓</div><div><b>Ícone do Quadro: Mira clara</b><span>Já aplicado. Para trocar no celular: apague o ícone antigo e adicione de novo.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Bio do Instagram trocada</b><span>Sem emoji, com o AI Node Lite. Já está no perfil.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Página de links com "Conheça o site"</b><span>Publicada e conferida.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Atualização automática todo dia às 8h40</b><span>Painel e Quadro com os números da Meta, conferidos antes de publicar, salvos no GitHub e no Drive.</span></div></div>
+<div class="it"><div class="n">•</div><div><b>Nome no WhatsApp</b><span>Só reservar quando o WhatsApp Business do Studio estiver pronto.</span></div></div>
+<div class="it"><div class="n">•</div><div><b>Assistente: janelas nos quatro cantos, vendido como produto separado</b><span>Entra na prévia do holograma.</span></div></div>
+</div></section>
+<section class="cd" id="pend"><h2>PENDÊNCIAS <span>suas</span></h2><div class="ls" id="pl"></div></section>
+<section class="cd" id="lemb"><h2>LEMBRETES <span>agendados</span></h2><div class="ls" id="ll"></div></section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nm{border:1px solid var(--ln);border-radius:10px;padding:10px}.nm i{display:block;font-style:normal;font-size:28px;font-weight:800;line-height:1.1}.nm span{font-size:13px;color:var(--mut)}
+.nm.o i{color:var(--or)}
+.camp{margin-top:12px}.camp .it b{font-size:15px}
+.ok{color:#178a4c;font-weight:700}
+</style>
+<section class="cd full" id="anun"><h2>ANÚNCIOS <span>11/12 às 10:00</span></h2>
+<div class="nums"><div class="nm o"><i>71</i><span>visitas na página ontem (10/12)</span></div><div class="nm"><i>13</i><span>abriram o pagamento em 3 dias</span></div><div class="nm"><i>0</i><span>vendas desde 09/12</span></div><div class="nm"><i>R$ 0,24</i><span>por clique no Reel LIMPAR PC</span></div></div>
+<div class="ls camp" id="cl"></div></section>
+
+<style>
+.lk{display:grid;gap:8px}
+.lk a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+.lk a::after{content:"→";color:var(--or);font-weight:800}
+.ft{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:13px}
+</style>
+<section class="cd full" id="links"><h2>LINKS RÁPIDOS</h2><div class="lk">
+<a href="https://arnoldsuheth.github.io/super-visao-app/quadro/">Quadro como app (para a tela do celular)</a>
+<a href="https://www.studioevolutiontech.com.br/ainodelite/painel.html">Painel do AI Node Lite</a>
+<a href="https://claude.ai/artifact/JoKc5WKhQ67vWphV5KZv5v">Guia de gravação do rosto</a>
+<a href="https://drive.google.com/drive/folders/1ug0z_MUiw1hXDD54n9S28raO_kqSlATB">Prévias do Soldado (Drive)</a>
+<a href="https://www.studioevolutiontech.com.br/ainodelite/celular-pc.html">Página de vendas</a>
+</div></section>
+</main>
+<p class="ft">Marque as opções, comente se quiser e toque em "Copiar minhas respostas". Cole no chat do Claude. Ele atualiza este quadro no mesmo link.</p>
+
+<script>
+{
+const Q=[
+ {id:'lead',t:'Guardar o WhatsApp de quem desiste na página de vendas',s:'Não é anúncio e não gasta nada. É uma mudança só na página de vendas: (A) o WhatsApp fica salvo enquanto a pessoa digita, mesmo se ela fechar; (B) se ela fechar sem escrever o WhatsApp, aparece "Quer ver com calma depois? Deixe seu WhatsApp". Os contatos aparecem no seu painel para você chamar. Veja o vídeo "previa-captar-quem-desiste" no chat.',o:[['sim','Pode fazer'],['nao','Não quero'],['duvida','Ainda tenho dúvida (comente)']]}
+];
+const P=[['o','Responder a escolha acima','Guardar o WhatsApp de quem desiste.'],['o','Testar a resposta automática','Comente "limpar pc" no Reel dos 5 sinais e veja se chega o direct.'],['','Trocar as legendas antigas pelo celular','As que têm a palavra "cobrança".'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Pix automático do Mercado Pago','Você escolheu ligar hoje com teste. Te passo os passos no app do Mercado Pago.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.']];
+const L=[['hoje 18h','Conferir o saldo da Meta'],['12/12 16h','Conferir o Reel do terminal'],['14/12','Fim da campanha de vendas'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
+const C=[['Reel "Seu PC anda lento" (LIMPAR PC)','<span class="ok">No ar</span> · 31 cliques · R$ 7,44 gastos · R$ 10 por dia até 08/01'],['Campanha de vendas (4 Reels)','<span class="ok">No ar</span> · 6 começaram a compra · R$ 30,60 gastos · até 14/12'],['"Celular cheio"','Terminou em 10/12 · 134 cliques · R$ 38,76']];
+const $=id=>document.getElementById(id);
+let R={},M={};try{R=JSON.parse(localStorage.getItem('quadro_resp')||'{}');M=JSON.parse(localStorage.getItem('quadro_com')||'{}')}catch(e){}
+$('qs').addEventListener('input',e=>{const t=e.target.closest('.cm');if(!t)return;M[t.dataset.q]=t.value;try{localStorage.setItem('quadro_com',JSON.stringify(M))}catch(x){}});
+function desenha(){
+ $('qs').innerHTML=Q.map((q,k)=>`<div class="q"><b>${k+1}. ${q.t}</b><small>${q.s}</small><div class="ops">${q.o.map(o=>`<button class="op${R[q.id]===o[0]?' on':''}" data-q="${q.id}" data-v="${o[0]}">${o[2]?`<img alt="" src="${o[2]}">`:''}${o[1]}</button>`).join('')}</div><textarea class="cm" data-q="${q.id}" rows="2" placeholder="Comentário (opcional)">${(M[q.id]||'').replace(/</g,'&lt;')}</textarea></div>`).join('');
+ const f=Q.filter(q=>R[q.id]).length;$('cont').textContent=`${f} de ${Q.length} respondidas`;
+}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;R[b.dataset.q]=b.dataset.v;try{localStorage.setItem('quadro_resp',JSON.stringify(R))}catch(x){}desenha();});
+$('copiar').addEventListener('click',async()=>{
+ const t=Q.map((q,k)=>`${k+1}. ${q.t}: ${R[q.id]?q.o.find(o=>o[0]===R[q.id])[1]:'(sem resposta)'}${M[q.id]&&M[q.id].trim()?' | Comentário: '+M[q.id].trim():''}`).join('\n');
+ $('txt').style.display='block';$('txt').textContent=t;
+ try{await navigator.clipboard.writeText(t);$('copiar').textContent='Copiado. Cole no chat do Claude';}catch(e){$('copiar').textContent='Selecione o texto abaixo e copie';}
+});
+$('pl').innerHTML=P.map((p,k)=>`<div class="it"><div class="n ${p[0]}">${k+1}</div><div><b>${p[1]}</b><span>${p[2]}</span></div></div>`).join('');
+$('ll').innerHTML=L.map(l=>`<div class="it"><div class="dt">${l[0]}</div><div><b>${l[1]}</b></div></div>`).join('');
+$('cl').innerHTML=C.map(c=>`<div class="it"><div><b>${c[0]}</b><span>${c[1]}</span></div></div>`).join('');
+desenha();
+try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.getElementById('tela').style.display='none'}catch(e){}
+}
+</script>
+</body></html>

@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 11/12 às 10:11</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 11/12 às 11:07</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
@@ -91,6 +91,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 <section class="cd full" id="dec"><h2>DECIDIDO <span>11/12</span></h2><div class="ls">
 <div class="it"><div class="n o">✓</div><div><b>Ícone do Quadro: Mira clara</b><span>Já aplicado. Para trocar no celular: apague o ícone antigo e adicione de novo.</span></div></div>
 <div class="it"><div class="n o">✓</div><div><b>Bio do Instagram trocada</b><span>Sem emoji, com o AI Node Lite. Já está no perfil.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Página de links com "Conheça o site"</b><span>Publicada e conferida.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Atualização automática todo dia às 8h40</b><span>Painel e Quadro com os números da Meta, conferidos antes de publicar, salvos no GitHub e no Drive.</span></div></div>
 <div class="it"><div class="n">•</div><div><b>Nome no WhatsApp</b><span>Só reservar quando o WhatsApp Business do Studio estiver pronto.</span></div></div>
 <div class="it"><div class="n">•</div><div><b>Assistente: janelas nos quatro cantos, vendido como produto separado</b><span>Entra na prévia do holograma.</span></div></div>
 </div></section>
@@ -127,11 +129,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 <script>
 {
 const Q=[
- {id:'lead',t:'Captar quem desiste (A + B): pode publicar?',s:'Veja o vídeo "previa-captar-quem-desiste" no chat. Para funcionar, preciso criar um lugar novo no banco de dados para guardar esses contatos (só você vê, no painel).',o:[['sim','Pode criar e publicar'],['ajustar','Quero ajustar antes (comente)']]},
- {id:'links',t:'Página de links com o botão "Conheça o site"',s:'Veja o print "links-cel" no chat. Ainda não publiquei.',o:[['sim','Pode publicar'],['ajustar','Quero ajustar (comente)']]},
- {id:'auto',t:'Atualização automática do painel e do Quadro',s:'Todo dia às 8h40 eu pego os números da Meta, atualizo os dois e confiro tudo antes de publicar. Você recebe uma linha avisando.',o:[['sim','Pode criar'],['nao','Não por enquanto']]}
+ {id:'lead',t:'Guardar o WhatsApp de quem desiste na página de vendas',s:'Não é anúncio e não gasta nada. É uma mudança só na página de vendas: (A) o WhatsApp fica salvo enquanto a pessoa digita, mesmo se ela fechar; (B) se ela fechar sem escrever o WhatsApp, aparece "Quer ver com calma depois? Deixe seu WhatsApp". Os contatos aparecem no seu painel para você chamar. Veja o vídeo "previa-captar-quem-desiste" no chat.',o:[['sim','Pode fazer'],['nao','Não quero'],['duvida','Ainda tenho dúvida (comente)']]}
 ];
-const P=[['o','Responder as 3 escolhas acima','Captar quem desiste, página de links e atualização automática.'],['o','Testar a resposta automática','Comente "limpar pc" no Reel dos 5 sinais e veja se chega o direct.'],['','Trocar as legendas antigas pelo celular','As que têm a palavra "cobrança".'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Pix automático do Mercado Pago','Você escolheu ligar hoje com teste. Te passo os passos no app do Mercado Pago.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.']];
+const P=[['o','Responder a escolha acima','Guardar o WhatsApp de quem desiste.'],['o','Testar a resposta automática','Comente "limpar pc" no Reel dos 5 sinais e veja se chega o direct.'],['','Trocar as legendas antigas pelo celular','As que têm a palavra "cobrança".'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Pix automático do Mercado Pago','Você escolheu ligar hoje com teste. Te passo os passos no app do Mercado Pago.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.']];
 const L=[['hoje 18h','Conferir o saldo da Meta'],['12/12 16h','Conferir o Reel do terminal'],['14/12','Fim da campanha de vendas'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
 const C=[['Reel "Seu PC anda lento" (LIMPAR PC)','<span class="ok">No ar</span> · 31 cliques · R$ 7,44 gastos · R$ 10 por dia até 08/01'],['Campanha de vendas (4 Reels)','<span class="ok">No ar</span> · 6 começaram a compra · R$ 30,60 gastos · até 14/12'],['"Celular cheio"','Terminou em 10/12 · 134 cliques · R$ 38,76']];
 const $=id=>document.getElementById(id);
