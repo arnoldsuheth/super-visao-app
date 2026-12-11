@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 10/12 às 14:35</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 11/12 às 09:57</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
@@ -98,8 +98,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .camp{margin-top:12px}.camp .it b{font-size:15px}
 .ok{color:#178a4c;font-weight:700}
 </style>
-<section class="cd full" id="anun"><h2>ANÚNCIOS <span>10/12 às 12:30</span></h2>
-<div class="nums"><div class="nm o"><i>32</i><span>visitas na página hoje</span></div><div class="nm"><i>2</i><span>abriram o pagamento hoje</span></div><div class="nm"><i>0</i><span>vendas até agora</span></div><div class="nm"><i>≈ R$ 85</i><span>saldo na Meta em 09/12 à noite</span></div></div>
+<section class="cd full" id="anun"><h2>ANÚNCIOS <span>11/12 às 10:00</span></h2>
+<div class="nums"><div class="nm o"><i>71</i><span>visitas na página ontem (10/12)</span></div><div class="nm"><i>13</i><span>abriram o pagamento em 3 dias</span></div><div class="nm"><i>0</i><span>vendas desde 09/12</span></div><div class="nm"><i>R$ 0,24</i><span>por clique no Reel LIMPAR PC</span></div></div>
 <div class="ls camp" id="cl"></div></section>
 
 <style>
@@ -130,9 +130,9 @@ const Q=[
  {id:'pix',t:'Pix automático do Mercado Pago',s:'O cliente paga e a chave chega sozinha, sem você conferir comprovante.',o:[['hoje','Ligar hoje, com teste antes'],['depois','Depois']]},
  {id:'leg',t:'Legendas antigas com "cobrança"',s:'O Instagram não deixou trocar pelo computador.',o:[['cel','Vou tentar pelo celular'],['deixa','Deixa como está']]}
 ];
-const P=[['o','Gravar o vídeo do rosto','Hoje às 20h, com a página-guia. Mandar junto a foto do quarto.'],['o','Reconectar o Instagram no ManyChat','Para ligar a resposta automática no Reel novo.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.'],['','Ligar a webcam quando chegar','Previsão: 20/12.']];
-const L=[['hoje 20h','Gravar o vídeo do rosto + prévia do Soldado'],['11/12 18h','Conferir o saldo da Meta'],['12/12 16h','Conferir o Reel do terminal'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
-const C=[['Reel novo "LIMPAR PC" (Saiba mais)','<span class="ok">No ar</span> · 8 cliques · R$ 10 por dia até 08/01'],['Campanha de vendas (4 Reels)','<span class="ok">No ar</span> · 4 começaram a compra · até 14/12'],['"Celular cheio"','<span class="ok">No ar</span> · 145 cliques · termina hoje']];
+const P=[['o','Escolher no Quadro como captar quem desiste','Escolha 4: A, B, C ou D. Sem isso, quem abre o pagamento e desiste se perde.'],['o','Testar a resposta automática','Comente "limpar pc" no Reel dos 5 sinais e veja se chega o direct.'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.'],['','Ligar a webcam quando chegar','Previsão: 20/12.']];
+const L=[['hoje 18h','Conferir o saldo da Meta'],['12/12 16h','Conferir o Reel do terminal'],['14/12','Fim da campanha de vendas'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
+const C=[['Reel "Seu PC anda lento" (LIMPAR PC)','<span class="ok">No ar</span> · 31 cliques · R$ 7,44 gastos · R$ 10 por dia até 08/01'],['Campanha de vendas (4 Reels)','<span class="ok">No ar</span> · 6 começaram a compra · R$ 30,60 gastos · até 14/12'],['"Celular cheio"','Terminou em 10/12 · 134 cliques · R$ 38,76']];
 const $=id=>document.getElementById(id);
 let R={},M={};try{R=JSON.parse(localStorage.getItem('quadro_resp')||'{}');M=JSON.parse(localStorage.getItem('quadro_com')||'{}')}catch(e){}
 $('qs').addEventListener('input',e=>{const t=e.target.closest('.cm');if(!t)return;M[t.dataset.q]=t.value;try{localStorage.setItem('quadro_com',JSON.stringify(M))}catch(x){}});
