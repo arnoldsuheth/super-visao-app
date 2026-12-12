@@ -116,14 +116,16 @@ function showLock(){
  const sparks=[];
  /* 12/12/2026 (Arnold: as palavras cobriam o rosto no celular): zona livre em volta do rosto, menos palavras na tela estreita e elas saem para os lados */
  const SMITH_TOP=new T.Box3().setFromObject(smith).max.y,face={x:0,y:0,r:0};
- const faceZone=()=>{const p=new T.Vector3(0,SMITH_TOP*.72,0).project(cam);face.x=(p.x*.5+.5)*W;face.y=(-p.y*.5+.5)*H;face.r=Math.max(70,Math.min(W,H)*.22)};
+ const faceZone=()=>{const p=new T.Vector3(0,SMITH_TOP*.72,0).project(cam),q=new T.Vector3(0,SMITH_TOP,0).project(cam);face.x=(p.x*.5+.5)*W;face.y=(-p.y*.5+.5)*H;face.r=Math.max(70,Math.min(W,H)*.22,Math.abs(q.y-p.y)*H*.5*1.6)};   /* 12/12 (rodada 2): a zona cresce junto com a cabeça (no PC o herói é maior) */
  function emit(){const p=new T.Vector3(.4,ANV_TOP+.04,.78).project(cam),x=(p.x*.5+.5)*W,y=(-p.y*.5+.5)*H,narrow=W<600;
-  for(let i=0;i<(narrow?2:5);i++){const a=narrow?-Math.PI/2+(Math.random()<.5?-1:1)*(.75+Math.random()*.55):-Math.PI/2+(Math.random()-.5)*2.2,v=3+Math.random()*5;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:70+Math.random()*50,max:120,txt:WORDS[Math.floor(Math.random()*WORDS.length)],sz:13+Math.random()*13,rot:(Math.random()-.5)*.6,c:Math.random()<.5?'#7fe8ff':(Math.random()<.5?'#ffd27a':'#ffffff')})}
+  const side=x>=face.x?1:-1;   /* as palavras saem para o lado de fora, longe do rosto */
+  for(let i=0;i<(narrow?2:3);i++){const a=-Math.PI/2+side*(.55+Math.random()*.7),v=(narrow?4:6)+Math.random()*5;sparks.push({x,y,x0:x,y0:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:70+Math.random()*50,max:120,txt:WORDS[Math.floor(Math.random()*WORDS.length)],sz:13+Math.random()*13,rot:(Math.random()-.5)*.6,c:Math.random()<.5?'#7fe8ff':(Math.random()<.5?'#ffd27a':'#ffffff')})}
   for(let i=0;i<22;i++){const a=-Math.PI/2+(Math.random()-.5)*2.8,v=2+Math.random()*7;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:25+Math.random()*25,max:50,dot:1,c:Math.random()<.6?'#ffb347':'#bff4ff'})}
   hit.position.set(.4,ANV_TOP+.3,.9);hit.intensity=4}
  function drawFx(){cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';faceZone();
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.vy+=s.dot?.18:.06;s.vx*=.985;s.life--;if(s.life<=0){sparks.splice(i,1);continue}
-   let a=Math.min(1,s.life/40);if(!s.dot){const d=Math.hypot(s.x-face.x,s.y-face.y);if(d<face.r)a*=Math.max(0,(d-face.r*.6)/(face.r*.4))}if(s.dot){cx.fillStyle=s.c;cx.globalAlpha=a;cx.fillRect(s.x,s.y,2.4,2.4)}else{cx.save();cx.translate(s.x,s.y);cx.rotate(s.rot);cx.globalAlpha=a;cx.font='800 '+s.sz+'px "Exo 2",system-ui,sans-serif';cx.shadowColor=s.c;cx.shadowBlur=14;cx.fillStyle=s.c;cx.textAlign='center';cx.fillText(s.txt,0,0);cx.restore()}}
+   let a=Math.min(1,s.life/40);if(!s.dot){a*=Math.min(1,Math.hypot(s.x-s.x0,s.y-s.y0)/90);   /* só aparece depois de se afastar da bigorna (não amontoa ao lado do rosto) */
+   const d=Math.hypot(s.x-face.x,s.y-face.y);if(d<face.r)a*=Math.max(0,(d-face.r*.6)/(face.r*.4))}if(s.dot){cx.fillStyle=s.c;cx.globalAlpha=a;cx.fillRect(s.x,s.y,2.4,2.4)}else{cx.save();cx.translate(s.x,s.y);cx.rotate(s.rot);cx.globalAlpha=a;cx.font='800 '+s.sz+'px "Exo 2",system-ui,sans-serif';cx.shadowColor=s.c;cx.shadowBlur=14;cx.fillStyle=s.c;cx.textAlign='center';cx.fillText(s.txt,0,0);cx.restore()}}
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
  const ro=new ResizeObserver(()=>{fit(ren,cam,host);sizeFx()});ro.observe(lock);fit(ren,cam,host);
  const t0=performance.now();let lastHit=-1;

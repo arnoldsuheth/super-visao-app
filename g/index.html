@@ -143,6 +143,7 @@ html,body{overflow-x:hidden}
 .bal .bi{width:24px!important;height:24px!important;border-radius:7px!important}
 /* 12/12/2026 (revisão): todos os balões com o título em 1 linha ("Foto do documento" quebrava e os outros não) */
 .bal{max-width:49%}.bal b{white-space:nowrap}
+@media(max-width:374px){.bal b{font-size:10.5px!important}.bal small{font-size:10px}}   /* telas estreitas (360): o título não encosta na borda do balão */
 .v1{left:0;top:2%}.v2{right:0;top:20%}.v3{left:0;top:50%}.v4{right:0;bottom:4%}
 #intro.sai{animation:sai .45s ease forwards}@keyframes sai{to{opacity:0;transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.topo-linha:after,.bal,.pal-aneis,.eu{animation:none!important;opacity:1}}

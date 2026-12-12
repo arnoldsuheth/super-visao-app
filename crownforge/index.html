@@ -52,7 +52,7 @@ nav button{flex:none;display:inline-flex;align-items:center;gap:6px}
 .ic{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ic.ic-f{fill:currentColor}
 /* vitrine: a linha "Missão X" fica sempre embaixo, mesmo quando o nome quebra em 2 linhas */
-@media(min-width:600px){.vi{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.vi figcaption{display:contents}.vi figcaption b{padding:10px 14px 4px}.vi figcaption span{padding:0 14px 10px}}
+@media(min-width:600px){.vi{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.vi figcaption{display:contents}.vi figcaption b{padding:10px 12px 4px}.vi figcaption span{padding:0 12px 10px;font-size:12px}}
 button{font:inherit;font-weight:800;min-height:44px;padding:9px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
 button:hover:not(:disabled){border-color:var(--ice);box-shadow:0 0 18px #3ad8ff44}
 button:active:not(:disabled){transform:scale(.97)}
@@ -478,7 +478,7 @@ if(!window.THREE||!window.CFM){stage.insertAdjacentHTML('beforeend','<div class=
  $('bSpin').onclick=e=>{if(!ctl)return;ctl.autoRotate=!ctl.autoRotate;e.currentTarget.setAttribute('aria-pressed',ctl.autoRotate);play('tick')};
  // ---- vitrine: fotos 3D de cada modelo final, geradas uma vez ----
  const mi=t=>'Missão '+(M.findIndex(m=>m.t===t)+1);
- const SHOW=[['Coroa Ancestral',mi('Forje a Coroa Ancestral'),CFM.crown],['Poções HP · MP · Stamina',mi('As três poções'),CFM.potions],['Moedas: ouro, prata e bronze',mi('Moedas: ouro, prata e bronze'),CFM.coins],['Fogueira',mi('A fogueira'),CFM.campfire],['Espada',mi('A espada'),CFM.sword],['Escudo',mi('Escudo com espelho'),CFM.shield],['Elmo',mi('Elmo do soldado'),CFM.helmet],['Bolsa de cintura',mi('Bolsa de cintura medieval'),CFM.bag],['Árvore',mi('Pedras, árvores e ruínas'),CFM.tree],['Pedras com musgo',mi('Pedras, árvores e ruínas'),CFM.rocks],['Coluna em ruína',mi('Pedras, árvores e ruínas'),CFM.column],['Rei-Monstro',mi('O Rei-Monstro'),CFM.monster],['Herói chibi',mi('O Herói chibi'),CFM.hero]];
+ const SHOW=[['Coroa Ancestral',mi('Forje a Coroa Ancestral'),CFM.crown],['Poções HP · MP · Stamina',mi('As três poções'),CFM.potions],['Moedas: ouro, prata e bronze',mi('Moedas: ouro, prata e bronze'),CFM.coins],['Fogueira',mi('A fogueira'),CFM.campfire],['Espada',mi('A espada'),CFM.sword],['Escudo',mi('Escudo espelhado'),CFM.shield],['Elmo',mi('Elmo do soldado'),CFM.helmet],['Bolsa de cintura',mi('Bolsa de cintura medieval'),CFM.bag],['Árvore',mi('Pedras, árvores e ruínas'),CFM.tree],['Pedras com musgo',mi('Pedras, árvores e ruínas'),CFM.rocks],['Coluna em ruína',mi('Pedras, árvores e ruínas'),CFM.column],['Rei-Monstro',mi('O Rei-Monstro'),CFM.monster],['Herói chibi',mi('O Herói chibi'),CFM.hero]];
  function shots(){const r2=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setSize(480,480);r2.outputEncoding=T.sRGBEncoding;r2.toneMapping=T.ACESFilmicToneMapping;r2.shadowMap.enabled=true;r2.shadowMap.type=T.PCFSoftShadowMap;
   const sc=new T.Scene();sc.environment=envTex(r2,1);sc.add(new T.HemisphereLight(0xeaf6ff,0x1a2a3a,.55));
   const k=new T.DirectionalLight(0xfff4e6,2.1);k.position.set(2.5,5,3.5);k.castShadow=true;k.shadow.mapSize.set(1024,1024);Object.assign(k.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:.5,far:15});k.shadow.radius=4;k.shadow.bias=-.0005;sc.add(k);

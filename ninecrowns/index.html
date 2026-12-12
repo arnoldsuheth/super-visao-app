@@ -1616,7 +1616,11 @@ function ncEvArcos(){ const mm = document.getElementById('mm'); let el = documen
   if(innerWidth < innerHeight){   // celular em pé: embaixo do minimapa, do "Posto" e do Menu, alinhado à direita
     let y = r.bottom + pad; ['mmTag'].map(i => document.getElementById(i)).concat([document.querySelector('.nc-hb')]).forEach(o => { if(!o || o.hidden) return; const q = o.getBoundingClientRect(); if(q.height && q.right > r.left - 20 && q.top < y + 60) y = Math.max(y, q.bottom); });
     tg.style.left = (r.right + 4) + 'px'; tg.style.top = (y + 6) + 'px'; tg.style.transform = 'translate(-100%,0)'; }
-  else { tg.style.left = (r.left - pad - 8) + 'px'; tg.style.top = (r.top + r.height/2) + 'px'; tg.style.transform = ''; } }
+  else { tg.style.left = (r.left - pad - 8) + 'px';
+    /* 12/12/2026: com 2 eventos a caixa crescia para baixo e ficava atrás do + e −; agora termina logo acima deles */
+    const zb = document.getElementById('ncZoomBtns'), zr = zb && !zb.hidden && !zb.classList.contains('nc-solto') ? zb.getBoundingClientRect() : null;
+    if(zr && zr.height && zr.left < r.left){ tg.style.top = Math.round(zr.top - 6) + 'px'; tg.style.transform = 'translate(-100%,-100%)'; }
+    else { tg.style.top = (r.top + r.height/2) + 'px'; tg.style.transform = ''; } } }
 setInterval(() => { try{ ncEvArcos(); }catch(_){} }, 1000);
 setInterval(() => { try{ document.querySelectorAll('#hub>.panel,#hub>aside.panel,#hub>#rightPanel').forEach(p => { const h = p.querySelector(':scope>.nc-head'); const cs = getComputedStyle(p), v = h && h.getClientRects().length ? Math.max(0, Math.round(h.getBoundingClientRect().bottom - p.getBoundingClientRect().top - parseFloat(cs.paddingTop) - parseFloat(cs.borderTopWidth) - 2)) + 'px' : '0px'; if(p.style.getPropertyValue('--nchead') !== v) p.style.setProperty('--nchead', v); }); }catch(_){} }, 400);   // 26/11: abas fixas logo abaixo do título do painel
 /* 26/11/2026 (Arnold): tocar no nome do evento mostra o que ele dá e até quando vai */
@@ -3246,7 +3250,10 @@ const NC_IC = {
   raio:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   estilhaco:'<path d="M5 20l7-17 2 9zM14 21l3-11 3 5z"/>',
   fogo:'<path d="M12 3c4 4 6 7 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"/>',
-  caos:'<path d="M12 12a2 2 0 1 1 2-2 4 4 0 1 1-4-4 6 6 0 1 1 6 6"/>',
+  caos:'<path d="M12 12a2 2 0 0 1 4 0a4 4 0 0 1-8 0a6 6 0 0 1 12 0a8 8 0 0 1-16 0"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  lua:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
   estrela:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z"/>',
   brilho:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
   coroa:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
@@ -4185,7 +4192,7 @@ function ncDiaState(){ const hj = ncHoje(); let D = save.diaria;
     D = save.diaria = {d:hj, ms:pick.map(m => ({id:m.id, base:ncDiaCnt(m.k), ok:false}))}; }
   return D.ms.map(x => { const m = NC_DIA_POOL.find(p => p.id === x.id); const cur = Math.min(m.g, Math.max(0, ncDiaCnt(m.k) - x.base)); return {x, m, cur}; }); }
 function ncDiaHTML(){ const L = ncDiaState(), fim = new Date(); fim.setHours(24, 0, 0, 0); const hr = Math.max(1, Math.ceil((fim - Date.now())/36e5));
-  return `<h2>Do dia <small>renova em ${hr} h</small></h2><div class="blist">` + L.map(({x, m, cur}) => `<div class="frow mis" style="--tc:${x.ok ? '#5a6078' : cur >= m.g ? '#86d873' : '#ffd24a'}"><span class="mlv">${x.ok ? '✓' : '☀'}</span><div><div class="fn">${m.d}</div>
+  return `<h2>Do dia <small>renova em ${hr} h</small></h2><div class="blist">` + L.map(({x, m, cur}) => `<div class="frow mis" style="--tc:${x.ok ? '#5a6078' : cur >= m.g ? '#86d873' : '#ffd24a'}"><span class="mlv">${x.ok ? '✓' : ncIc('sol')}</span><div><div class="fn">${m.d}</div>
       <div class="pbar"><i style="width:${cur/m.g*100}%"></i><span>${cur} / ${m.g}</span></div><div class="istat">Recompensa: ${m.mr} Moedas Reais</div></div>
       <button class="btn sm ${!x.ok && cur >= m.g ? 'primary' : ''}" data-diaclaim="${m.id}" ${!x.ok && cur >= m.g ? '' : 'disabled'}>${x.ok ? 'Recebido' : 'Receber'}</button></div>`).join('') + '</div>'; }
 function renderMissions(){
@@ -5572,7 +5579,7 @@ function updateDayNight(dt){
   const isN = night > .55;
   if(DN.wasNight !== null && isN !== DN.wasNight && k > .5 && running) banner(isN ? 'A noite chegou' : 'Amanheceu', isN ? 'Inimigos 10% mais fortes · +25% de Adena' : 'Bom dia, herói');
   DN.wasNight = isN;
-  if((DN.chipT -= dt) <= 0){ DN.chipT = .5; const c = $('#hTime'); if(c){ c.textContent = (e >= 0 ? '☀ ' : '☾ ') + dnClock(); c.classList.toggle('night', isN); } }
+  if((DN.chipT -= dt) <= 0){ DN.chipT = .5; const c = $('#hTime'); if(c){ c.innerHTML = ncIc(e >= 0 ? 'sol' : 'lua') + ' ' + dnClock(); c.classList.toggle('night', isN); } }
 }
 const dnNightOn = () => DN.on && DN.night > .55;
 const wxLock = () => (typeof OWN !== 'undefined' && OWN && DEV.owner === OWN.h && DEV.wxLock) ? DEV.wxLock : null;
@@ -11101,7 +11108,7 @@ var ncCoop = {
   chat:[], chatAdd(nm, tx){ tx = String(tx).slice(0, 120); this.chat.push({nm, tx, t:Date.now()}); if(this.chat.length > 6) this.chat.shift(); this.chatDraw(); },
   chatSend(tx){ tx = (tx || '').trim().slice(0, 120); if(!tx || !this.ok) return; this.send('chat', {nm:ncName(), tx}); this.chatAdd(ncName(), tx); },
   chatDraw(){ let el = document.getElementById('ncChat'); if(!this.code){ if(el) el.hidden = true; return; }
-    if(!el){ el = document.createElement('div'); el.id = 'ncChat'; el.innerHTML = '<div class="ch-log"></div><form class="ch-in" hidden><input maxlength="120" placeholder="Mensagem…" autocomplete="off"><button>Enviar</button></form><button class="ch-b" aria-label="Chat">💬</button>'; document.body.appendChild(el);
+    if(!el){ el = document.createElement('div'); el.id = 'ncChat'; el.innerHTML = '<div class="ch-log"></div><form class="ch-in" hidden><input maxlength="120" placeholder="Mensagem…" autocomplete="off"><button>Enviar</button></form><button class="ch-b" aria-label="Chat">' + ncIc('chat') + '</button>'; document.body.appendChild(el);
       const f = el.querySelector('form'), i = f.querySelector('input');
       el.querySelector('.ch-b').addEventListener('click', e => { e.stopPropagation(); f.hidden = !f.hidden; el.classList.toggle('open', !f.hidden); if(!f.hidden) i.focus(); this.chatDraw(); });
       f.addEventListener('submit', e => { e.preventDefault(); this.chatSend(i.value); i.value = ''; });
@@ -12816,6 +12823,30 @@ html body #hub>:is(aside.panel,#rightPanel){overflow-x:hidden!important;overscro
   /* pausa: o X vermelho não encosta mais no botão Ajustes */
   #pause .pbtns{margin-top:18px!important}
 }
+
+/* ===== 12/12/2026 (rodada 2 da revisão) ===== */
+#ncChat .ch-b{display:grid;place-items:center}#ncChat .ch-b .nc-ic{width:20px;height:20px}
+.mlv .nc-ic{width:12px;height:12px;vertical-align:-2px;stroke:currentColor}
+/* criação no PC: dado e Começar com a mesma altura do campo do nome */
+#ncCriar .cr-n .cr-dado,#ncCriar .cr-n .cr-go{align-self:stretch}
+/* história em tela bem baixa (640x296): tudo cabe, o Começar não passa da borda */
+#ncIntro{overflow-y:auto}
+@media (max-height:340px){#ncIntro{padding:10px 18px}#ncIntro h2{margin-bottom:8px}#ncIntro p{font-size:13px;line-height:1.45;margin-bottom:5px}#ncIntro button{margin-top:6px}}
+@media (orientation:landscape) and (max-height:500px){
+  /* criação: o botão de recolher vai para o fim da linha do nome; classes e nome ocupam a largura toda (margens iguais dos dois lados) */
+  #ncCriar .cr-box{position:relative}
+  #ncCriar:not(.cr-lista) .cr-top{top:auto!important;bottom:8px!important;right:10px!important}
+  #ncCriar .cr-g,#ncCriar .cr-desc{margin-right:0!important}
+  #ncCriar .cr-n{margin-right:52px!important}
+  /* painel recolhido: fica uma alça "Crie seu personagem" para abrir de novo */
+  #ncCriar.mini .cr-bar{display:flex!important;align-items:center;min-height:44px;padding:0 12px!important}
+  #ncCriar.mini .cr-box{padding:0 10px!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+  /* lobby em tela estreita (640): os 10 botões de baixo diminuem para caber na tela */
+  html body #hub .nc-grid>.nc-card,html body #hub .nc-grid>.nc-card.has-med{width:min(66px,calc((100vw - 69px)/10))!important}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:760px){html body #hub .nc-card span{font-size:8px!important;letter-spacing:-.3px;text-overflow:clip}}
 </style>
 </body>
 </html>
