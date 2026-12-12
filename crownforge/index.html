@@ -47,6 +47,12 @@ nav{position:sticky;top:0;z-index:5;background:#06111de6;backdrop-filter:blur(10
 nav a{flex:none;color:var(--soft);text-decoration:none;font-weight:800;padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
 nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--card)}
 nav .sp{flex:1 0 8px}
+/* 12/12/2026: Abertura e Som não ficam mais espremidos no celular; ícones em traço no lugar dos emojis */
+nav button{flex:none;display:inline-flex;align-items:center;gap:6px}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.ic-f{fill:currentColor}
+/* vitrine: a linha "Missão X" fica sempre embaixo, mesmo quando o nome quebra em 2 linhas */
+@media(min-width:600px){.vi{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.vi figcaption{display:contents}.vi figcaption b{padding:10px 14px 4px}.vi figcaption span{padding:0 14px 10px}}
 button{font:inherit;font-weight:800;min-height:44px;padding:9px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
 button:hover:not(:disabled){border-color:var(--ice);box-shadow:0 0 18px #3ad8ff44}
 button:active:not(:disabled){transform:scale(.97)}
@@ -142,7 +148,7 @@ html.locked,html.locked body{overflow:hidden}
 #lkfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lk-top{position:absolute;top:max(22px,env(safe-area-inset-top));left:0;right:0;text-align:center;text-shadow:0 2px 16px #000;pointer-events:none}
 #lkTime{font:900 clamp(56px,10vw,96px)/1 "Exo 2",sans-serif}
-#lkDate{font:800 18px "Exo 2",sans-serif;color:#cfe6f5;margin-top:6px;text-transform:capitalize}
+#lkDate{font:800 18px "Exo 2",sans-serif;color:#cfe6f5;margin-top:6px}
 .lk-logo{position:absolute;left:max(5vw,16px);top:40%;display:flex;gap:14px;align-items:center;pointer-events:none}
 .lk-logo svg{width:clamp(64px,9vw,110px);height:auto;filter:drop-shadow(0 0 18px #3ad8ffaa)}
 .lk-logo div{display:flex;flex-direction:column}.lk-logo b{font-size:clamp(26px,4vw,44px);margin:0}
@@ -191,13 +197,13 @@ footer{color:var(--soft);font-size:14px;text-align:center}
   <div id="inCap" class="cap"></div>
   <div id="inFlash"></div>
   <div id="inLogo"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#cfLogo"/></svg><b>CROWN FORGE</b><span>ACADEMY</span></div>
-  <button id="inSkip">Pular abertura ⏭</button>
+  <button id="inSkip">Pular abertura <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM18 5v14"/></svg></button>
 </div>
 <div id="lock" class="ovl" tabindex="0" hidden aria-label="Tela de entrada. Arraste para cima ou aperte Enter para entrar.">
   <div id="lk3d" class="ovl3d"></div><canvas id="lkfx"></canvas>
   <div class="lk-top"><div id="lkTime">--:--</div><div id="lkDate"></div></div>
   <div class="lk-logo"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#cfLogo"/></svg><div><b>CROWN FORGE</b><span>ACADEMY</span></div></div>
-  <div class="lk-bot"><div class="chev" aria-hidden="true"><i></i><i></i></div><p>Arraste para cima para entrar na forja</p><div class="lk-btns"><button id="lkBtn">Entrar</button><button id="lkIntro">▶ Ver abertura</button></div></div>
+  <div class="lk-bot"><div class="chev" aria-hidden="true"><i></i><i></i></div><p>Arraste para cima para entrar na forja</p><div class="lk-btns"><button id="lkBtn">Entrar</button><button id="lkIntro"><svg class="ic ic-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg> Ver abertura</button></div></div>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -210,7 +216,7 @@ footer{color:var(--soft);font-size:14px;text-align:center}
     <h1 class="rv" style="--d:.1s;font-size:clamp(24px,3vw,34px);color:#cfe6f5">Do primeiro cubo ao herói do Nine Crowns.</h1>
     <p class="lead rv" style="--d:.2s">A escola de modelagem 3D do Davi. Aqui você treina como um artista de estúdio de games de verdade: cada missão termina com um modelo pronto para entrar no jogo.</p>
     <div id="priBox"></div>
-    <div class="cta rv" style="--d:.3s"><button class="go" data-goto="missoes">Bora para a missão ⚡</button><button data-goto="molde">Ver o molde da coroa</button></div>
+    <div class="cta rv" style="--d:.3s"><button class="go" data-goto="missoes">Bora para a missão</button><button data-goto="molde">Ver o molde da coroa</button></div>
     <div class="xpbox rv" style="--d:.4s">
       <div class="xprow"><b id="lvName">Trainee 3D</b><span id="xpTxt">0 XP</span></div>
       <div class="bar" id="bar"><i id="xpBar" style="width:2%"></i></div>
@@ -225,7 +231,7 @@ footer{color:var(--soft);font-size:14px;text-align:center}
 
 <nav aria-label="Seções">
   <a href="#inicio">Início</a><a href="#molde">Molde</a><a href="#lowpoly">Vitrine</a><a href="#carreira">Carreira</a><a href="#missoes">Missões</a><a href="#atalhos">Atalhos</a><a href="#ferramentas">Ferramentas</a><a href="#bau">Baú</a>
-  <span class="sp"></span><button id="replay">▶ Abertura</button><button id="sndBtn" aria-pressed="true">🔊 Som</button>
+  <span class="sp"></span><button id="replay"><svg class="ic ic-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Abertura</button><button id="sndBtn" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Som</button>
 </nav>
 
 <main>
@@ -338,7 +344,7 @@ const SPEC=[['Anel','Adicionar Malha, forma Cilindro, Lados','16'],['Tampas','Ap
 const KEYS=[['Botão esquerdo no fundo','Gira a visão','Tela 3D'],['Botão direito arrastando','Anda para os lados','Tela 3D'],['Rodinha','Zoom','Tela 3D'],['Ctrl + Z','Desfaz','Tudo'],['Ctrl + Y','Refaz','Tudo'],['Ctrl + C / Ctrl + V','Copia e cola','Tudo'],['Ctrl + D','Duplica','Tudo'],['Delete','Apaga','Tudo'],['Ctrl + A','Seleciona tudo','Tudo'],['Shift + E','Extrudir (puxar uma face)','Edição'],['Shift + I','Indentar (face menor dentro)','Edição'],['Shift + R','Corte em loop (anel novo)','Edição'],['Shift + M','Juntar vértices','Edição'],['V / R / S','Mover / Girar / Redimensionar','Edição'],['B','Pincel','Pintura'],['Aba Pintar','Pintar a textura','Pintura'],['Aba Animar','Criar animações','Animação']];
 const TOOLS=[['Blockbench','blockbench.net','A principal do curso. Leve, roda em qualquer computador (até no navegador: web.blockbench.net), pinta, anima e exporta .glb.','Sem conta'],['Blender','blender.org','Mais avançado e pesado. Fica para o computador de mesa, quando você quiser ir além.','Sem conta'],['MagicaVoxel','ephtracy.github.io','Modelos de cubinhos, estilo Minecraft. Ótimo para itens rápidos.','Sem conta'],['Krita','krita.org','Pintura digital para texturas e para desenhar seus personagens antes de modelar.','Sem conta'],['Tinkercad','tinkercad.com','Formas simples no navegador. Bom aquecimento.','Conta criada pelo pai']];
 const INV=['Coroa Ancestral','Poção HP','Poção MP','Poção Stamina','Moeda de ouro','Moeda de prata','Moeda de bronze','Fogueira','Espada','Escudo','Elmo','Bolsa de cintura','Árvore','Pedras com musgo','Coluna em ruína','Rei-Monstro','Herói chibi','Pantera','Tartaruga','Dinossauro'];
-const YES=['Acertou! ⚡','Mandou bem!','Isso aí, artista!','Na mosca! 🎯'],NO=['Quase! Tenta outra.','Hmm, não é essa. Bora de novo!','Errar faz parte do treino. Tenta mais uma!'];
+const YES=['Acertou!','Mandou bem!','Isso aí, artista!','Na mosca!'],NO=['Quase! Tenta outra.','Hmm, não é essa. Bora de novo!','Errar faz parte do treino. Tenta mais uma!'];
 let st={done:{},steps:{},quiz:{},inv:{},crowns:0,cur:0,snd:true};
 try{const s=JSON.parse(localStorage.getItem('cfa1')||localStorage.getItem('forja9')||'null');if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('cfa1',JSON.stringify(st))}catch(e){}};
@@ -374,6 +380,7 @@ function burst(el,n){const r=el.getBoundingClientRect();const x=r.left+r.width*(
   g.addColorStop(0,`rgba(230,251,255,${a})`);g.addColorStop(.35,`rgba(58,216,255,${a*.6})`);g.addColorStop(1,'rgba(27,108,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.size*4,0,7);cx.fill()}
  cx.globalCompositeOperation='source-over';requestAnimationFrame(loop)})();
 
+const ICS={star:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z"/></svg>',pin:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg>',som:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',mudo:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};   /* 12/12/2026: ícones em traço no lugar dos emojis */
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)}
 
 /* ---------- XP e carreira ---------- */
@@ -385,26 +392,26 @@ function head(fx){
  $('xpBar').style.width=Math.max(2,nx?((x-cur[0])/(nx[0]-cur[0])*100):100)+'%';
  $('nextTxt').textContent=nx?('Faltam '+(nx[0]-x)+' XP para virar '+nx[1]+'.'):'Carreira completa! Você é o Lead 3D Artist do Nine Crowns.';
  $('career').innerHTML=LV.map((l,k)=>`<div class="lv rv in${k<=i?' on':''}${k===i?' now':''}"><div class="x">${l[0]} XP</div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join('');
- if(fx&&lastLv>=0&&i>lastLv){setTimeout(()=>{toast('PROMOÇÃO! Agora você é '+cur[1]+' 🚀');play('up');burst($('bar'),90)},900)}
+ if(fx&&lastLv>=0&&i>lastLv){setTimeout(()=>{toast('PROMOÇÃO! Agora você é '+cur[1]+'!');play('up');burst($('bar'),90)},900)}
  lastLv=i;
 }
 function map(){
- $('map').innerHTML=REALMS.map((R,r)=>`<div class="realm"><h3><span class="dot" style="background:${realmDone(r)?R.c:'transparent'};border-color:${realmDone(r)?R.c:'#2a5a80'}"></span>${r+1}. ${R.n}</h3>`+M.map((m,i)=>m.r!==r?'':`<button class="mi${i===st.cur?' cur':''}${st.done[i]?' done':''}" data-m="${i}"><span>${m.pri&&!st.done[i]?'⭐ ':''}${m.t}</span><span>${st.done[i]?'✓':'+'+m.xp}</span></button>`).join('')+'</div>').join('');
+ $('map').innerHTML=REALMS.map((R,r)=>`<div class="realm"><h3><span class="dot" style="background:${realmDone(r)?R.c:'transparent'};border-color:${realmDone(r)?R.c:'#2a5a80'}"></span>${r+1}. ${R.n}</h3>`+M.map((m,i)=>m.r!==r?'':`<button class="mi${i===st.cur?' cur':''}${st.done[i]?' done':''}" data-m="${i}"><span>${m.pri&&!st.done[i]?ICS.star+' ':''}${m.t}</span><span>${st.done[i]?'✓':'+'+m.xp}</span></button>`).join('')+'</div>').join('');
 }
 function mission(){
  const i=st.cur,m=M[i],ss=st.steps[i]||[],qz=st.quiz[i]||{};
  const allS=m.s.every((_,k)=>ss[k]),allQ=m.q.every((q,k)=>qz[k]===0);
  const el=$('mission');el.style.animation='none';void el.offsetWidth;el.style.animation='';
- el.innerHTML=`<div class="meta">${m.pri?'<b class="pri">⭐ PRIORIDADE · pedido do seu pai</b> ':''}Reino ${m.r+1}: ${REALMS[m.r].n} · Missão ${i+1} de ${M.length} · ${m.xp} XP</div>
+ el.innerHTML=`<div class="meta">${m.pri?'<b class="pri">'+ICS.star+' PRIORIDADE · pedido do seu pai</b> ':''}Reino ${m.r+1}: ${REALMS[m.r].n} · Missão ${i+1} de ${M.length} · ${m.xp} XP</div>
  <h2>${m.t}</h2><p class="brief">${m.g}</p>
  <h3>Passo a passo</h3><ul class="steps">${m.s.map((s,k)=>`<li><label><input type="checkbox" data-s="${k}" ${ss[k]?'checked':''}>${SF(s)}</label></li>`).join('')}</ul>
  <div class="tip"><b>Segredo de estúdio:</b> ${K(m.tip)}</div>${m.help?HELP:''}
  <h3>Teste rápido</h3>${m.q.map((q,k)=>`<div class="q"><p>${K(q[0])}</p><div class="opts">${order(q,k+i).map(o=>`<button data-q="${k}" data-o="${o.k}" class="${qz[k]===o.k?(o.k===0?'right':'wrong'):''}">${o.t}</button>`).join('')}</div>${qz[k]===undefined?'':`<div class="fb">${qz[k]===0?YES[(i+k)%YES.length]:NO[(i+k)%NO.length]}</div>`}</div>`).join('')}
- ${st.done[i]?`<p class="fb" style="color:var(--ok)">Missão concluída! Bora para a próxima?</p>`:`<button class="go" id="finish" ${allS&&allQ?'':'disabled'}>Concluir missão (+${m.xp} XP)</button><p class="meta" style="margin-top:8px">${allS&&allQ?'Tudo pronto! Pode bater o martelo. 🔨':'Marque todos os passos e acerte o teste para concluir.'}</p>`}
+ ${st.done[i]?`<p class="fb" style="color:var(--ok)">Missão concluída! Bora para a próxima?</p>`:`<button class="go" id="finish" ${allS&&allQ?'':'disabled'}>Concluir missão (+${m.xp} XP)</button><p class="meta" style="margin-top:8px">${allS&&allQ?'Tudo pronto! Pode bater o martelo.':'Marque todos os passos e acerte o teste para concluir.'}</p>`}
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${i===4?'<button data-goto="molde">Ver o molde 3D</button>':''}${i>0?'<button data-nav="-1">← Anterior</button>':''}${i<M.length-1?'<button data-nav="1">Próxima →</button>':''}</div>`;
 }
 function priBox(){const pend=M.map((m,i)=>[m,i]).filter(([m,i])=>m.pri&&!st.done[i]);const el=$('priBox');if(!el)return;
- el.innerHTML=pend.length?`<div class="pribox" role="status"><b>📌 Aviso do seu pai · PRIORIDADE</b><p>Faça as montarias do Nine Crowns: ${(n=>n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])(pend.map(([m])=>m.t.replace('Montaria: ','')))}. Elas vão direto para o jogo!</p><button class="go" data-m="${pend[0][1]}">Começar: ${pend[0][0].t} ⭐</button></div>`:''}
+ el.innerHTML=pend.length?`<div class="pribox" role="status"><b>${ICS.pin} Aviso do seu pai · PRIORIDADE</b><p>Faça as montarias do Nine Crowns: ${(n=>n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])(pend.map(([m])=>m.t.replace('Montaria: ','')))}. Elas vão direto para o jogo!</p><button class="go" data-m="${pend[0][1]}">Começar: ${pend[0][0].t}</button></div>`:''}
 function render(fx){head(fx);map();mission();priBox()}
 function tables(){
  $('specT').innerHTML=SPEC.map(r=>`<tr><td>${r[0]}</td><td>${K(r[1])}</td><td class="n">${r[2]}</td></tr>`).join('');
@@ -413,7 +420,7 @@ function tables(){
  $('inv').innerHTML=INV.map((n,i)=>`<label><input type="checkbox" data-inv="${i}" ${st.inv[i]?'checked':''}>${n}</label>`).join('');
  $('cNum').textContent=st.crowns;
 }
-function sndBtn(){$('sndBtn').setAttribute('aria-pressed',st.snd);$('sndBtn').textContent=st.snd?'🔊 Som':'🔇 Som'}
+function sndBtn(){$('sndBtn').setAttribute('aria-pressed',st.snd);$('sndBtn').innerHTML=(st.snd?ICS.som:ICS.mudo)+'Som'}
 
 /* ---------- revelar ao rolar ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
@@ -431,7 +438,7 @@ document.addEventListener('click',e=>{
  if(b.id==='finish'){const i=st.cur,r=M[i].r;st.done[i]=true;save();play('hammer');burst(b,40);
   $('bar').classList.add('boost');setTimeout(()=>{burst($('bar'),60);$('bar').classList.remove('boost')},1200);
   toast(realmDone(r)?'Reino '+REALMS[r].n+' libertado! +'+M[i].xp+' XP':'+'+M[i].xp+' XP! Missão concluída');render(true);return}
- if(b.id==='cPlus'||b.id==='cMinus'){st.crowns=Math.max(0,Math.min(9,st.crowns+(b.id==='cPlus'?1:-1)));save();$('cNum').textContent=st.crowns;play(b.id==='cPlus'?'coin':'tick');if(st.crowns===9){toast('As 9 coroas estão forjadas! 👑');burst(b,70)}}
+ if(b.id==='cPlus'||b.id==='cMinus'){st.crowns=Math.max(0,Math.min(9,st.crowns+(b.id==='cPlus'?1:-1)));save();$('cNum').textContent=st.crowns;play(b.id==='cPlus'?'coin':'tick');if(st.crowns===9){toast('As 9 coroas estão forjadas!');burst(b,70)}}
 });
 document.addEventListener('change',e=>{
  const c=e.target;
