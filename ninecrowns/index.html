@@ -12888,7 +12888,8 @@ html body :is(.pop-x,.nc-x,.nf-x,.pp-x,.lt-x,.mf-x,#pauseX):not(#nc_a):not(#nc_b
 /* Conexão: o fundo escuro da janela ocupa a tela toda (antes virava um círculo em cima do "NI" do logo) */
 #ncFriends>.pop-bg{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;border:0!important;box-shadow:none!important;outline:0!important;clip-path:none!important}
 /* Mochila: as abas ficam presas logo abaixo do título (antes passavam por baixo dele) */
-#rightPanel .bag-f{position:sticky!important;top:32px;z-index:5;background:rgb(29,22,64);padding-top:4px!important}
+#rightPanel .bag-f{position:sticky!important;top:32px;z-index:5;background:rgb(29,22,64);padding-top:4px!important;scroll-margin-top:38px}
+#rightPanel .bag-f+*{margin-top:4px}
 /* botões que ainda estavam abaixo de 44 px */
 :is(.nc-i,.ncw-c,#hub .btn,.modal .btn,.mbox .btn,#rightPanel .btn,aside.panel .btn,.has.has-med,[data-hb=menu]):not(#nc_a):not(#nc_b){min-height:44px!important}
 :is(.has.has-med,[data-hb=menu]):not(#nc_a):not(#nc_b){min-width:44px!important}
