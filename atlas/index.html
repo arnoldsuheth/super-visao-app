@@ -133,6 +133,9 @@ html[data-tema="claro"] .d-mono{color:var(--acento)}
 /* celular: respostas do Teste com 44 px */
 @media (max-width:899px){.quiz .bt,.palco .d-ghost,.palco .d-btn{min-height:44px}}
 
+/* Trilhas: "X de Y vistos" sempre embaixo, na mesma altura nos cartões da mesma fileira */
+.trilhas>.item{align-self:stretch}.trilhas>.item .vis{margin-top:auto;padding-top:4px}
+
 /* ===== PREMIUM ===== */
 .d-if{width:100%;height:360px;border:0;border-radius:12px;background:transparent}
 .cat.prem,.item.prem{border-color:transparent;background:linear-gradient(var(--sup),var(--sup)) padding-box,linear-gradient(120deg,var(--lima),var(--ciano),var(--violeta)) border-box;border:1px solid transparent}
