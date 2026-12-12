@@ -1465,6 +1465,9 @@ const OLD_T2R = t => [1,1,2,2,3,3,4,4,5,6][clamp(t, 1, 10) - 1];
 function migrateKey(key){ const [k, t] = key.split(':'); return OLD_GEM[k] ? OLD_GEM[k] + ':' + OLD_T2R(+t) : key; }
 
 /* ===== MATERIAIS ===== */
+/* 12/12/2026 (revisão profunda): quantidade + nome com plural certo ("1 Pedra Azul", "3 Pedras Azuis"). Nomes que não começam com Moeda/Pedra ficam como estão */
+const ncPlural = w => /ul$/.test(w) ? w.slice(0, -2) + 'uis' : /[aeiou]$/i.test(w) ? w + 's' : /[rz]$/i.test(w) ? w + 'es' : /l$/.test(w) ? w.slice(0, -1) + 'is' : w;
+const ncMatN = (k, q) => { const n = (MATS[k] || {n:k}).n; if(Math.abs(q) === 1 || !/^(\(antiga\) )?(Moeda|Pedra) /.test(n)) return q + ' ' + n; return q + ' ' + n.split(' ').map(w => w === '(antiga)' ? w : ncPlural(w)).join(' '); };
 const MATS = {
   metal:{n:'Fragmento Metálico', css:'#c0c8d8', r:0}, minerio:{n:'Minério Raro', css:'#d89a5a', r:1}, cristal:{n:'Cristal de Energia', css:'#5ae0ff', r:2},
   essencia:{n:'Essência Mágica', css:'#d06aff', r:2}, nucleo:{n:'Núcleo Elemental', css:'#ff6a3a', r:3}, escama:{n:'Escama de Dragão', css:'#ff4a6a', r:4},
@@ -1645,8 +1648,8 @@ function ncCoinFor(k){ if(NC_CHEAP[k]) return null;
     let r = Math.random()*A.reduce((t, _, i) => t + 1/(i + 1), 0); for(let i = 0; i < A.length; i++){ r -= 1/(i + 1); if(r <= 0) return A[i]; } return A[0]; } if(['ancestral','bencao','lblue'].includes(k)) return 'lblue'; if(['divina','lgold'].includes(k)) return 'lgold';
   if(['scoin','gcoin','ocoin'].includes(k)) return k; const r = Math.random();
   return r < .55 ? 'scoin' : r < .8 ? 'gcoin' : r < .9 ? 'ocoin' : 'lgold'; }   // 22/11: qualquer área; quanto melhor a coin, mais rara
-function giveMat(k, n, pos){ k = ncCoinFor(k); if(!k) return; n = (n || 1)*(['scoin','gcoin','ocoin','lgold'].includes(k) ? 3 : 1); n = Math.max(1, Math.round((n || 1)*(evFx().mat || 1)*(evFx().stone || 1))); save.mats[k] = (save.mats[k] || 0) + n; runMats[k] = (runMats[k] || 0) + n; feed('+' + n + ' ' + MATS[k].n, MATS[k].css); if(pos) floatText(pos, MATS[k].n, 'gold'); }
-function ncAddMat(k, n){ save.mats[k] = (save.mats[k] || 0) + n; feed('+' + n + ' ' + MATS[k].n, MATS[k].css); }
+function giveMat(k, n, pos){ k = ncCoinFor(k); if(!k) return; n = (n || 1)*(['scoin','gcoin','ocoin','lgold'].includes(k) ? 3 : 1); n = Math.max(1, Math.round((n || 1)*(evFx().mat || 1)*(evFx().stone || 1))); save.mats[k] = (save.mats[k] || 0) + n; runMats[k] = (runMats[k] || 0) + n; feed('+' + ncMatN(k, n), MATS[k].css); if(pos) floatText(pos, MATS[k].n, 'gold'); }
+function ncAddMat(k, n){ save.mats[k] = (save.mats[k] || 0) + n; feed('+' + ncMatN(k, n), MATS[k].css); }
 let gemDrops = [], lootNear = null;
 const gemGeo = new T.OctahedronGeometry(.2);
 /* 22/11 (Arnold): as únicas pedras do jogo são Lesser Coin, Lesser Blue e Lesser Gold. As pedras coloridas de encaixe (vermelha, ciano, rara…) saíram:
@@ -3794,7 +3797,7 @@ function ncRoom(slot){ if(ncFits({slot})) return true; try{ banner('Mochila chei
 /* 22/11 (Arnold): destruir tem chance de devolver parte das coins usadas; arma com SA devolve parte do Lesser Blue. Peças sem coin (No Grade a C) não devolvem nada. */
 function ncBreak(it){ const RR = recipe(it.tier, it.slot), R = RR.mats, out = {}; if(Math.random() < .7){ const pc = .25 + Math.random()*.25; for(const m in R){ const q = Math.floor(R[m]*pc); if(q > 0) out[m] = q; } const gq = Math.floor((RR.gold || 0)*pc); if(gq > 0) out._gold = gq; }   // 22/11: peça feita só com Adena devolve parte da Adena (antes não voltava nada)
   if(it.sa){ const q = Math.floor(saCost(it)*(.25 + Math.random()*.25)); if(q > 0) out.lblue = q; } return out; }
-const ncBreakTxt = out => Object.keys(out).length ? Object.keys(out).map(m => m === '_gold' ? '+' + adenaTxt(out[m]) : '+' + out[m] + ' ' + MATS[m].n).join(', ') : 'nada voltou desta vez';
+const ncBreakTxt = out => Object.keys(out).length ? Object.keys(out).map(m => m === '_gold' ? '+' + adenaTxt(out[m]) : '+' + ncMatN(m, out[m])).join(', ') : 'nada voltou desta vez';
 function ncBreakGive(out){ for(const m in out){ if(m === '_gold') save.gold += out[m]; else save.mats[m] = (save.mats[m] || 0) + out[m]; } }
 let bagConfirm = 0;
 function ncPopHTML(){ const pz = mode !== 'hub';
@@ -3936,7 +3939,7 @@ function craftHTML(){
   h += TIERS.map((T, t) => { if(GR_OF[t] !== craftGr) return ''; const R = recipe(t, craftSlot), ok = canCraft(t);
     let st = ''; try{ const pv = {id:-1, slot:craftSlot, tier:t, q:0, up:0, cls:save.cls}; if(craftSlot === 'weapon'){ pv.wtype = CLS().wtype; pv.v = 0; } st = statText(itemStats(pv)); }catch(e){}
     const lvOk = save.level >= grLv(t);
-    const need = Object.keys(R.mats).map(m => { const q = Math.ceil(R.mats[m]*k), have = save.mats[m] || 0; return `<span class="${have >= q ? 'ok' : 'no'}" style="--tc:${MATS[m].css}">${MAT_ICO(m)}${q} ${MATS[m].n} (você tem ${have})</span>`; }).join('');
+    const need = Object.keys(R.mats).map(m => { const q = Math.ceil(R.mats[m]*k), have = save.mats[m] || 0; return `<span class="${have >= q ? 'ok' : 'no'}" style="--tc:${MATS[m].css}">${MAT_ICO(m)}${ncMatN(m, q)} (você tem ${have})</span>`; }).join('');
     const nmSet = (() => { try{ const pv = {slot:craftSlot, tier:t, wtype:CLS().wtype}; return ncNomeSet(pv); }catch(_){ return null; } })();
     return `<div class="frow" data-iteminfo="${craftSlot}:${t}" style="--tc:${T.css}">${pieceImg(t, craftSlot, 'ps-row')}<div><div class="fn" style="color:${T.css}">${nmSet || ((craftSlot === 'weapon' ? 'Arma' : SLOT_INFO[craftSlot].n) + ' ' + T.pre)} · ${T.sc} <small style="color:var(--mute)">${T.n}</small></div>
       <div class="istat" style="color:#f4efe2">${st || ''}</div>${(() => { try{ const pv = {id:-1, slot:craftSlot, tier:t, q:0, up:0, cls:save.cls}; if(craftSlot === 'weapon'){ pv.wtype = CLS().wtype; pv.v = 0; } return cmpText(pv); }catch(_){ return ''; } })()}<div class="istat" style="color:${lvOk ? 'var(--mute)' : '#ff7a6a'}">${lvOk ? 'Você já pode usar' : 'Para usar: nível ' + grLv(t)}</div>
@@ -4177,7 +4180,7 @@ function bossTarget(L){ const open = STAGES.filter(s => save.beaten[s.id] > 0).m
 function mState(m){ let q = save.mq[m.id]; if(!q){ q = save.mq[m.id] = {lvl:0}; } if(q.base === undefined){ if(m.key === 'boss'){ q.tgt = bossTarget(q.lvl); q.base = save.beaten[q.tgt] || 0; } else q.base = cntOf(m.key); } return q; }
 function mProg(m){ const q = mState(m), goal = Math.round(m.g*(1 + q.lvl*.5)); const cur = m.key === 'boss' ? (save.beaten[q.tgt] || 0) - q.base : cntOf(m.key) - q.base; return {q, goal, cur:Math.min(goal, Math.max(0, cur))}; }
 function rwText(o){ const a = []; if(o.coins) a.push(o.coins + ' Moedas Reais'); if(o.frag && !NC_NOFRAG) a.push(o.frag[1] + ' fragmentos ' + TIERS[o.frag[0]].pre); if(o.stone) a.push(NC_NOGEMS ? '1 Lesser Blue' : '1 pedra ' + RAR[o.stone - 1].n);
-  for(const k in (o.mats || {})) if(o.mats[k]){ const kk = ncCoinFor(k); if(kk) a.push(o.mats[k]*(['scoin','gcoin','ocoin','lgold'].includes(kk) ? 3 : 1) + ' ' + MATS[kk].n); } if(o.piece !== undefined) a.push('1 peça de armadura ' + TIERS[o.piece].pre + ' (' + TIERS[o.piece].sc + ')'); return a.join(', '); }
+  for(const k in (o.mats || {})) if(o.mats[k]){ const kk = ncCoinFor(k); if(kk) a.push(ncMatN(kk, o.mats[k]*(['scoin','gcoin','ocoin','lgold'].includes(kk) ? 3 : 1))); } if(o.piece !== undefined) a.push('1 peça de armadura ' + TIERS[o.piece].pre + ' (' + TIERS[o.piece].sc + ')'); return a.join(', '); }
 function grantRw(o){ if(o.coins) giveCoins(o.coins); if(o.frag) giveFrag(o.frag[0], o.frag[1]); if(o.stone){ if(NC_NOGEMS) giveMat('lblue', 1); else giveGem(rndGem(), o.stone); } for(const k in (o.mats || {})) if(o.mats[k]) giveMat(k, o.mats[k]);
   if(o.piece !== undefined){ const it = newItem(ARMOR[Math.floor(Math.random()*ARMOR.length)], o.piece, {boss:true}); addItem(it); banner('Recompensa: ' + itemName(it), TIERS[o.piece].sc); discover(it); } }
 function seqState(){ const q = save.seq; if(q.base === undefined) q.base = cntOf(SEQ[q.step].key); const S = SEQ[q.step], goal = Math.round(S.g*(1 + q.lvl*.5)); return {q, S, goal, cur:Math.min(goal, Math.max(0, cntOf(S.key) - q.base))}; }
@@ -6830,7 +6833,7 @@ function ncNmFrame(){ requestAnimationFrame(ncNmFrame); try{ if(!ncNmBox){ ncNmB
   for(const [sp, d] of ncNmDom) if(!seen.has(sp)){ d.remove(); ncNmDom.delete(sp); } }catch(_){} }
 requestAnimationFrame(ncNmFrame);
 /* 12/12/2026 (revisão profunda): o nome do monstro some quando ia ficar em cima das barras, do objetivo, do minimapa ou das moedas */
-function ncNmHud(){ const r = []; document.querySelectorAll('#hud .bar, #hObj, #hud .hud-lv, #mm, #hGold, #mmTag').forEach(e => { if(!e.offsetParent) return; const b = e.getBoundingClientRect(); if(b.width && b.height) r.push(b); }); return r; }
+function ncNmHud(){ const r = []; document.querySelectorAll('#hud .bar, #hObj, #hud .hud-lv, #mm, #hGold, #mmTag, #ncZoomBtns button, #ncEvTag, #pauseBtn, .nc-menu-b, [data-hb=menu]').forEach(e => { if(!e.offsetParent) return; const b = e.getBoundingClientRect(); if(b.width && b.height) r.push(b); }); return r; }
 function ncNomeMonstro(e){ const st = curStage; if(!st) return ['', NC_NM_COR.comum];
   const V = typeof ncDG !== 'undefined' && ncDG ? ncDgVar() : null, mn = st.minion.name, ty = e.home && e.home.type && ETYPE[e.home.type] ? ' ' + ETYPE[e.home.type].label : '';
   if(e.elite) return [NC_ELITE_T[st.id % NC_ELITE_T.length] + ' ' + mn + (V ? ' ' + V.n : ''), NC_NM_COR.elite];
@@ -7780,8 +7783,8 @@ setInterval(() => { try{ ncXp2Chip(); }catch(_){} }, 20000); setTimeout(() => { 
 function ncDailyPrize(n){ if(NC_XP2[n]) return {t:'XP em dobro por ' + NC_XP2[n] + (NC_XP2[n] > 1 ? ' horas' : ' hora'), x2:1, f:() => ncXp2Add(NC_XP2[n])};
   if(n === 28) return {t:'5 Moedas Reais', f:() => save.coins = (save.coins || 0) + 5};
   if(n % 7 === 0) return {t:'2 Moedas Reais', f:() => save.coins = (save.coins || 0) + 2};
-  if(n % 5 === 0) return {t:(n*2) + ' ' + MATS.scoin.n, f:() => ncAddMat('scoin', n*2)};
-  if(n % 3 === 0) return {t:'3 ' + MATS.lblue.n, f:() => ncAddMat('lblue', 3)};
+  if(n % 5 === 0) return {t:ncMatN('scoin', n*2), f:() => ncAddMat('scoin', n*2)};
+  if(n % 3 === 0) return {t:ncMatN('lblue', 3), f:() => ncAddMat('lblue', 3)};
   if(n % 4 === 0) return {t:'3 Poções de Vida', f:() => save.potions = Math.min(NC_POT_MAX, (save.potions || 0) + 3)};
   return {t:adenaTxt(n*300), f:() => save.gold += n*300}; }
 function ncDailyState(){ const D = save.daily = save.daily || {last:'', day:0}, today = ncDayKey(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
@@ -10021,10 +10024,10 @@ $('#rightPanel').addEventListener('click', e => {
   if(d.sbuy !== undefined){ const t = +d.sbuy, p = piecePrice(t); if(save.gold >= p && t <= CFG.shopMaxTier && ncRoom(shopSlot)){ save.gold -= p; buyPiece(t); } ncBagRefresh(); return; }
   if(d.mbuy !== undefined){ const o = SHOP[+d.mbuy], p = o.a; if(save.gold >= p){ save.gold -= p; o.g(); persist(); SFX.coin(); } renderHub(); return; }
   if(d.mtx){ const [k, q0, op] = d.mtx.split('|'), q = +q0, pc = NC_MAT_P[k]; if(!pc) return;
-    if(op === 'r' && NC_LOJA_MR){ const M = NC_MAT_MR[k], c = M.mr*q; if((save.coins || 0) >= c){ save.coins -= c; ncAddMat(k, M.q*q); SFX.coin(); persist(); feed('+' + (M.q*q) + ' ' + MATS[k].n + ' · -' + c + ' Moeda Real', MATS[k].css); } renderHub(); return; }
+    if(op === 'r' && NC_LOJA_MR){ const M = NC_MAT_MR[k], c = M.mr*q; if((save.coins || 0) >= c){ save.coins -= c; ncAddMat(k, M.q*q); SFX.coin(); persist(); feed('+' + ncMatN(k, M.q*q) + ' · -' + c + (c === 1 ? ' Moeda Real' : ' Moedas Reais'), MATS[k].css); } renderHub(); return; }
     if(op === 'c' && NC_LOJA_MR) return;
     if(op === 'c'){ const c = pc*q; if(save.gold >= c){ save.gold -= c; ncAddMat(k, q); SFX.coin(); persist(); } }
-    else { const v = Math.max(1, Math.round(pc*NC_VENDA))*q; if((save.mats[k] || 0) >= q){ save.mats[k] -= q; save.gold += v; SFX.coin(); persist(); feed('-' + q + ' ' + MATS[k].n + ' · +' + adenaPlain(v), MATS[k].css); } }
+    else { const v = Math.max(1, Math.round(pc*NC_VENDA))*q; if((save.mats[k] || 0) >= q){ save.mats[k] -= q; save.gold += v; SFX.coin(); persist(); feed('-' + ncMatN(k, q) + ' · +' + adenaPlain(v), MATS[k].css); } }
     renderHub(); return; }
   if((d.ncrealv || d.ncreal) && NC_LOJA_MR) return;
   if(d.ncrealv){ const n = +d.ncrealv, v = NC_MR_V*n; if((save.coins || 0) >= n){ save.coins -= n; save.gold += v; SFX.coin(); persist(); feed('-' + n + ' Moeda Real · +' + adenaPlain(v), '#ffd24a'); } renderHub(); return; }
@@ -12868,7 +12871,8 @@ html body #hub>:is(aside.panel,#rightPanel){overflow-x:hidden!important;overscro
 #ncDaily .nd-c .adnx{display:flex!important;flex-wrap:wrap;justify-content:center;gap:0 4px}
 #ncDaily .nd-c .adn{display:inline-flex!important;margin:0!important}
 #ncDaily .nf-box{max-height:calc(100dvh - 16px)!important;overflow:auto!important}
-@media (max-height:340px){#ncDaily{padding:8px!important}#ncDaily .nf-box{padding:8px 10px!important}#ncDaily h2{font-size:18px!important}#ncDaily .nf-lede{margin:2px 0 6px!important;font-size:12px!important}#ncDaily .nd-grid{gap:3px!important}#ncDaily .nd-c{padding:2px 1px!important}#ncDaily .nd-c b{font-size:12px!important}}
+#ncDaily .nf-box{box-sizing:border-box!important}
+@media (max-height:340px){#ncDaily{padding:4px!important}#ncDaily .nf-box{padding:6px 10px!important;max-height:calc(100dvh - 8px)!important}#ncDaily h2{font-size:16px!important}#ncDaily .nf-lede{margin:0 0 4px!important;font-size:11px!important;line-height:1.25!important}#ncDaily .nd-grid{gap:2px!important}#ncDaily .nd-c{padding:1px!important;line-height:1.05!important}#ncDaily .nd-c b{font-size:11px!important}#ncDaily .nd-c span{font-size:9px!important}#ncDaily .nd-get{margin-top:4px!important;padding:0 10px!important}#ncDaily .nf-x{margin:-7px -7px -7px 0!important}}
 /* Pausado: uma moldura só, igual às outras janelas */
 #pause .mbox{border:1.5px solid #d8b45a!important;border-image:none!important;border-radius:16px!important;background-clip:border-box!important;box-shadow:0 10px 40px rgba(0,0,0,.6)!important}
 /* HUD: o ícone da classe não cobre mais o número do nível; o objetivo quebra em linhas em vez de cortar com "..." */
@@ -12881,6 +12885,13 @@ html body :is(.pop-x,.nc-x,.nf-x,.pp-x,.lt-x,.mf-x,#pauseX):not(#nc_a):not(#nc_b
 /* abas das janelas (Ajustes, Mundo), Pegar prêmio e botões do topo da fase com 44 px */
 :is(.stabs button,[role=tablist]>button,.tab,.nd-get,#pauseBtn,#ncZoomBtns button):not(#nc_a):not(#nc_b){min-height:44px!important}
 :is(#pauseBtn,#ncZoomBtns button):not(#nc_a):not(#nc_b){min-width:44px!important}
+/* Conexão: o fundo escuro da janela ocupa a tela toda (antes virava um círculo em cima do "NI" do logo) */
+#ncFriends>.pop-bg{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;border:0!important;box-shadow:none!important;outline:0!important;clip-path:none!important}
+/* Mochila: as abas ficam presas logo abaixo do título (antes passavam por baixo dele) */
+#rightPanel .bag-f{position:sticky!important;top:32px;z-index:5;background:rgb(29,22,64);padding-top:4px!important}
+/* botões que ainda estavam abaixo de 44 px */
+:is(.nc-i,.ncw-c,#hub .btn,.modal .btn,.mbox .btn,#rightPanel .btn,aside.panel .btn,.has.has-med,[data-hb=menu]):not(#nc_a):not(#nc_b){min-height:44px!important}
+:is(.has.has-med,[data-hb=menu]):not(#nc_a):not(#nc_b){min-width:44px!important}
 /* botão "i": o círculo continua pequeno; a borda transparente aumenta só a área do toque */
 .nci-b:not(#nc_a):not(#nc_b){width:44px!important;height:44px!important;min-width:44px!important;border:12px solid transparent!important;background-clip:padding-box!important;box-shadow:inset 0 0 0 1.5px #f2c14e!important;box-sizing:border-box!important;margin:-12px -12px -12px -4px!important}
 /* Conexão: com a janela aberta, a barra de baixo e o JOGAR não aparecem mais pelas bordas */
