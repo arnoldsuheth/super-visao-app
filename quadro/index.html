@@ -22,6 +22,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .hd p{color:var(--mut);font:500 13px 'JetBrains Mono',monospace;margin-top:6px}
 .nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 2px;max-width:1100px;margin:0 auto;scrollbar-width:none}
 .nav a{flex:none;font:700 13px 'JetBrains Mono',monospace;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:8px 12px;border-radius:8px;background:var(--pn)}
+/* 12/12/2026 (revisão): atalhos do topo com 44 px para o dedo; links dentro dos textos na cor do projeto (preto com sublinhado laranja) */
+.nav a{min-height:44px;display:inline-flex;align-items:center}
+.q a,.it a{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:3px}
 .grid{max-width:1100px;margin:0 auto;padding:10px 16px 40px;display:grid;gap:14px}
 @media(min-width:900px){.grid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
 .cd{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px}
@@ -30,7 +33,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 15:33</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 15:51</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
