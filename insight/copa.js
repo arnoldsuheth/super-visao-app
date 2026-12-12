@@ -21,7 +21,10 @@ const RG=new Map();let g=0;EQUIPES.forEach(e=>e.robos.forEach(r=>RG.set(r,g++)))
 function lerImgs(){let im={};try{im=JSON.parse(localStorage.getItem('copa_img')||'{}')}catch{}EQUIPES.forEach(e=>{const v=im[e.id];if(!v){delete e.imagem;return}if(typeof v==='string'){e.imagem=v;e.imgLarga=false;e.imgFundo='#ffffff'}else{e.imagem=v.src;e.imgLarga=!!v.larga;e.imgFundo=v.fundo||'#ffffff'}});return im}lerImgs();
 window.copaRelerImgs=()=>lerImgs();function salvarImg(e,v){const im=lerImgs();if(v)im[e.id]=v;else delete im[e.id];try{localStorage.setItem('copa_img',JSON.stringify(im));localStorage.setItem('copa_img_t',Date.now())}catch{toast('Imagem grande demais')}lerImgs();window.aoSalvarLogos&&aoSalvarLogos()}
 // ---------- estado ----------
-function C(){if(!S.copa){S.copa={div:'mun',ini:hoje(),xp0:xpTotal(),xpIni:xpTotal(),hist:{},tit:[],fundos:[],msgs:[],vistas:{},temporadas:0};salvar()}return S.copa}
+function C(){if(!S.copa){S.copa={div:'mun',ini:hoje(),xp0:xpTotal(),xpIni:xpTotal(),hist:{},tit:[],fundos:[],msgs:[],vistas:{},temporadas:0};salvar()}
+ // a frase antiga "Hoje 20:30" ficava para trás na lista de provocações: some das mensagens já salvas
+ if((S.copa.msgs||[]).some(m=>/Hoje 20:30/.test(m.f))){S.copa.msgs=S.copa.msgs.filter(m=>!/Hoje 20:30/.test(m.f));salvar()}
+ return S.copa}
 function geral(){const c=C();if(c.xpIni==null){c.xpIni=c.xp0;salvar()}const BASE={mw:500,con:440,bra:380,sb:320,sc:270,sd:220,reg:170,est:120,mun:70};const d=Math.min(dias(c.ini0||c.ini,hoje()),365);
  const L=EQUIPES.map(e=>e.voce?{e,xp:Math.max(0,xpTotal()-c.xpIni),eu:true}:{e,xp:e.div===c.div?xpRobo(e):(BASE[e.div]+Math.round(semente(e.id+'g')*40)+Math.round(d*2.4*(.7+semente(e.id)*.5)))});return L.sort((a,b)=>b.xp-a.xp)}
 function xpTotal(){return Object.keys(S.miss||{}).length*3+acertos()+Math.floor(Object.keys(S.vistos||{}).length/2)}
@@ -52,7 +55,7 @@ function checarFim(){const c=C(),inf=INFO[c.div],T=tabela();if(T[0].xp<inf.meta)
  const antes=ORDEM[i];c.ini=hoje();c.iniTs=Date.now();c.xp0=xpTotal();c.hist={};c.temporadas++;salvar();return{res,pos,antes,T}}
 
 // ---------- provocações ----------
-const DURAS=['Hoje 20:30 eu te espero na Oficina. Se tiver coragem.','Vi você abrindo o app e saindo sem estudar. Clássico.','Mais um dia sem missão? Seu time tá pagando seu salário à toa.','Te passei de novo. Já perdi a conta.','Você não é ruim. Você é inconstante. É pior.','Disse que ia mudar de vida estudando. Cadê?','Até o Boeing sobe mais rápido que você.','Seus robôs colegas estão pedindo transferência.','Abre a Oficina, capitão. Ou tá com medo do código?','Placar de hoje: eu 1 × 0 sua desculpa.'];
+const DURAS=['Vi você abrindo o app e saindo sem estudar. Clássico.','Mais um dia sem missão? Seu time tá pagando seu salário à toa.','Te passei de novo. Já perdi a conta.','Você não é ruim. Você é inconstante. É pior.','Disse que ia mudar de vida estudando. Cadê?','Até o Boeing sobe mais rápido que você.','Seus robôs colegas estão pedindo transferência.','Abre a Oficina, capitão. Ou tá com medo do código?','Placar de hoje: eu 1 × 0 sua desculpa.'];
 function provocar(){const c=C(),T=tabela(),eu=T.findIndex(x=>x.eu);const d=hoje();if(c.vistas[d])return;
  const acima=T.filter((x,i)=>i<eu).map(x=>x.e);const quem=(acima[0]||T.find(x=>!x.eu).e);const r=quem.robos.find(r=>r.rival)||quem.robos[0];
  const fala=(eu===0)?'Aproveita a liderança. Amanhã ela é minha.':(r.fr&&semente(d)>.5?r.fr:DURAS[Math.floor(semente(d+'p')*DURAS.length)]);

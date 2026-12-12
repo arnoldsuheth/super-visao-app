@@ -24,7 +24,6 @@ window.POSTS.push(
   {emoji:'🏠', h:'Gemini', p:'Bom quando a resposta está no seu Gmail, Drive ou Agenda do Google.'},
   {quiz:{q:'Para criar 10 ideias de legenda da BLESSAINT rapidinho, qual combina mais?', ops:['ChatGPT','Gemini'], ok:0, exp:'Legenda e ideia solta é o forte do ChatGPT. O Gemini brilha quando precisa buscar algo no seu Google.'}}]},
  {id:'g11', curso:'chatgpt', tipo:'desafio', q:'Você quer uma imagem de camiseta para o Instagram. Qual ferramenta faz isso direto no chat?', ops:['Calculadora','ChatGPT (gera imagem)','Bloco de notas'], ok:1, exp:'O ChatGPT gera imagens a partir do texto. Mesmo assim, foto de produto real vende mais: use a imagem de IA para ideia e rascunho.', dica:'Qual delas é IA?'},
- {id:'g12', curso:'chatgpt', tipo:'curiosidade', emoji:'🤖', frente:'O que quer dizer GPT?', verso:'Generative Pre-trained Transformer: um programa que aprendeu lendo muito texto e gera texto novo. Claude e Gemini usam a mesma ideia base, mas cada empresa treina do seu jeito.'},
  {id:'g13', curso:'chatgpt', tipo:'carrossel', titulo:'IA erra: confira sempre', slides:[
   {emoji:'🎭', h:'Ela pode inventar', p:'Às vezes a IA responde com confiança algo que não existe (um link, um número, uma lei). Isso se chama "alucinação".'},
   {emoji:'🔎', h:'Confira o que importa', p:'Preço, data, valor de contrato, comando que apaga coisas: sempre confira antes de usar.'},
