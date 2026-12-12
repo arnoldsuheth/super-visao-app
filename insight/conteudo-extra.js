@@ -23,7 +23,7 @@ window.POSTS.push(
   {emoji:'🧠', h:'Claude', p:'Bom para código grande, projetos longos e seguir regras detalhadas.'},
   {emoji:'🏠', h:'Gemini', p:'Bom quando a resposta está no seu Gmail, Drive ou Agenda do Google.'},
   {quiz:{q:'Para criar 10 ideias de legenda da BLESSAINT rapidinho, qual combina mais?', ops:['ChatGPT','Gemini'], ok:0, exp:'Legenda e ideia solta é o forte do ChatGPT. O Gemini brilha quando precisa buscar algo no seu Google.'}}]},
- {id:'g11', curso:'chatgpt', tipo:'desafio', q:'Você quer uma imagem de camiseta para o Instagram. Qual ferramenta faz isso direto no chat?', ops:['ChatGPT (gera imagem)','Calculadora','Bloco de notas'], ok:0, exp:'O ChatGPT gera imagens a partir do texto. Mesmo assim, foto de produto real vende mais: use a imagem de IA para ideia e rascunho.', dica:'Qual delas é IA?'},
+ {id:'g11', curso:'chatgpt', tipo:'desafio', q:'Você quer uma imagem de camiseta para o Instagram. Qual ferramenta faz isso direto no chat?', ops:['Calculadora','ChatGPT (gera imagem)','Bloco de notas'], ok:1, exp:'O ChatGPT gera imagens a partir do texto. Mesmo assim, foto de produto real vende mais: use a imagem de IA para ideia e rascunho.', dica:'Qual delas é IA?'},
  {id:'g12', curso:'chatgpt', tipo:'curiosidade', emoji:'🤖', frente:'O que quer dizer GPT?', verso:'Generative Pre-trained Transformer: um programa que aprendeu lendo muito texto e gera texto novo. Claude e Gemini usam a mesma ideia base, mas cada empresa treina do seu jeito.'},
  {id:'g13', curso:'chatgpt', tipo:'carrossel', titulo:'IA erra: confira sempre', slides:[
   {emoji:'🎭', h:'Ela pode inventar', p:'Às vezes a IA responde com confiança algo que não existe (um link, um número, uma lei). Isso se chama "alucinação".'},
@@ -49,7 +49,7 @@ window.POSTS.push(
   {emoji:'🔇', h:'O resto mais calmo', p:'Ações secundárias ficam com contorno ou texto. Se tudo grita, ninguém escuta.'},
   {emoji:'🧭', h:'No AI Node', p:'O > atualizar_tudo é a ação principal do início. Os menus ficam mais calmos embaixo.'}]},
  {id:'d13', curso:'design', tipo:'curiosidade', emoji:'🔤', frente:'Por que o AI Node usa letra de terminal?', verso:'Letra mono (todas as letras com a mesma largura) lembra código e passa a ideia de máquina trabalhando. Mas títulos grandes usam outra letra (Inter) para ficar fácil de ler. Misturar 2 letras no máximo é a regra de ouro.'},
- {id:'d14', curso:'design', tipo:'desafio', q:'Quantos tipos de letra (fontes) um app deve usar, no máximo?', ops:['1 ou 2','5','Quantos quiser'], ok:0, exp:'Uma para títulos e uma para textos. Mais que isso vira bagunça visual.', dica:'Menos é mais.'},
+ {id:'d14', curso:'design', tipo:'desafio', q:'Quantos tipos de letra (fontes) um app deve usar, no máximo?', ops:['5','1 ou 2','Quantos quiser'], ok:1, exp:'Uma para títulos e uma para textos. Mais que isso vira bagunça visual.', dica:'Menos é mais.'},
 
  // ---------- BASTIDORES ----------
  {id:'b10', curso:'bastidores', tipo:'carrossel', titulo:'Como o AI Node fala com o seu PC', slides:[

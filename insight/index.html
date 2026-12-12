@@ -67,6 +67,9 @@ body.claro .glow{background:radial-gradient(circle at 100% 0,rgba(214,41,118,.10
 .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:3}.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:.3s}.dots i.on{background:#fff;width:16px;border-radius:3px}
 .cnt{position:absolute;top:12px;right:12px;font:11px Menlo,monospace;color:#fff;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:10px;z-index:3}
 .tapz{position:absolute;top:0;bottom:0;width:40%;z-index:2}.tapz.r{right:0}.tapz.l{left:0}
+.md.naq .tapz{display:none}.slq{gap:12px}.slq .qtag{font:800 11px Menlo,monospace;letter-spacing:2px;opacity:.9}.slq h3{font-size:24px;line-height:1.25}
+.slq .ops button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.45);min-height:44px}.slq .ops button.ok{background:#15803d;border-color:#bbf7d0;border-width:2px}.slq .ops button.no{background:#b91c1c;border-color:#fecaca;border-width:2px}.slq .fbq{font-size:14px;line-height:1.45;min-height:20px}
+@media(min-width:768px){.slq{padding-left:50px;padding-right:50px}}
 /* desafio */
 .dz{height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px;background:var(--card)}
 .dz .tag{font:800 11px Menlo,monospace;letter-spacing:2px}.dz h3{font-size:23px;line-height:1.3}
@@ -435,16 +438,18 @@ input,textarea,select{font-size:16px!important}
 <div class="modal" id="modal"><div class="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <div id="ab"></div>
-<script src="./conteudo.js?v=15"></script>
-<script src="./conteudo-mes2.js?v=2"></script>
-<script src="./conteudo-mes3.js?v=1"></script>
-<script src="./conteudo-extra.js?v=1"></script>
+<script src="./conteudo.js?v=16"></script>
+<script src="./conteudo-mes2.js?v=3"></script>
+<script src="./conteudo-mes3.js?v=2"></script>
+<script src="./conteudo-extra.js?v=2"></script>
+<script src="./conteudo-agentes.js?v=1"></script>
 <script src="./editor.js?v=2"></script>
 <script>
 // ---------------- estado ----------------
 const KEY='insight_v1';const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
 S=Object.assign({tema:'claro',vistos:{},resp:{},guard:{},curt:{},seg:{},dias:{},stories:{},code:'',miss:{},perg:[]},S);
+if(!S.segAg){S.seg.agentes=1;S.segAg=1}
 const salvar=()=>{S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{};window.aoSalvar&&window.aoSalvar()};
 const marcarDia=()=>{S.dias[hoje()]=1;salvar()};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -495,7 +500,7 @@ function ir(t,arg){const mesma=telaAtual===t;if(t!=='ofc')document.body.classLis
 $$('.nav .btn').forEach(b=>b.onclick=()=>ir(b.dataset.t));
 // ---------------- posts ----------------
 function midia(p){
- if(p.tipo==='carrossel')return `<div class="car">${p.slides.map(s=>`<div class="sl">${s.emoji?`<div class="em">${s.emoji}</div>`:''}<h3>${s.h}</h3>${s.code?`<div class="code">${s.code}</div>`:''}${s.p?`<p>${s.p}</p>`:''}</div>`).join('')}</div><span class="cnt">1/${p.slides.length}</span><div class="dots">${p.slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="tapz l"></div><div class="tapz r"></div>`;
+ if(p.tipo==='carrossel')return `<div class="car">${p.slides.map((s,k)=>s.quiz?`<div class="sl slq" data-k="${k}"><small class="qtag">PERGUNTA RÁPIDA</small><h3>${esc(s.quiz.q)}</h3><div class="ops">${s.quiz.ops.map((o,j)=>`<button data-j="${j}" class="${S.resp['cq_'+p.id+'_'+k]==='ok'&&j===s.quiz.ok?'ok':''}">${esc(o)}</button>`).join('')}</div><p class="fbq">${S.resp['cq_'+p.id+'_'+k]==='ok'?'<b>Você já acertou essa.</b> '+esc(s.quiz.exp.replace(/^(Isso|Exato)[!.]\s*/,'')):''}</p></div>`:`<div class="sl">${s.emoji?`<div class="em">${s.emoji}</div>`:''}<h3>${s.h}</h3>${s.code?`<div class="code">${s.code}</div>`:''}${s.p?`<p>${s.p}</p>`:''}</div>`).join('')}</div><span class="cnt">1/${p.slides.length}</span><div class="dots">${p.slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="tapz l"></div><div class="tapz r"></div>`;
  if(p.tipo==='desafio'){const r=S.resp[p.id];return `<div class="dz"><span class="tag gtx">⚡ DESAFIO</span><h3>${esc(p.q)}</h3>${p.code?`<div class="code">${esc(p.code)}</div>`:''}<div class="ops">${p.ops.map((o,i)=>`<button data-i="${i}" class="${r==='ok'&&i===p.ok?'ok':''}">${esc(o)}</button>`).join('')}</div><div class="fb">${r==='ok'?`<b class="ok">Você já acertou essa ✓</b> ${esc(p.exp)}`:''}</div>${r!=='ok'&&p.dica?`<button class="dica">Preciso de uma dica</button>`:''}</div>`}
  if(p.tipo==='aovivo')return `<div class="av2"><span class="lb" style="top:10px">VOCÊ ESCREVE</span><pre>${colorir(p.code)}</pre><span class="lb" style="top:calc(50% + 10px)">APARECE ASSIM</span><iframe sandbox="${/<script/i.test(p.code)?'allow-scripts':''}" srcdoc="${esc('<body style=\'font-family:-apple-system,Arial;padding:18px;margin:0\'>'+lsMudo()+p.code).replace(/"/g,'&quot;')}"></iframe></div>`;
  if(p.tipo==='curiosidade')return `<div class="fl"><div class="in"><div class="fa"><div class="em">${p.emoji||'✨'}</div><small>VOCÊ SABIA? · TOQUE PARA VIRAR</small><h3>${p.frente}</h3><span class="tp">● ● ●</span></div><div class="fa b"><small>A RESPOSTA</small><p>${p.verso}</p></div></div></div>`;
@@ -538,7 +543,7 @@ function postHTML(p){const c=curso(p.curso);const legenda=p.leg||p.nota||'';cons
  <div class="md">${midia(p)}<svg class="bigh" viewBox="0 0 24 24"><path d="${IC.heart.match(/d="([^"]+)"/)[1]}" fill="url(#hg)"/></svg></div>
  <div class="acts"><button class="btn like${S.curt[p.id]?' on':''}">${I('heart')}</button><button class="btn com">${I('com')}</button><button class="btn shr">${I('send')}</button><button class="btn sv save${S.guard[p.id]?' on':''}">${I('save')}</button></div>
  <div class="cap"><b>${titulo}</b> ${legenda}</div><div class="xtra">${p.tipo!=='desafio'?'<button class="alt">🔄 Explica de outro jeito</button>':''}<button class="ouv">🔊 Ouvir</button></div></article>`}
-function textoPost(p){if(p.slides)return (p.titulo||'')+'. '+p.slides.map(x=>x.h+'. '+(x.p||'')).join('. ');if(p.tipo==='desafio')return p.q+'. Opções: '+p.ops.join('; ');return [p.titulo,p.frente,p.verso,p.leg,p.nota,p.p].filter(Boolean).join('. ')}
+function textoPost(p){if(p.slides)return (p.titulo||'')+'. '+p.slides.map(x=>x.quiz?x.quiz.q+' Opções: '+x.quiz.ops.join('; '):x.h+'. '+(x.p||'')).join('. ');if(p.tipo==='desafio')return p.q+'. Opções: '+p.ops.join('; ');return [p.titulo,p.frente,p.verso,p.leg,p.nota,p.p].filter(Boolean).join('. ')}
 function ligarPost(el){const p=POSTS.find(x=>x.id===el.dataset.id);const md=el.querySelector('.md'),big=el.querySelector('.bigh');
  const lk=el.querySelector('.like'),sv=el.querySelector('.save');
  const guardar=on=>{S.curt[p.id]=on?1:0;S.guard[p.id]=on?1:0;if(!on){delete S.curt[p.id];delete S.guard[p.id]}lk.classList.toggle('on',on);sv.classList.toggle('on',on);salvar();if(on){toast('Guardado para revisar 💾');burst(lk)}};
@@ -550,7 +555,9 @@ function ligarPost(el){const p=POSTS.find(x=>x.id===el.dataset.id);const md=el.q
   ai++;const a=L[ai];let box=el.querySelector('.altbox');if(!box){box=document.createElement('div');box.className='altbox';el.querySelector('.xtra').after(box)}box.innerHTML=`<small>${a.e} ${a.t}</small>${a.x}`;box.style.animation='none';void box.offsetWidth;box.style.animation='';ab.textContent=ai<L.length-1?'🔄 Outro jeito':'✨ Pedir ao Claude outro jeito';S.vistos[p.id]=1;marcarDia();salvar()}}
  el.querySelector('.shr').onclick=async()=>{const t=`${p.titulo||'Post do insight'} — estou aprendendo no meu app insight`;try{await navigator.share({title:'insight',text:t})}catch{try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch{}}};
  el.querySelectorAll('[data-c]').forEach(a=>{if(a.classList.contains('seg'))a.onclick=e=>{e.stopPropagation();S.seg[a.dataset.c]=1;salvar();a.textContent='Seguindo';a.classList.add('on');toast('Agora você segue '+curso(a.dataset.c).user)};else a.onclick=()=>ir('pf',a.dataset.c)});
- if(p.tipo==='carrossel'){let k=0;const car=md.querySelector('.car'),ds=[...md.querySelectorAll('.dots i')],cn=md.querySelector('.cnt');const go=d=>{k=Math.max(0,Math.min(p.slides.length-1,k+d));car.style.transform=`translateX(${-k*100}%)`;ds.forEach((x,i)=>x.classList.toggle('on',i===k));cn.textContent=(k+1)+'/'+p.slides.length};
+ if(p.tipo==='carrossel'){let k=0;const car=md.querySelector('.car'),ds=[...md.querySelectorAll('.dots i')],cn=md.querySelector('.cnt');const go=d=>{k=Math.max(0,Math.min(p.slides.length-1,k+d));car.style.transform=`translateX(${-k*100}%)`;ds.forEach((x,i)=>x.classList.toggle('on',i===k));cn.textContent=(k+1)+'/'+p.slides.length;md.classList.toggle('naq',!!p.slides[k].quiz)};
+  md.querySelectorAll('.slq').forEach(q=>{const kq=+q.dataset.k,qz=p.slides[kq].quiz,qid='cq_'+p.id+'_'+kq,fb=q.querySelector('.fbq'),bs=[...q.querySelectorAll('.ops button')];
+   bs.forEach(b=>b.onclick=e=>{e.stopPropagation();bs.forEach(x=>x.className='');if(+b.dataset.j===qz.ok){b.className='ok';fb.innerHTML=(/^(Isso|Exato)/.test(qz.exp)?'':'<b>Acertou!</b> ')+esc(qz.exp);if(S.resp[qid]!=='ok'){S.resp[qid]='ok';S.vistos[p.id]=1;marcarDia();salvar();toast('+3 seguidores');confete(b)}}else{b.className='no';fb.innerHTML='<b>Quase!</b> Sem problema, errar faz parte. Tenta a outra.'}})});
   md.querySelector('.tapz.r').onclick=()=>go(1);md.querySelector('.tapz.l').onclick=()=>go(-1);
   let x0=null;md.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});md.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?1:-1);x0=null})}
  if(p.tipo==='desafio')ligarDesafio(md,p,el);
@@ -786,7 +793,7 @@ function montarPerfil(id){const t=$('#t-pf');
    if(k==='g'){const gs=POSTS.filter(p=>S.guard[p.id]);box.innerHTML=gs.length?`<div class="grid">${gs.map(p=>`<div data-id="${p.id}">${esc((p.titulo||p.q||p.frente).slice(0,46))}</div>`).join('')}</div>`:'<div class="vazio">Toque duas vezes num post para guardar.<br>Os guardados voltam para você revisar.</div>';box.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>abrirPost(e.dataset.id))}
    if(k==='p'){const L=PROJETOS.filter(p=>filtro==='todos'||p.tipo===filtro);box.innerHTML=`<div class="reels">${L.map(p=>capa(p,'mini')).join('')}</div>`;
     box.querySelectorAll('[data-pj]').forEach(e=>e.onclick=()=>abrirReels(L,e.dataset.pj))}
-   if(k==='c'){const C=[['🎯','Primeiro acerto',acertos()>=1],['🔥','3 dias seguidos',seq>=3],['🧱','Primeira tag',!!S.miss.m1],['⚽','5 desafios',acertos()>=5],['🌐','Site da semana 1',MISSOES.filter(m=>m.semana===1).every(feita)],['🏆','Sete dias de fogo',seq>=7]];
+   if(k==='c'){const C=[['🎯','Primeiro acerto',acertos()>=1],['🔥','3 dias seguidos',seq>=3],['🧱','Primeira tag',!!S.miss.m1],['⚽','5 desafios',acertos()>=5],['🌐','Site da semana 1',MISSOES.filter(m=>m.semana===1).every(feita)],['🏆','Sete dias de fogo',seq>=7],['&gt;_','Agente montado',['ag17','ag18','ag19','ag20'].every(id=>S.resp[id]==='ok')]];
     box.innerHTML=`<div class="grid">${C.map(([e,n,ok])=>`<div class="${ok?'':'lk'}" style="font-size:12px"><span style="font-size:26px;display:block">${e}</span>${n}</div>`).join('')}</div>`}};
   $$('#t-pf .tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tb));
   $$('#pfHl [data-f]').forEach(d=>d.onclick=()=>{filtro=d.dataset.f;$$('#pfHl i').forEach(i=>i.classList.toggle('done',i.parentNode===d));tab('p')});tab('p');return}
