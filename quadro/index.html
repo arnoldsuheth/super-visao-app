@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png?v=2"><meta name="apple-mobile-web-app-title" content="Quadro"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f6f4f0"><title>Quadro fixo do Arnold</title>
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icone-192.png?v=2"><link rel="apple-touch-icon" href="icone-180.png?v=2"><meta name="apple-mobile-web-app-title" content="Quadro"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f6f4f0"><title>Quadro fixo do Arnold</title>
 <meta name="claude:search" content="Quadro fixo com as decisões que faltam escolher, as pendências, os lembretes agendados, os números dos anúncios e links rápidos. Cada escolha tem botões de toque e um botão para copiar as respostas e colar no chat. Visual claro com detalhes laranja, estilo mira de comando, como um painel de controle pessoal.">
 <style>
 /* VOICE: painel de comando pessoal, direto e calmo
@@ -22,6 +22,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .hd p{color:var(--mut);font:500 13px 'JetBrains Mono',monospace;margin-top:6px}
 .nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 2px;max-width:1100px;margin:0 auto;scrollbar-width:none}
 .nav a{flex:none;font:700 13px 'JetBrains Mono',monospace;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:8px 12px;border-radius:8px;background:var(--pn)}
+/* 12/12/2026 (revisão): atalhos do topo com 44 px para o dedo; links dentro dos textos na cor do projeto (preto com sublinhado laranja) */
+.nav a{min-height:44px;display:inline-flex;align-items:center}
+.q a,.it a{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:3px}
 .grid{max-width:1100px;margin:0 auto;padding:10px 16px 40px;display:grid;gap:14px}
 @media(min-width:900px){.grid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
 .cd{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px}
@@ -30,7 +33,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 10:30</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 17:30</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
@@ -78,7 +81,13 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .n.o{background:var(--or)}.it b{display:block}.it span{color:var(--mut);font-size:14px}
 .dt{min-width:64px;font:700 13px 'JetBrains Mono',monospace;color:var(--or);white-space:nowrap}
 </style>
-<section class="cd full" id="dec"><h2>DECIDIDO <span>11/12</span></h2><div class="ls">
+<section class="cd full" id="dec"><h2>DECIDIDO <span>12/12</span></h2><div class="ls">
+<div class="it"><div class="n o">✓</div><div><b>Revisão dos agentes publicada (12/12)</b><span>AI Node Lite, site do Studio, BLESSAINT, Gestão, Nine Crowns, Crown Forge, Atlas, Quadro e painel dos gerentes. 53 problemas confirmados, todos corrigidos e conferidos pelos revisores. Salvo no Drive e no GitHub.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>AI Node Lite: PLANO ÚNICO</b><span>Saíram os planos Anual e Empresa. Frase única: Sem renovação automática. Renove e ative quando quiser.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Frases prontas do Direct aprovadas</b><span>Pode usar. Emoji só nas mensagens, no máximo 1.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Páginas estudante, família e trabalho com texto próprio</b><span>Em andamento: o construtor está escrevendo. Vem para você aprovar por imagem.</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Ícone EVO + claude no Quadro</b><span>Na aba do navegador e na tela inicial. No cartão do Claude só dá para usar ícone da lista (ficou a moldura).</span></div></div>
+<div class="it"><div class="n o">✓</div><div><b>Reel do terminal publicado</b><span>Saiu no Instagram do Studio em 12/12 às 16h.</span></div></div>
 <div class="it"><div class="n o">✓</div><div><b>&motion versão 4 aplicada</b><span>Barra única embaixo, áreas em quadrados alinhados, lista por tipo com busca e abas, silhueta clicável. Passou pelo revisor visual (10 pontos corrigidos). Mesmo link de antes.</span></div></div>
 <div class="it"><div class="n o">✓</div><div><b>Kit de agentes criado</b><span>Construtor, revisor visual, revisor de código e verificador. No Drive (AI NOLD > kit-agentes) e no GitHub.</span></div></div>
 <div class="it"><div class="n o">✓</div><div><b>SUPER VISÃO: mistura da 2 com a 3 aprovada</b><span>Em andamento: aplicar a tela inicial e mostrar a prévia das outras páginas.</span></div></div>
@@ -128,10 +137,16 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 <script>
 {
 const Q=[
- {id:'frases',t:'Frases prontas do Direct (AI Node Lite)',s:'Rascunho para você atender quem chamar pelo anúncio de mensagem: 8 etapas (abertura, entender, como funciona, preço, dúvidas, quando trava, fechamento, depois da compra) e as respostas automáticas do ManyChat. Abra aqui: <a href="https://claude.ai/artifact/Fpgk1AAEzUMbVqprUFVDzY" target="_blank">Frases prontas do Direct</a>. Você pode editar direto no documento ou comentar.',o:[['aprovar','Aprovado, pode usar'],['ajustar','Quero ajustar (comente)']]},
+ {id:'studio-whats',t:'Site do Studio: WhatsApp e palavras',s:'Na primeira resposta você disse que as regras valiam para o Studio, e eu já publiquei sem o ícone verde do WhatsApp, sem os 2 botões Falar no WhatsApp e sem cobrança e na hora. Na nova resposta você marcou só tirar os emojis. O que faço?',o:[['volta','Voltar o WhatsApp e as palavras como era (só sem emoji)'],['fica','Deixar como está agora no ar']]},
+ {id:'projeto-topo',t:'Página Vamos criar seu projeto? (formulário do cliente novo)',s:'Hoje ela abre já rolada até a pergunta do nome e esconde o logo e o título.',o:[['hoje','Deixar como está','img/projeto-hoje.jpg'],['topo','Abrir no topo, com logo e título','img/projeto-topo.jpg']]},
+ {id:'bls-whats',t:'BLESSAINT: ícone do WhatsApp no contato e no rodapé',s:'A regra de não usar ícone do WhatsApp vale também para o site da BLESSAINT?',o:[['tirar','Tirar o ícone, deixar o contato em texto'],['deixar','Deixar o ícone']]},
+ {id:'moedas',t:'Nine Crowns: moedas zeradas nos prêmios',s:'Hoje aparece, por exemplo, +50 prata 0 bronze ou +1 ouro 0 prata 0 bronze.',o:[['esconder','Esconder as moedas que vierem zeradas'],['mostrar','Deixar mostrando todas']]},
+ {id:'sv-novo',t:'SUPER VISÃO: tela nova (mistura da 2 com a 3)',s:'Já está pronta numa cópia separada, não publicada. Depois de aprovada eu acerto 3 detalhes (botões flutuantes, fundo no tema claro, números do AI Node Lite) e publico, sem mexer na senha.',o:[['aprova','Aprovado, pode publicar','img/sv-novo.jpg'],['mudar','Quero mudar algo (escreva no comentário)']]},
+ {id:'insight-ag',t:'INSIGHT: curso de agentes de IA',s:'7 aulas e desafios novos, perfil agentes.de.ia com a sigla AG na cor laranja do Claude, e 9 perguntas antigas que mostravam undefined consertadas. Ainda não publicado.',o:[['aprova','Aprovado, pode publicar','img/insight-agentes.jpg'],['mudar','Quero mudar algo (escreva no comentário)']]},
+ {id:'insight-velhos',t:'INSIGHT: 4 coisas antigas que achei',s:'1) O Mário ainda aparece no perfil. 2) Uma pergunta sobre GPT repetida. 3) Lembrete da Copa Hoje 20:30 que ficou para trás. 4) Um emoji na frase da bio.',o:[['todas','Corrigir as 4'],['nao','Deixar como está']]},
 ];
-const P=[['o','BLESSAINT: Reel do modelo da panela (Tokyo Drift)','Abrir o Reel da Harizze, tocar em Usar modelo, trocar as camisetas pelas fotos do Drive (2-BLESSAINT > POSTS > blessaint-fotos-para-o-modelo) e me mandar antes de postar.'],['o','Ler as frases prontas do Direct','Pergunta do Quadro, com o link do documento.'],['o','Copiar os agentes para o PC','No PWS, dentro da pasta kit-agentes: o comando do COMO-USAR.md.'],['o','Chamar quem desistiu','Quando aparecer "Deixou o WhatsApp e não comprou" no painel, toque em "Mensagem" e pergunte o motivo.'],['o','Testar o direct novo','A Juliana comenta "limpar pc" de novo no Reel e você manda o print.'],['','No PC: tarefa das 8h40 e verificação da Meta','Ligar "Require this computer" e fazer a verificação no Gerenciador de Anúncios.'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Pix automático do Mercado Pago','Quando estiver no PC, o Claude guia tela por tela.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.']];
-const L=[['hoje 18h','Conferir o saldo da Meta'],['12/12 16h','Conferir o Reel do terminal'],['14/12','Fim da campanha de vendas'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
+const P=[['o','Testar o jogo no celular','Chuva forte e a primeira sala da masmorra: ver se a tela fica certa.'],['o','BLESSAINT: Reel do modelo da panela (Tokyo Drift)','Abrir o Reel da Harizze, tocar em Usar modelo, trocar as camisetas pelas fotos do Drive (2-BLESSAINT > POSTS > blessaint-fotos-para-o-modelo) e me mandar antes de postar.'],['o','Copiar os agentes para o PC','No PWS, dentro da pasta kit-agentes: o comando do COMO-USAR.md.'],['o','Chamar quem desistiu','Quando aparecer "Deixou o WhatsApp e não comprou" no painel, toque em "Mensagem" e pergunte o motivo.'],['o','Testar o direct novo','A Juliana comenta "limpar pc" de novo no Reel e você manda o print.'],['','No PC: tarefa das 8h40 e verificação da Meta','Ligar "Require this computer" e fazer a verificação no Gerenciador de Anúncios.'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Pix automático do Mercado Pago','Quando estiver no PC, o Claude guia tela por tela.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.']];
+const L=[['hoje 18h','Conferir o saldo da Meta'],['13/12','Ver as visualizações do Reel do terminal'],['14/12','Fim da campanha de vendas'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
 const C=[['Reel "Seu PC anda lento" (LIMPAR PC)','<span class="ok">No ar</span> · 31 cliques · R$ 7,44 gastos · R$ 10 por dia até 08/01'],['Campanha de vendas (4 Reels)','<span class="ok">No ar</span> · 6 começaram a compra · R$ 30,60 gastos · até 14/12'],['"Celular cheio"','Terminou em 10/12 · 134 cliques · R$ 38,76']];
 const $=id=>document.getElementById(id);
 let R={},M={};try{R=JSON.parse(localStorage.getItem('quadro_resp')||'{}');M=JSON.parse(localStorage.getItem('quadro_com')||'{}')}catch(e){}
