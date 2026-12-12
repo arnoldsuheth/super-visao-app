@@ -72,7 +72,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cm{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font:500 15px Manrope,sans-serif;resize:vertical;background:#fff}
 /* 12/12/2026 (revisão profunda): rótulos dos botões centralizados e com quebra equilibrada; botões com imagem limitados no PC */
 .op{display:flex;flex-direction:column;align-items:center;justify-content:center;text-wrap:balance;line-height:1.3}
-@media(min-width:700px){.ops:has(img){grid-template-columns:repeat(auto-fit,minmax(90px,280px))}}
+/* fileiras com imagem ocupam a largura toda, como as outras; a imagem fica limitada dentro do botão */
+@media(min-width:700px){.ops:has(img){grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.op img{max-width:280px;margin-left:auto;margin-right:auto}}
 .txt{margin-top:10px;font:500 14px 'JetBrains Mono',monospace;background:#f2efe9;border-radius:8px;padding:10px;white-space:pre-wrap;display:none}
 </style>
 <section class="cd full" id="escolher"><h2>ESCOLHER AGORA <span id="cont"></span></h2><div id="qs"></div>
