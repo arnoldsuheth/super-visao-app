@@ -1065,6 +1065,8 @@ const adenaPlain = n => { const [o, p, b] = adenaParts(n); return ((o ? o.toLoca
 const adenaTxt = n => { const [o, p, b] = adenaParts(n), c = (v, k) => '<span class="adn ' + k + '">' + v.toLocaleString('pt-BR') + '</span>'; return '<span class="adnx">' + (o ? c(o, 'o') : '') + (p ? c(p, 'p') : '') + (b || (!o && !p) ? c(b, 'b') : '') + '</span>'; };
 const adenaTxtOld = n => { const [o, p, b] = adenaParts(n); return ((o ? o.toLocaleString('pt-BR') + ' de ouro ' : '') + (p ? p + ' de prata ' : '') + (b || (!o && !p) ? b + ' de bronze' : '')).trim(); };
 const adenaHTML = n => { const [o, p, b] = adenaParts(n), c = (v, k) => `<span class="adn ${k}">${v.toLocaleString('pt-BR')}</span>`; return (o ? c(o, 'o') : '') + (o || p ? c(p, 'p') : '') + c(b, 'b'); };
+/* 12/12/2026 (Arnold): nas telas de prêmio, moeda zerada não aparece ("+50 prata 0 bronze" vira "+50 prata"). Se o prêmio for 0, mostra "0 bronze". */
+const adenaPremio = n => { const [o, p, b] = adenaParts(n), c = (v, k) => `<span class="adn ${k}">${v.toLocaleString('pt-BR')}</span>`; return (o ? c(o, 'o') : '') + (p ? c(p, 'p') : '') + (b || (!o && !p) ? c(b, 'b') : ''); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t); };
 
@@ -6913,7 +6915,7 @@ function ncDgFim(st){ const g0 = save.gold, D = ncDG, duo = !!(D && D.duo); wind
   setTimeout(() => { inputLocked = true; attackHeld = false; timeScale = 1;
     const its = out.map(it => `<span style="--tc:${TIERS[it.tier].css}">${itemName(it)}</span>`).join('');
     $('#resultBox').innerHTML = `<div class="vr"><h3 class="win">Masmorra concluída!</h3><p class="vr-sub">${st.name} · ${duo ? 'Dupla' : 'Solo'}</p>
-      <div class="vr-chips"><span class="vr-chip">${ncIc('brilho')} +${xp} XP</span><span class="vr-chip">+${adenaHTML(ad)}</span><span class="vr-chip" style="color:${rec ? '#86d873' : '#fff'}">${ncIc('relogio')} ${ncMMSS(tempo)}${rec ? ' · recorde!' : ' · recorde ' + ncMMSS(save.dgTime[tk])}</span></div>
+      <div class="vr-chips"><span class="vr-chip">${ncIc('brilho')} +${xp} XP</span><span class="vr-chip">+${adenaPremio(ad)}</span><span class="vr-chip" style="color:${rec ? '#86d873' : '#fff'}">${ncIc('relogio')} ${ncMMSS(tempo)}${rec ? ' · recorde!' : ' · recorde ' + ncMMSS(save.dgTime[tk])}</span></div>
       ${(() => { const R = ncDgRank(tk); return R.best ? `<p class="vr-sub">Melhor amigo: <b>${R.best.nm}</b> ${ncMMSS(R.best.t)}${R.me && R.me <= R.best.t ? ' · você está na frente!' : ''}</p>` : ''; })()}
       ${its ? `<div class="eyebrow vr-ey">Baú da masmorra</div><div class="loot">${its}</div>` : ''}
       <p class="vr-sub">Você volta para ${st.name}. O próximo mapa abre com as missões e o chefe do mapa.</p>
@@ -9907,7 +9909,7 @@ function showResult(){
     star = `<div class="vr-pity"><span>${prize}</span><div class="vr-bar"><i style="width:${Math.min(100, main.next*100)}%"></i></div><b>${pct(main.next)}</b><small>Não caiu desta vez · garantido em ${Math.max(1, CFG.pity.hard - (save.pity[st.id] || 0))} vitória(s)</small></div>`; }
   const items = extra.concat(others).map(it => vcell(itemImg(it, 'ps-bag'), '', TIERS[it.tier].css, itDet(it))).join('');
   const mats = Object.keys(runMats).filter(k => runMats[k] && MATS[k]).map(k => vcell(MAT_ICO(k), runMats[k], MATS[k].css, `<b style="color:${MATS[k].css}">${MATS[k].n}</b><small>× ${runMats[k]}</small>`)).join('');
-  const chips = `<span class="vr-chip">${ncIc('brilho')} +${xp} XP</span><span class="vr-chip">+${adenaHTML(gold)}</span>${runCoins ? `<span class="vr-chip" style="color:#ffd23a">${ncIc('coroa')} +${runCoins}</span>` : ''}`;
+  const chips = `<span class="vr-chip">${ncIc('brilho')} +${xp} XP</span><span class="vr-chip">+${adenaPremio(gold)}</span>${runCoins ? `<span class="vr-chip" style="color:#ffd23a">${ncIc('coroa')} +${runCoins}</span>` : ''}`;
   const brk = (breaks || []).length ? `<div class="vr-brk">Partes quebradas ${(breaks || []).length}/${parts || 3}: ${breaks.map(x => x.n).join(', ')}</div>` : '';
   $('#resultBox').innerHTML = `<div class="vr"><h3 class="win">Vitória!</h3>
     <p class="vr-sub">${lastResult.world ? '<b style="color:#ff4ae0">Chefe Mundial</b> · ' : ''}${st.boss} · ${wins}ª vitória · <b style="color:${DF().css}">${DF().name}</b></p>
