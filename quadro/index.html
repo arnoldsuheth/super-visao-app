@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 17:30</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 18:42</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
@@ -70,6 +70,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .op:focus-visible,.cp:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .cp{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:800 16px Manrope,sans-serif;cursor:pointer}
 .cm{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font:500 15px Manrope,sans-serif;resize:vertical;background:#fff}
+/* 12/12/2026 (revisão profunda): rótulos dos botões centralizados e com quebra equilibrada; botões com imagem limitados no PC */
+.op{display:flex;flex-direction:column;align-items:center;justify-content:center;text-wrap:balance;line-height:1.3}
+@media(min-width:700px){.ops:has(img){grid-template-columns:repeat(auto-fit,minmax(90px,280px))}}
 .txt{margin-top:10px;font:500 14px 'JetBrains Mono',monospace;background:#f2efe9;border-radius:8px;padding:10px;white-space:pre-wrap;display:none}
 </style>
 <section class="cd full" id="escolher"><h2>ESCOLHER AGORA <span id="cont"></span></h2><div id="qs"></div>
@@ -80,6 +83,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .n{min-width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px 'JetBrains Mono',monospace}
 .n.o{background:var(--or)}.it b{display:block}.it span{color:var(--mut);font-size:14px}
 .dt{min-width:64px;font:700 13px 'JetBrains Mono',monospace;color:var(--or);white-space:nowrap}
+/* 12/12/2026 (revisão profunda): coluna da data com largura fixa para os títulos começarem no mesmo ponto */
+.dt{flex:0 0 10ch;width:10ch;min-width:0;white-space:normal}
 </style>
 <section class="cd full" id="dec"><h2>DECIDIDO <span>12/12</span></h2><div class="ls">
 <div class="it"><div class="n o">✓</div><div><b>Revisão dos agentes publicada (12/12)</b><span>AI Node Lite, site do Studio, BLESSAINT, Gestão, Nine Crowns, Crown Forge, Atlas, Quadro e painel dos gerentes. 53 problemas confirmados, todos corrigidos e conferidos pelos revisores. Salvo no Drive e no GitHub.</span></div></div>
