@@ -15,7 +15,7 @@ h2{font-size:12.5px;letter-spacing:.12em;color:var(--or);margin:20px 0 8px}
 .sug{background:#fff4ea;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4}
 .sug li{margin:4px 0}.sug ul{margin:0;padding-left:18px}
 .bt{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:999px;padding:14px;font:800 15px system-ui;cursor:pointer;margin:18px 0 0;background:#1fa855;color:#fff;text-align:center}
-.volta{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9;height:34px;display:flex;align-items:center;gap:4px;padding:0 12px 0 8px;border-radius:999px;border:1px solid #ff8a2a77;background:#121316e6;color:#ff8a2a;font:800 12px system-ui;text-decoration:none}
+.volta{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9;height:44px;display:flex;align-items:center;gap:4px;padding:0 12px 0 8px;border-radius:999px;border:1px solid #ff8a2a77;background:#121316e6;color:#ff8a2a;font:800 12px system-ui;text-decoration:none}
 .erro{padding:30px 10px;text-align:center;color:var(--gr)}
 </style></head><body>
 <a class="volta" id="volta" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>SUPER VISÃO</a>
@@ -26,6 +26,11 @@ const DB='https://mgqwzaizkllkqqqbbcna.supabase.co',KEY='sb_publishable_nBJrSlD-
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const K=ls('uni-ultimo'),A=K?ls('uni-adm:'+K):null,$=s=>document.querySelector(s);
 const rpc=(f,b)=>fetch(DB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const t=await r.text();if(!r.ok){let m='';try{m=JSON.parse(t).message}catch(e){}throw Error(m||'Falha '+r.status)}return t?JSON.parse(t):null});
+// Data de início da contagem "DESDE" (começo dos anúncios do AI Node Lite). Único lugar para mudar.
+// Se o servidor mandar a data (campo "desde" no resumo), ela tem preferência.
+const INICIO_ANUNCIOS='2026-12-07';
+const pl=(n,um,varios)=>n+' '+(Number(n)===1?um:varios); // 1 venda, 2 vendas
+const ddmm=iso=>String(iso).slice(8,10)+'/'+String(iso).slice(5,7);
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'],NOMES={'reel-celular-pc':'Celular + PC','reel-estudante':'Estudante','reel-mei':'MEI','reel-familia':'Família'};
 const oi=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 const brl=v=>'R$ '+Number(v||0).toFixed(2).replace('.',',');
@@ -34,19 +39,19 @@ function sugestoes(d){const s=[],t=d.total,h=new Date().getHours();
  if(t.quero>0&&t.pix===0)s.push('As pessoas tocam em "Quero" e param antes de gerar o Pix: o ponto a melhorar é a tela de pagamento.');
  if(h>=10&&d.hoje.visitas===0)s.push('Nenhuma visita hoje até agora: confira se os anúncios estão ativos no Meta.');
  if(d.anuncios.length>1){const a=d.anuncios[0],z=d.anuncios[d.anuncios.length-1];if(a.visitas>z.visitas*1.3)s.push('O anúncio '+(NOMES[a.campanha]||a.campanha)+' traz mais visitas que o '+(NOMES[z.campanha]||z.campanha)+'.')}
- const u=d.uniformes;if(u&&u.aberto&&u.lojas_enviaram<u.lojas_total)s.push('Uniformes: faltam '+(u.lojas_total-u.lojas_enviaram)+' lojas enviar.');
+ const u=d.uniformes;if(u&&u.aberto&&u.lojas_enviaram<u.lojas_total){const f=u.lojas_total-u.lojas_enviaram;s.push('Uniformes: '+(f===1?'falta 1 loja':'faltam '+f+' lojas')+' enviar.')};
  if(!s.length)s.push('Tudo em dia. Bom trabalho hoje.');return s}
-function montar(d){const hd=d.hoje_data,dia=SEM[new Date(hd+'T12:00:00Z').getUTCDay()]+' '+hd.slice(8,10)+'/'+hd.slice(5,7);
- const g=(o,tit)=>`<h2>${tit}</h2><div class="grade"><div><b>${o.visitas}</b><small>visitas</small></div><div><b>${o.quero}</b><small>"Quero"</small></div><div><b>${o.pix}</b><small>Pix</small></div><div><b>${o.vendas}</b><small>vendas</small></div></div>`;
+function montar(d){const desde=ddmm(d.desde||INICIO_ANUNCIOS),hd=d.hoje_data,dia=SEM[new Date(hd+'T12:00:00Z').getUTCDay()]+' '+hd.slice(8,10)+'/'+hd.slice(5,7);
+ const g=(o,tit)=>`<h2>${tit}</h2><div class="grade"><div><b>${o.visitas}</b><small>${o.visitas==1?'visita':'visitas'}</small></div><div><b>${o.quero}</b><small>"Quero"</small></div><div><b>${o.pix}</b><small>Pix</small></div><div><b>${o.vendas}</b><small>${o.vendas==1?'venda':'vendas'}</small></div></div>`;
  const u=d.uniformes,sg=sugestoes(d);
  $('#app').innerHTML=`<p class="eb">SUPER VISÃO · RESUMO</p><h1>Resumo do dia</h1><p class="sub">${dia} · atualizado ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</p>
  <h2>SUGESTÃO DO DIA</h2><div class="sug"><ul>${sg.map(x=>'<li>'+x+'</li>').join('')}</ul></div>
- ${g(d.ontem,'AI NODE LITE · ONTEM')}${g(d.hoje,'AI NODE LITE · HOJE ATÉ AGORA')}${g(d.total,'DESDE 07/12')}
- <h2>ANÚNCIOS (DESDE 07/12)</h2>${d.anuncios.map(a=>`<div class="lin"><span>${NOMES[a.campanha]||a.campanha}</span><b>${a.visitas} visitas · ${a.quero} "Quero"</b></div>`).join('')}
- ${u?`<h2>UNIFORMES</h2><div class="lin"><span>${u.aberto?'Pedido aberto':'Pedido fechado'}</span><b>${u.lojas_enviaram} de ${u.lojas_total} lojas · ${u.camisas} camisas</b></div>`:''}
+ ${g(d.ontem,'AI NODE LITE · ONTEM')}${g(d.hoje,'AI NODE LITE · HOJE ATÉ AGORA')}${g(d.total,'DESDE '+desde)}
+ <h2>ANÚNCIOS (DESDE ${desde})</h2>${d.anuncios.map(a=>`<div class="lin"><span>${NOMES[a.campanha]||a.campanha}</span><b>${pl(a.visitas,'visita','visitas')} · ${a.quero} "Quero"</b></div>`).join('')}
+ ${u?`<h2>UNIFORMES</h2><div class="lin"><span>${u.aberto?'Pedido aberto':'Pedido fechado'}</span><b>${u.lojas_enviaram} de ${u.lojas_total} lojas · ${pl(u.camisas,'camisa','camisas')}</b></div>`:''}
  <button class="bt" id="zap">Mandar este resumo no WhatsApp</button>`;
  $('#zap').onclick=async()=>{const o=d.ontem,h=d.hoje,t=d.total,a=d.anuncios[0];
-  const txt=`${oi()}! Resumo de ${dia}\n\n*AI Node Lite*\nOntem: ${o.visitas} visitas · ${o.quero} "Quero" · ${o.pix} Pix · ${o.vendas} vendas\nHoje até agora: ${h.visitas} visitas · ${h.quero} "Quero"\nDesde 07/12: ${t.visitas} visitas · ${t.vendas} vendas${t.faturado?' · '+brl(t.faturado):''}`+(a?`\nMelhor anúncio: ${NOMES[a.campanha]||a.campanha} (${a.visitas} visitas)`:'')+(u?`\n\n*Uniformes*: ${u.lojas_enviaram} de ${u.lojas_total} lojas · ${u.camisas} camisas`:'')+`\n\n*Sugestão*\n- `+sg.join('\n- ');
+  const txt=`${oi()}! Resumo de ${dia}\n\n*AI Node Lite*\nOntem: ${pl(o.visitas,'visita','visitas')} · ${o.quero} "Quero" · ${o.pix} Pix · ${pl(o.vendas,'venda','vendas')}\nHoje até agora: ${pl(h.visitas,'visita','visitas')} · ${h.quero} "Quero"\nDesde ${desde}: ${pl(t.visitas,'visita','visitas')} · ${pl(t.vendas,'venda','vendas')}${t.faturado?' · '+brl(t.faturado):''}`+(a?`\nMelhor anúncio: ${NOMES[a.campanha]||a.campanha} (${pl(a.visitas,'visita','visitas')})`:'')+(u?`\n\n*Uniformes*: ${u.lojas_enviaram} de ${u.lojas_total} lojas · ${pl(u.camisas,'camisa','camisas')}`:'')+`\n\n*Sugestão*\n- `+sg.join('\n- ');
   if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
 }
 async function carregar(){if(!K||!A){$('#app').innerHTML='<p class="erro">Abra pelo botão Resumo do SUPER VISÃO. Na primeira vez, espere uns segundos na tela inicial e toque de novo.</p>';return}
