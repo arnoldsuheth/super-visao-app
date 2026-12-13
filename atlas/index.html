@@ -116,6 +116,26 @@ pre{margin:0;padding:14px;border-radius:12px;background:#0b0f0e;border:1px solid
 /* celular: botões do palco e abas com 44 px para o dedo */
 @media (max-width:899px){.palco-bar .bt,.aba,.topnav .bt,#tema,.det-top #fav,.nav-det .bt,.busca input{min-height:44px}#tema{min-width:44px}}
 
+/* 12/12/2026 (revisão profunda) */
+/* resposta certa do Teste e textos em verde-limão ficam legíveis no tema claro (usa o verde escuro do acento) */
+.quiz .bt.ok{border-color:var(--acento);color:var(--acento)}
+html[data-tema="claro"] .d-mono{color:var(--acento)}
+/* descrições inteiras (sem "…") e nome técnico inteiro */
+.item small:nth-of-type(2){display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+.tec{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+/* título e Favoritar: o botão fica sempre na mesma linha, à direita */
+.det-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.det-top #fav{white-space:nowrap}
+/* Anterior e Próximo do mesmo tamanho e dentro da coluna do conteúdo */
+.nav-det{max-width:820px;align-items:stretch}.nav-det .bt{flex:0 1 48%;max-width:48%}.nav-det .bt.prox{justify-content:flex-end;text-align:right;margin-left:auto}
+/* categorias: nome inteiro numa linha no PC ("Feedback e espera") */
+@media (min-width:900px){.catg{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}}
+/* celular: respostas do Teste com 44 px */
+@media (max-width:899px){.quiz .bt,.palco .d-ghost,.palco .d-btn{min-height:44px}}
+
+/* Trilhas: "X de Y vistos" sempre embaixo, na mesma altura nos cartões da mesma fileira */
+.trilhas>.item{align-self:stretch}.trilhas>.item .vis{margin-top:auto;padding-top:4px}
+
 /* ===== PREMIUM ===== */
 .d-if{width:100%;height:360px;border:0;border-radius:12px;background:transparent}
 .cat.prem,.item.prem{border-color:transparent;background:linear-gradient(var(--sup),var(--sup)) padding-box,linear-gradient(120deg,var(--lima),var(--ciano),var(--violeta)) border-box;border:1px solid transparent}
@@ -275,21 +295,23 @@ function formata(ex){let c=ex.replace(/^`|`$/g,'').replace(/`\s*—\s*/g,'\n// '
 function progresso(){const n=Object.keys(visto).length;document.getElementById('prog').innerHTML=`<b>${n}</b> de ${TODOS.length} vistos`}
 function lado(atual){document.getElementById('lado').innerHTML=`<h4>Categorias</h4>`+ABAS.map(a=>`<a class="bt ${atual===a.nome?'on':''}" href="#/cat/${slug(a.nome)}">${esc(a.nome)}<small>${a.itens.filter(i=>visto[i.n]).length}/${a.itens.length}</small></a>`).join('')+`<h4>Trilhas</h4>`+TRILHAS.map((t,i)=>`<a class="bt" href="#/trilha/${i}">${esc(t[0])}</a>`).join('')}
 function cartao(i){return `<a class="item${i.premium?' prem':''}" href="#/efeito/${i.n}">${i.premium?'<span class="selo">PREMIUM</span>':`<small>${esc(i.aba)}</small>`}<b>${esc(i.nome)}</b><small>${esc(i.tec.replace(/`/g,'').replace(/[.]$/,''))}</small>${visto[i.n]?`<span class="vis">${aprendi[i.n]?'✓ aprendido':'● visto'}</span>`:''}</a>`}
-function explorar(q){lado();const dest=POR[65];
- const lista=q?TODOS.filter(i=>(i.nome+' '+i.tec+' '+i.simples).toLowerCase().includes(q.toLowerCase())):null;
+function explorar(q){lado();
  return `<div class="hero"><h1>Aprenda vendo acontecer</h1><p>Toque num efeito, experimente e veja o código.</p></div>
  <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Buscar: parallax, botão, carregando…" value="${esc(q||'')}" aria-label="Buscar efeito"></label>
  <p class="rotulo">Categorias</p><div class="catg">${ABAS.map(a=>`<a class="cat${a===ESPECIAIS?' prem':''}" href="#/cat/${slug(a.nome)}"><b>${esc(a.nome)}</b><small>${a.itens.filter(i=>visto[i.n]).length} de ${a.itens.length}</small></a>`).join('')}</div>
- ${lista?`<p class="rotulo">${lista.length} resultado(s)</p><div class="grade">${lista.map(cartao).join('')||'<p class="vazio">Nada encontrado. Tente outra palavra.</p>'}</div>`:
+ <div id="res">${resultados(q)}</div>`}
+// lista da busca (ou destaques quando a busca está vazia); a busca troca só este pedaço, nunca o campo
+function resultados(q){const lista=q?TODOS.filter(i=>(i.nome+' '+i.tec+' '+i.simples).toLowerCase().includes(q.toLowerCase())):null;
+ return lista?`<p class="rotulo">${lista.length} ${lista.length===1?'resultado':'resultados'}</p><div class="grade">${lista.map(cartao).join('')||'<p class="vazio">Nada encontrado. Tente outra palavra.</p>'}</div>`:
  `<p class="rotulo">Em destaque</p><div class="grade">${[71,73,72,75].map(n=>cartao(POR[n])).join('')}</div>
- <p class="rotulo">Trilha para começar</p><div class="trilhas">${trilhaCard(0)}${trilhaCard(4)}</div>`}`}
+ <p class="rotulo">Trilha para começar</p><div class="trilhas">${trilhaCard(0)}${trilhaCard(4)}</div>`}
 function trilhaCard(i){const t=TRILHAS[i],f=t[2].filter(n=>visto[n]).length;return `<a class="item" href="#/trilha/${i}"><small>Trilha · ${t[2].length} efeitos</small><b>${esc(t[0])}</b><small>${esc(t[1])}</small><span class="vis">${f} de ${t[2].length} vistos</span></a>`}
 function categoria(nome){const a=ABAS.find(x=>slug(x.nome)===nome)||ABAS[0];lado(a.nome);return `<span class="eyebrow">Categoria</span><h2 style="margin:8px 0 4px;font-size:30px">${esc(a.nome)}</h2><p style="color:var(--sub);margin:0">${a.itens.length} efeitos. Toque em um para experimentar.</p><div class="grade">${a.itens.map(cartao).join('')}</div>`}
 function trilhas(){lado();return `<span class="eyebrow">Trilhas</span><h2 style="margin:8px 0 4px;font-size:30px">Aprenda em sequência</h2><p style="color:var(--sub);margin:0">Cada trilha junta poucos efeitos com um objetivo.</p><div class="trilhas" style="margin-top:16px">${TRILHAS.map((t,i)=>trilhaCard(i)).join('')}</div>`}
 function trilha(k){const t=TRILHAS[k]||TRILHAS[0];lado();return `<span class="eyebrow">Trilha</span><h2 style="margin:8px 0 4px;font-size:30px">${esc(t[0])}</h2><p style="color:var(--sub);margin:0">${esc(t[1])}</p><div class="grade">${t[2].map((n,j)=>cartao(POR[n]).replace('<small>',`<small>${j+1}. `)).join('')}</div>`}
 function caderno(){lado();const F2=TODOS.filter(i=>fav[i.n]),A=TODOS.filter(i=>aprendi[i.n]);return `<span class="eyebrow">Meu caderno</span><h2 style="margin:8px 0 4px;font-size:30px">O que você guardou</h2><p style="color:var(--sub);margin:0">Fica salvo só neste aparelho, sem conta.</p>
  <p class="rotulo">Favoritos (${F2.length})</p><div class="grade">${F2.map(cartao).join('')||'<p class="vazio">Toque em ☆ Favoritar num efeito para guardar aqui.</p>'}</div>
- <p class="rotulo">Palavras aprendidas (${A.length})</p><div class="grade">${A.map(i=>`<a class="item" href="#/efeito/${i.n}"><b>${esc(i.nome)}</b><small>${esc(i.tec)}</small></a>`).join('')||'<p class="vazio">Acerte o teste no fim de um efeito para ele entrar aqui.</p>'}</div>`}
+ <p class="rotulo">Palavras aprendidas (${A.length})</p><div class="grade">${A.map(i=>`<a class="item" href="#/efeito/${i.n}"><b>${esc(i.nome)}</b><small>${esc(i.tec.replace(/`/g,'').replace(/[.]$/,''))}</small></a>`).join('')||'<p class="vazio">Acerte o teste no fim de um efeito para ele entrar aqui.</p>'}</div>`}
 function detalhe(n){const i=POR[n]||TODOS[0];visto[i.n]=1;LS.set('visto',visto);lado(i.aba);
  const idx=TODOS.indexOf(i),ant=TODOS[idx-1],prox=TODOS[idx+1];
  const op=[i,...TODOS.filter(x=>x!==i).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
@@ -305,7 +327,7 @@ function detalhe(n){const i=POR[n]||TODOS[0];visto[i.n]=1;LS.set('visto',visto);
  <div class="caixa painel" data-p="cod" hidden><div class="codigo-top"><span class="tag">${usaJs?'CSS + JavaScript':'Só CSS'}</span><button class="bt borda" id="copiar">Copiar</button></div><pre id="cod">${realce(formata(i.ex))}</pre><p class="cv">Ajuste atual: <span id="cv">--dur: 0.6s; --forca: 1;</span></p></div>
  <div class="caixa painel quiz" data-p="tst" hidden><p style="margin:0 0 4px">Qual é o nome técnico deste efeito?</p>${op.map(o=>`<button class="bt" data-q="${o.n===i.n?1:0}">${esc(o.tec.replace(/`/g,'').replace(/[.]$/,''))}</button>`).join('')}<p id="qr" style="margin:8px 0 0;min-height:20px"></p></div>
  </div>
- <div class="nav-det">${ant?`<a class="bt" href="#/efeito/${ant.n}">← ${esc(ant.nome)}</a>`:'<span></span>'}${prox?`<a class="bt" href="#/efeito/${prox.n}">${esc(prox.nome)} →</a>`:''}</div>`}
+ <div class="nav-det">${ant?`<a class="bt" href="#/efeito/${ant.n}">← ${esc(ant.nome)}</a>`:'<span></span>'}${prox?`<a class="bt prox" href="#/efeito/${prox.n}">${esc(prox.nome)} →</a>`:''}</div>`}
 function montaDemo(n){const p=document.getElementById('palco');if(!p)return;const d=DEMOS[n]?DEMOS[n]():'<p>Demonstração em breve</p>';const [h,fn]=Array.isArray(d)?d:[d];p.innerHTML=h;if(fn)try{fn(p)}catch(e){console.warn(e)}}
 function ligaDetalhe(n){montaDemo(n);const p=document.getElementById('palco'),$=id=>document.getElementById(id);
  $('exp').onclick=()=>montaDemo(n);
@@ -320,7 +342,7 @@ function ligaDetalhe(n){montaDemo(n);const p=document.getElementById('palco'),$=
 function rota(){const h=location.hash.slice(2),[a,b]=h.split('/');const v=document.getElementById('vista');
  document.querySelectorAll('.topnav .bt').forEach(x=>x.classList.toggle('on',x.dataset.sec===(a==='caderno'?'caderno':a==='trilhas'||a==='trilha'?'trilhas':'explorar')));
  v.innerHTML=a==='efeito'?detalhe(+b):a==='cat'?categoria(b):a==='trilhas'?trilhas():a==='trilha'?trilha(+b):a==='caderno'?caderno():explorar();
- if(a==='efeito')ligaDetalhe(+b);const q=document.getElementById('q');if(q)q.oninput=()=>{const val=q.value;v.innerHTML=explorar(val);const q2=document.getElementById('q');q2.focus();q2.setSelectionRange(val.length,val.length);q2.oninput=q.oninput};
+ if(a==='efeito')ligaDetalhe(+b);const q=document.getElementById('q');if(q)q.oninput=()=>{document.getElementById('res').innerHTML=resultados(q.value.trim())};
  progresso();scrollTo(0,0);encaixa()}
 function encaixa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const els=document.querySelectorAll('#vista .hero,#vista .rotulo,#vista .cat,#vista .item,#vista .caixa,#vista .abas,#vista .det-top,#vista .nav-det,#vista h2');els.forEach((el,k)=>{el.style.setProperty('--k',Math.min(k,14));el.classList.remove('fx-in');void el.offsetWidth;el.classList.add('fx-in')})}
 addEventListener('hashchange',rota);rota();

@@ -29,7 +29,7 @@ function juntarS(loc,rem){const rNovo=(rem._t||0)>(loc._t||0);const m=juntar(loc
  if(m.copa&&loc.copa&&rem.copa){m.copa.tit=[...new Set([...(loc.copa.tit||[]),...(rem.copa.tit||[])])];m.copa.fundos=[...new Set([...(loc.copa.fundos||[]),...(rem.copa.fundos||[])])]}
  m._t=Math.max(loc._t||0,rem._t||0);return m}
 let estado='off',ocupado=false,timer=0,timerL=0;
-function chip(){const c=document.getElementById('nvChip');if(!c)return;const tx={off:'☁️ Conectar à nuvem',ok:'☁️ Sincronizado',sync:'☁️ Sincronizando…',erro:'⚠️ Nuvem com erro'}[estado];c.textContent=tx;c.classList.toggle('ok',estado==='ok')}
+function chip(){const c=document.getElementById('nvChip');if(!c)return;const ic=k=>typeof J==='function'?J(k)+' ':'';const tx={off:ic('cloud')+'Conectar à nuvem',ok:ic('cloud')+'Sincronizado',sync:ic('cloud')+'Sincronizando…',erro:ic('warn')+'Nuvem com erro'}[estado];c.innerHTML=tx;c.classList.toggle('ok',estado==='ok')}
 function redesenhar(){try{localStorage.setItem('insight_v1',JSON.stringify(S))}catch{};try{aplicarTema()}catch{};try{montarStories();montarFeed()}catch{};try{window.montarSide&&montarSide()}catch{};try{ir(telaAtual,telaAtual==='pf'?'me':undefined)}catch{}}
 async function puxar(){if(!token())return;estado='sync';chip();
  try{const rem=await ler(ARQ);if(rem){const m=juntarS(S,rem);const antes=JSON.stringify(S);S=m;if(JSON.stringify(S)!==antes)redesenhar()}
@@ -44,7 +44,7 @@ window.aoSalvarLogos=()=>{if(!token())return;clearTimeout(timerL);timerL=setTime
 document.addEventListener('visibilitychange',()=>{if(!token())return;if(document.visibilityState==='hidden'){clearTimeout(timer);empurrar(true)}else puxar()});
 // ---- conectar com a senha do SUPER VISÃO ----
 async function conectar(){const m=$('#modal'),sh=m.querySelector('.sheet');
- sh.innerHTML=`<h4>☁️ Salvar na nuvem</h4><p style="font-size:14px;color:var(--mu);margin:4px 0 12px">Use a <b>mesma senha do SUPER VISÃO</b>. Seu progresso, missões, Copa e logos ficam iguais no celular e no computador.</p>
+ sh.innerHTML=`<h4>${typeof J==='function'?J('cloud'):''} Salvar na nuvem</h4><p style="font-size:14px;color:var(--mu);margin:4px 0 12px">Use a <b>mesma senha do SUPER VISÃO</b>. Seu progresso, missões, Copa e logos ficam iguais no celular e no computador.</p>
  <input id="nvPw" type="password" placeholder="Senha do SUPER VISÃO" autocomplete="current-password" style="width:100%;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid var(--ln);background:var(--bg);color:var(--tx)">
  <p id="nvErr" style="color:#e0473a;font-size:13px;min-height:18px;margin-top:6px"></p><div class="row"><button id="nvCa">Agora não</button><button class="gr" id="nvOk">Conectar</button></div>`;
  m.classList.add('on');$('#nvPw').focus();$('#nvCa').onclick=()=>m.classList.remove('on');
@@ -54,12 +54,12 @@ async function conectar(){const m=$('#modal'),sh=m.querySelector('.sheet');
    const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(cf.salt),iterations:cf.iter||250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(cf.box.iv)},k,unb64(cf.box.ct));const {token:t}=JSON.parse(td.decode(pt));
-   localStorage.setItem(K_TOKEN,JSON.stringify({token:t}));m.classList.remove('on');toast('Conectado à nuvem ☁️');await puxar();await empurrarLogos()}
+   localStorage.setItem(K_TOKEN,JSON.stringify({token:t}));m.classList.remove('on');toast('Conectado à nuvem');await puxar();await empurrarLogos()}
   catch(e){$('#nvOk').textContent='Conectar';$('#nvErr').textContent=e.message==='sem cofre'?'Não achei o cofre do SUPER VISÃO.':'Senha incorreta. Tente de novo.'}};
  $('#nvOk').onclick=ir2;$('#nvPw').onkeydown=e=>{if(e.key==='Enter')ir2()}}
 // ---- botão de status (perfil e coluna do computador) ----
 const st=document.createElement('style');st.textContent=`#nvChip{display:block;margin:8px 16px 0;width:calc(100% - 32px);border:1.5px dashed var(--ln);background:var(--chip);color:var(--tx);border-radius:12px;padding:10px;font:800 13.5px inherit;font-family:inherit;cursor:pointer}#nvChip.ok{border-style:solid;opacity:.8}`;document.head.appendChild(st);
-function porChip(){if(document.getElementById('nvChip'))return;const alvo=document.getElementById('pfRetro');if(!alvo)return;const b=document.createElement('button');b.id='nvChip';b.onclick=()=>token()&&estado!=='erro'?puxar().then(()=>toast(estado==='ok'?'Tudo sincronizado ☁️':'Não consegui sincronizar')):conectar();alvo.after(b);chip()}
+function porChip(){if(document.getElementById('nvChip'))return;const alvo=document.getElementById('pfRetro');if(!alvo)return;const b=document.createElement('button');b.id='nvChip';b.onclick=()=>token()&&estado!=='erro'?puxar().then(()=>toast(estado==='ok'?'Tudo sincronizado':'Não consegui sincronizar')):conectar();alvo.after(b);chip()}
 new MutationObserver(porChip).observe(document.body,{childList:true,subtree:true});
 window.conectarNuvem=conectar;
 // começa: se o SUPER VISÃO já está aberto neste aparelho, usa a mesma chave sem pedir nada

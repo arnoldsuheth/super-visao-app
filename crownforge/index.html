@@ -52,6 +52,8 @@ nav button{flex:none;display:inline-flex;align-items:center;gap:6px}
 .ic{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ic.ic-f{fill:currentColor}
 /* vitrine: a linha "Missão X" fica sempre embaixo, mesmo quando o nome quebra em 2 linhas */
+/* 12/12/2026 (revisão profunda): no celular a legenda da vitrine fica sempre em 2 linhas (nome em cima, missão embaixo) */
+.vi figcaption{flex-direction:column;align-items:flex-start;gap:2px}
 @media(min-width:600px){.vi{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.vi figcaption{display:contents}.vi figcaption b{padding:10px 12px 4px}.vi figcaption span{padding:0 12px 10px;font-size:12px}}
 button{font:inherit;font-weight:800;min-height:44px;padding:9px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
 button:hover:not(:disabled){border-color:var(--ice);box-shadow:0 0 18px #3ad8ff44}
@@ -85,6 +87,8 @@ kbd{font:800 14px Nunito,sans-serif;background:#081624;border:1px solid #2a5a80;
 .lv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
 .lv .x{font-size:13px;font-weight:800;color:var(--soft)}
 .lv h3{font-size:18px;margin:4px 0}
+/* 12/12/2026 (revisão profunda): títulos da carreira com a mesma altura em todos os cartões */
+@media(min-width:700px){.lv h3{min-height:2.4em;line-height:1.2}}
 .lv p{margin:0;font-size:15px;color:#c3dbea}
 .lv.on{border-color:var(--ice);box-shadow:0 0 24px #3ad8ff33}
 .lv.now::after{content:"Você está aqui";position:absolute;right:12px;top:12px;font-size:12px;font-weight:800;background:var(--ice);color:#04121f;border-radius:6px;padding:2px 8px}
@@ -101,6 +105,7 @@ kbd{font:800 14px Nunito,sans-serif;background:#081624;border:1px solid #2a5a80;
 .steps{list-style:none;padding:0;margin:0 0 18px;counter-reset:s}
 .steps label{display:flex;gap:12px;align-items:flex-start;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .steps input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--ice)}
+.nw{white-space:nowrap}
 .bt{display:inline-block;background:#ffb43a1f;border:1px solid #ffb43a99;color:#ffd98a;border-radius:8px;padding:1px 9px;margin:1px 2px;font-weight:700;white-space:nowrap}
 .sc{flex:1}.sh{display:block;font-size:1.12em;margin-bottom:5px;color:#fff}.sl{margin:0;padding-left:20px}.sl li{margin:4px 0;line-height:1.5}
 .steps input:checked+.sc{color:var(--soft);text-decoration:line-through;text-decoration-color:#3ad8ff88}
@@ -123,6 +128,8 @@ a{color:var(--ice);font-weight:800}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .lpg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .lpc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lpc figcaption{flex-direction:column;gap:0;padding:8px 10px}
+/* 12/12/2026 (revisão profunda): "O truque" e o sinal ficam na mesma linha no celular */
+@media(max-width:420px){.lpc figcaption{padding:8px 6px}.lpc figcaption b{font-size:.92em}}
 .vit{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 figure{margin:0;background:radial-gradient(closest-side,#123a5c,#0b1d2f);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .3s,border-color .3s}
 figure:hover{transform:translateY(-4px);border-color:var(--ice)}
@@ -270,7 +277,7 @@ footer{color:var(--soft);font-size:14px;text-align:center}
     <div class="rv"><p style="font-size:18px;margin-top:0">Todo modelo 3D é feito de <b>polígonos</b>: pecinhas planas, quase sempre triângulos, encaixadas como um mosaico. <b>Low-poly</b> quer dizer "poucos polígonos", para o jogo rodar leve no celular e no navegador.</p>
     <p>Só que poucos polígonos com cara de bloco fica feio. O herói do Nine Crowns tem cerca de 7 mil triângulos e parece lisinho por causa de 3 truques de profissional:</p>
     <ol style="padding-left:20px"><li><b>Shading Smooth</b>: no painel Elemento, a superfície fica lisa e as quinas somem.</li><li><b>Formas redondas</b>: Esfera e Cilindro de 12 a 16 lados já nascem arredondados.</li><li><b>Proporção chibi</b>: cabeça grande, formas cheias e cores fortes.</li></ol></div>
-    <div class="lpc rv" style="--d:.1s"><figure><img id="lpHi" alt="Esfera lisa com milhares de polígonos"><figcaption><b>Pesada</b><span>6 mil triângulos</span></figcaption></figure><figure><img id="lpLo" alt="Esfera com 80 triângulos facetada"><figcaption><b>Facetada</b><span>80 triângulos</span></figcaption></figure><figure><img id="lpSm" alt="Esfera com 320 triângulos e Shade Smooth, quase lisa"><figcaption><b>O truque ✓</b><span>320 + Shade Smooth</span></figcaption></figure></div>
+    <div class="lpc rv" style="--d:.1s"><figure><img id="lpHi" alt="Esfera lisa com milhares de polígonos"><figcaption><b>Pesada</b><span>6 mil triângulos</span></figcaption></figure><figure><img id="lpLo" alt="Esfera com 80 triângulos facetada"><figcaption><b>Facetada</b><span>80 triângulos</span></figcaption></figure><figure><img id="lpSm" alt="Esfera com 320 triângulos e Shade Smooth, quase lisa"><figcaption><b style="white-space:nowrap">O truque ✓</b><span>320 + Shade Smooth</span></figcaption></figure></div>
   </div>
   <div class="panel rv" style="margin-top:24px"><h3>Padrão Nine Crowns: o teste de qualidade</h3>
   <p class="meta" style="margin-top:0">Um modelo só entra no jogo se passar nos 5 itens. É assim que estúdios de verdade aprovam a arte.</p>
@@ -323,7 +330,8 @@ footer{color:var(--soft);font-size:14px;text-align:center}
 <script>
 {
 const $=id=>document.getElementById(id);
-const K=s=>s.replace(/\[([^\]]+)\]/g,'<kbd>$1</kbd>').replace(/«([^»]+)»/g,'<b class="bt">$1</b>');
+// etiqueta e a pontuação logo depois ficam juntas (o ponto não cai sozinho na linha de baixo)
+const K=s=>s.replace(/\[([^\]]+)\]([.,;:!?)]+)/g,'<span class="nw"><kbd>$1</kbd>$2</span>').replace(/\[([^\]]+)\]/g,'<kbd>$1</kbd>').replace(/«([^»]+)»([.,;:!?)]+)/g,'<span class="nw"><b class="bt">$1</b>$2</span>').replace(/«([^»]+)»/g,'<b class="bt">$1</b>');
 const SF=s=>{const p=s.split('|');return '<span class="sc"><b class="sh">'+K(p[0])+'</b>'+(p.length>1?'<ul class="sl">'+p.slice(1).map(x=>'<li>'+K(x)+'</li>').join('')+'</ul>':'')+'</span>'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const REALMS=[
@@ -411,7 +419,7 @@ function mission(){
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${i===4?'<button data-goto="molde">Ver o molde 3D</button>':''}${i>0?'<button data-nav="-1">← Anterior</button>':''}${i<M.length-1?'<button data-nav="1">Próxima →</button>':''}</div>`;
 }
 function priBox(){const pend=M.map((m,i)=>[m,i]).filter(([m,i])=>m.pri&&!st.done[i]);const el=$('priBox');if(!el)return;
- el.innerHTML=pend.length?`<div class="pribox" role="status"><b>${ICS.pin} Aviso do seu pai · PRIORIDADE</b><p>Faça as montarias do Nine Crowns: ${(n=>n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])(pend.map(([m])=>m.t.replace('Montaria: ','')))}. Elas vão direto para o jogo!</p><button class="go" data-m="${pend[0][1]}">Começar: ${pend[0][0].t}</button></div>`:''}
+ el.innerHTML=pend.length?`<div class="pribox" role="status"><b>${ICS.pin} Aviso do seu pai · PRIORIDADE</b><p>Faça as montarias do Nine Crowns: ${(n=>n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])(pend.map(([m])=>m.t.replace('Montaria: ','')))}. Elas vão direto para o jogo!</p><button class="go" data-m="${pend[0][1]}">Começar ${pend[0][0].t.replace('Montaria: ','').replace(/^a /,'pela ').replace(/^o /,'pelo ')}</button></div>`:''}
 function render(fx){head(fx);map();mission();priBox()}
 function tables(){
  $('specT').innerHTML=SPEC.map(r=>`<tr><td>${r[0]}</td><td>${K(r[1])}</td><td class="n">${r[2]}</td></tr>`).join('');
