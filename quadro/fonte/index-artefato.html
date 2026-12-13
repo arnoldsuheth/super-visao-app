@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 22:10</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 22:13</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
@@ -152,6 +152,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 <script>
 {
 const Q=[
+ {id:'bls-lilas',t:'BLESSAINT: fotos das camisetas Lilás',s:'No site, Freedom Lilás e Logo Lilás aparecem com camiseta azul (foto abaixo). Quem compra pode achar que vai receber azul.',o:[['refazer','Refazer as fotos em lilás (você me mostra antes)','img/bls-lilas.jpg'],['nome','A cor é essa mesmo: trocar o nome para Azul'],['manter','Deixar como está']]},
+ {id:'bls-redes',t:'BLESSAINT: links do TikTok e do Facebook',s:'No rodapé de todas as páginas e na página Contato, os botões TikTok e Facebook não abrem nada (o link está vazio).',o:[['tirar','Tirar esses dois botões por enquanto'],['link','Tenho os links (escreva no comentário)']]},
+ {id:'bls-preco',t:'BLESSAINT: preço da camiseta',s:'No site todas custam R$ 109,90. No BLESSAINT Business antigo (o feito em Next.js) está: normal R$ 129,90 e pré-venda R$ 109,90.',o:[['site','O certo é R$ 109,90 para tudo'],['pre','109,90 é pré-venda: mostrar no site que depois vai para 129,90'],['outro','Outro preço (escreva no comentário)']]},
+ {id:'bls-next',t:'BLESSAINT Business: existem 2 versões',s:'A que você usa é a do site (pasta business, atualizada hoje). Existe outra mais antiga, feita em Next.js, parada desde 26/11 e com vários erros no celular. Arquivar quer dizer guardar no Drive e no GitHub como antiga, sem apagar nada.',o:[['arquivar','Arquivar a antiga e ficar só com a atual'],['corrigir','Corrigir a antiga também']]},
  {id:'soldado-ok',t:'Soldado: correções da revisão profunda',s:'Segurança: só as páginas do próprio Soldado falam com ele (antes qualquer site lia seu registro). Confirmação: qualquer não cancela; reiniciar, desligar, publicar e limpar só com sim claro. Sobe o som não vira mais publicar. Saudação não repete, botão Fechar fecha. Visual: abertura sem o busto cobrir o texto, notas sem o ombro por cima, painel com acentos e nomes em português. Depois de aprovar, eu troco os 7 arquivos na pasta do Drive (guardo o original) e você testa no PC.',o:[['aprova','Aprovado, pode trocar no PC','img/soldado-resumo.jpg'],['mudar','Quero mudar algo (escreva no comentário)']]},
  {id:'soldado-preco',t:'Soldado: preço usado na trava de gasto',s:'Estava 0,10 e 0,50 dólar por milhão (parece barato demais). O construtor pôs 1 e 5 (mais seguro), mas aí o gasto do mês sobe 10 vezes mais rápido e o teto de 4,50 dólares chega cedo (hoje está em 3,91). O certo é conferir o preço do modelo no Console da Anthropic.',o:[['seguro','Deixar 1 e 5 até eu conferir'],['antigo','Voltar 0,10 e 0,50 até eu conferir'],['conferi','Já conferi (escreva o preço no comentário)']]},
  {id:'life-nome',t:'Formulário do Studio: Life Trial ou Life Trail?',s:'O formulário das clientes escreve Life Trial (trial quer dizer teste) em 13 lugares, inclusive na mensagem do WhatsApp. No resto (apps, Gestão, menu do PWS) o nome é Life Trail (trilha da vida).',o:[['trail','Trocar tudo para Life Trail'],['trial','Deixar Life Trial no formulário, é de propósito']]},
