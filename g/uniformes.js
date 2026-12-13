@@ -7,7 +7,9 @@ const E=window.__eq;if(!E)return;const $=E.$,rpc=E.rpc,aviso=E.aviso,CFG=E.CFG;
 const TAM=['PP','P','M','G','GG','XG'],CARGOS=['Vendedor(a)','Gerente','Caixa','Panfleteiro(a)','Freelancer'];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=document.createElement('style');css.textContent=`
-.seg{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}.seg button{font-size:12.5px!important;padding:10px 3px!important}
+.seg{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}.seg button{font-size:12.5px!important;padding:10px 3px!important;white-space:nowrap!important}
+/* 12/12/2026: no celular as 4 abas ficam em 2 linhas de 2, ícone e nome lado a lado, todas com o nome em 1 linha */
+@media(max-width:520px){.seg{grid-template-columns:1fr 1fr!important}.seg button{flex-direction:row!important;gap:7px!important;font-size:14.5px!important;min-height:48px;padding:10px 8px!important}}
 .uni-topo{background:#fff6ec;border:1.5px solid #ffcf9e;color:#3a2a14;border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:14px;line-height:1.35}
 .uni-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
 .uni-hd b{font-size:12.5px;opacity:.6;letter-spacing:.08em}
@@ -15,9 +17,8 @@ const css=document.createElement('style');css.textContent=`
 .uni-x{border:0;background:none;color:inherit;opacity:.55;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
 .uni-nome{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .uni-l{font-size:11.5px;font-weight:800;letter-spacing:.08em;opacity:.6;margin:12px 0 6px;text-transform:uppercase}
-.uni-c{display:flex;flex-wrap:wrap;gap:6px}
-.uni-c button{min-width:44px;border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:8px 11px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
-.uni-c button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+/* 12/12/2026: cargo e camisa usam os mesmos botões cromados (.chips) do resto do painel, com 44 px */
+.uni-c button{min-width:44px;min-height:44px}
 .uni-mais{width:100%;border:2px dashed var(--ac);background:transparent;color:var(--ac);border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:16px;margin:0 0 12px;cursor:pointer}
 .uni-info{text-align:center;font-size:13px;opacity:.7;margin:8px 0 0}`;
 document.head.appendChild(css);
@@ -40,8 +41,8 @@ function desenhar(){
  f.innerHTML=`<div class="uni-topo"><b>Pedido de uniforme · ${esc(ped.titulo)}${ped.prazo?' · prazo '+prazoTx(ped.prazo):''}</b><br>${ped.aberto?'Escreva o nome, marque o cargo e o tamanho da camisa. Toque em + para adicionar mais pessoas.':'Este pedido já foi fechado pelo supervisor.'}</div>`+
  lista.map((p,i)=>`<div class="card" data-i="${i}"><div class="uni-hd"><b>PESSOA ${i+1}</b>${p.nome.trim().length>1&&p.tamanho?'<span class="uni-ok">✓ pronto</span>':''}${lista.length>1&&ped.aberto?'<button type="button" class="uni-x" data-tira="'+i+'">Tirar</button>':''}</div>
  <input class="uni-nome" data-nome="${i}" maxlength="60" placeholder="Nome" autocapitalize="words" value="${esc(p.nome)}"${ped.aberto?'':' disabled'}>
- <div class="uni-l">Cargo</div><div class="uni-c">${CARGOS.map(c=>`<button type="button" data-cargo="${i}" data-v="${c}" class="${p.cargo===c?'on':''}">${c}</button>`).join('')}</div>
- <div class="uni-l">Camisa</div><div class="uni-c">${TAM.map(t=>`<button type="button" data-tam="${i}" data-v="${t}" class="${p.tamanho===t?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
+ <div class="uni-l">Cargo</div><div class="uni-c chips">${CARGOS.map(c=>`<button type="button" data-cargo="${i}" data-v="${c}" class="${p.cargo===c?'on':''}">${c}</button>`).join('')}</div>
+ <div class="uni-l">Camisa</div><div class="uni-c chips">${TAM.map(t=>`<button type="button" data-tam="${i}" data-v="${t}" class="${p.tamanho===t?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
  (ped.aberto?`<button type="button" class="uni-mais" id="uniMais">+ Adicionar pessoa</button><button class="enviar" type="submit">Enviar tamanhos (${prontos} ${prontos===1?'pessoa':'pessoas'})</button>`:'')+
  (ped.atualizado?`<p class="uni-info">Último envio desta loja: ${dm(ped.atualizado.slice(0,10))} às ${new Date(ped.atualizado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. Se enviar de novo, substitui o anterior.</p>`:'');
 }
