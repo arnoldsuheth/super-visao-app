@@ -47,6 +47,11 @@
    "status": "ativo"
   },
   {
+   "id": "lab",
+   "nome": "Evolution Lab",
+   "status": "ativo"
+  },
+  {
    "id": "cf",
    "nome": "Crown Forge (Davi)",
    "status": "ativo"
@@ -89,7 +94,8 @@
       "cf",
       "em",
       "qt",
-      "qd"
+      "qd",
+      "lab"
      ]
     },
     {
@@ -109,13 +115,14 @@
       "cf",
       "em",
       "qt",
-      "qd"
+      "qd",
+      "lab"
      ]
     }
    ]
   },
   {
-   "nome": "Agentes: fazem e revisam",
+   "nome": "Agentes: fazem e revisam (os 5 primeiros em todos os projetos)",
    "cor": "#ff7a1a",
    "membros": [
     {
@@ -128,11 +135,15 @@
       "gest",
       "lt",
       "bs",
+      "nc",
       "sd",
       "ins",
       "site",
+      "lab",
       "cf",
-      "nc"
+      "em",
+      "qt",
+      "qd"
      ]
     },
     {
@@ -145,10 +156,15 @@
       "gest",
       "lt",
       "bs",
+      "nc",
       "sd",
       "ins",
       "site",
-      "cf"
+      "lab",
+      "cf",
+      "em",
+      "qt",
+      "qd"
      ]
     },
     {
@@ -161,10 +177,15 @@
       "gest",
       "lt",
       "bs",
+      "nc",
       "sd",
       "ins",
       "site",
-      "cf"
+      "lab",
+      "cf",
+      "em",
+      "qt",
+      "qd"
      ]
     },
     {
@@ -177,20 +198,36 @@
       "gest",
       "lt",
       "bs",
+      "nc",
       "sd",
       "ins",
       "site",
-      "cf"
+      "lab",
+      "cf",
+      "em",
+      "qt",
+      "qd"
      ]
     },
     {
      "nome": "Designer de Opções",
-     "faz": "Imagens de opções para você aprovar",
+     "faz": "Imagens de opções para você aprovar qualquer visual",
      "quando": "antes de mudar visual",
      "projetos": [
-      "qd",
+      "sv",
+      "lite",
+      "gest",
+      "lt",
+      "bs",
       "nc",
-      "sv"
+      "sd",
+      "ins",
+      "site",
+      "lab",
+      "cf",
+      "em",
+      "qt",
+      "qd"
      ]
     },
     {
@@ -312,7 +349,8 @@
       "cf",
       "em",
       "qt",
-      "qd"
+      "qd",
+      "lab"
      ]
     },
     {
