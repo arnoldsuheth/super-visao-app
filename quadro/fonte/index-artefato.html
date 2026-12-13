@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 22:06</p></header>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 22:10</p></header>
 <nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
@@ -74,6 +74,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .op{display:flex;flex-direction:column;align-items:center;justify-content:center;text-wrap:balance;line-height:1.3}
 /* fileiras com imagem ocupam a largura toda, como as outras; a imagem fica limitada dentro do botão */
 @media(min-width:700px){.ops:has(img){grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.op img{max-width:280px;margin-left:auto;margin-right:auto}}
+/* 12/12/2026: toque na imagem abre ela grande; toque de novo amplia mais */
+.op img{cursor:zoom-in}.dica{display:block;font:600 12px Manrope,sans-serif;color:var(--or);margin:-2px 0 6px}
+#zb{position:fixed;inset:0;z-index:999;background:#fff;overflow:auto;display:none;-webkit-overflow-scrolling:touch}#zb.on{display:block}
+#zb img{display:block;width:100%;max-width:none}#zb.mais img{width:260%}
+#zbx{position:fixed;top:10px;right:10px;z-index:1000;display:none;min-width:48px;min-height:48px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;font:800 15px Manrope,sans-serif;color:var(--ink);padding:0 14px}#zbx.on{display:block}
 .txt{margin-top:10px;font:500 14px 'JetBrains Mono',monospace;background:#f2efe9;border-radius:8px;padding:10px;white-space:pre-wrap;display:none}
 </style>
 <section class="cd full" id="escolher"><h2>ESCOLHER AGORA <span id="cont"></span></h2><div id="qs"></div>
@@ -158,9 +163,13 @@ const $=id=>document.getElementById(id);
 let R={},M={};try{R=JSON.parse(localStorage.getItem('quadro_resp')||'{}');M=JSON.parse(localStorage.getItem('quadro_com')||'{}')}catch(e){}
 $('qs').addEventListener('input',e=>{const t=e.target.closest('.cm');if(!t)return;M[t.dataset.q]=t.value;try{localStorage.setItem('quadro_com',JSON.stringify(M))}catch(x){}});
 function desenha(){
- $('qs').innerHTML=Q.map((q,k)=>`<div class="q"><b>${k+1}. ${q.t}</b><small>${q.s}</small><div class="ops">${q.o.map(o=>`<button class="op${R[q.id]===o[0]?' on':''}" data-q="${q.id}" data-v="${o[0]}">${o[2]?`<img alt="" src="${o[2]}">`:''}${o[1]}</button>`).join('')}</div><textarea class="cm" data-q="${q.id}" rows="2" placeholder="Comentário (opcional)">${(M[q.id]||'').replace(/</g,'&lt;')}</textarea></div>`).join('');
+ $('qs').innerHTML=Q.map((q,k)=>`<div class="q"><b>${k+1}. ${q.t}</b><small>${q.s}</small><div class="ops">${q.o.map(o=>`<button class="op${R[q.id]===o[0]?' on':''}" data-q="${q.id}" data-v="${o[0]}">${o[2]?`<img alt="" src="${o[2]}"><span class="dica">Toque na imagem para ver grande</span>`:''}${o[1]}</button>`).join('')}</div><textarea class="cm" data-q="${q.id}" rows="2" placeholder="Comentário (opcional)">${(M[q.id]||'').replace(/</g,'&lt;')}</textarea></div>`).join('');
  const f=Q.filter(q=>R[q.id]).length;$('cont').textContent=Q.length?`${f} de ${Q.length} respondidas`:'';if(!Q.length){$('qs').innerHTML='<p style="color:var(--mut)">Nada para escolher agora. Quando surgir uma escolha nova, ela aparece aqui.</p>';$('copiar').hidden=true}
 }
+(function(){const z=document.createElement('div');z.id='zb';const x=document.createElement('button');x.id='zbx';x.textContent='Fechar';document.body.append(z,x);
+const fecha=()=>{z.className='';x.className='';z.innerHTML=''};x.onclick=fecha;
+z.onclick=()=>{z.classList.toggle('mais')};
+$('qs').addEventListener('click',e=>{if(e.target.tagName==='IMG'||e.target.classList.contains('dica')){const im=e.target.closest('.op').querySelector('img');e.stopPropagation();z.innerHTML='<img alt="" src="'+im.getAttribute('src')+'">';z.className='on';x.className='on';z.scrollTop=0}},true);})();
 $('qs').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;R[b.dataset.q]=b.dataset.v;try{localStorage.setItem('quadro_resp',JSON.stringify(R))}catch(x){}desenha();});
 $('copiar').addEventListener('click',async()=>{
  const t=Q.map((q,k)=>`${k+1}. ${q.t}: ${R[q.id]?q.o.find(o=>o[0]===R[q.id])[1]:'(sem resposta)'}${M[q.id]&&M[q.id].trim()?' | Comentário: '+M[q.id].trim():''}`).join('\n');
