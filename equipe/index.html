@@ -4,8 +4,7 @@
 <meta name="claude:search" content="Painel da equipe e dos projetos do Arnold: cada agente, tarefa automática e assistente, o que faz, quando age e em quais projetos mexe. Toque num membro para acender os projetos dele, ou num projeto para ver quem trabalha nele. Fundo claro, texto preto, detalhes laranja e botões estilo mira de comando.">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#111214);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5f5f5f,#a0a0a0);--line:light-dark(#dedad3,#2c2d31);--or:#ff7a1a;--orbg:light-dark(#fff1e6,#2a1a0e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f6f5f2;--card:#fff;--ink:#111;--mute:#5f5f5f;--line:#dedad3;--or:#ff7a1a;--orbg:#fff1e6} /* visual do AI Node: sempre fundo claro */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .mono{font-family:'JetBrains Mono',monospace}
@@ -38,29 +37,30 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:80
 .bar>div{max-width:1240px;margin:0 auto;padding:10px 16px;display:grid;gap:8px}
 .tabs{display:none;grid-template-columns:1fr 1fr;gap:8px}
 .tabs button{min-height:44px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:700 14px 'JetBrains Mono',monospace;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .st{background:var(--ink);color:var(--bg);font:500 13px/1.45 'JetBrains Mono',monospace;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .st b{color:var(--or);font-weight:700}
-.st button{flex:none;background:none;border:1px solid var(--or);color:var(--or);font:inherit;padding:0 12px;min-height:40px;cursor:pointer}
+.st button{flex:none;background:none;border:1px solid var(--or);color:var(--or);font:inherit;padding:0 12px;min-height:44px;cursor:pointer}
+.st span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:820px){.tabs{display:grid}}
 </style>
 <div class="bar"><div>
-<div class="tabs" role="tablist"><button type="button" role="tab" id="tT" aria-selected="true">Time</button><button type="button" role="tab" id="tP" aria-selected="false">Projetos</button></div>
+<div class="tabs"><button type="button" id="tT" aria-pressed="true" aria-controls="colT">Time</button><button type="button" id="tP" aria-pressed="false" aria-controls="colP">Projetos</button></div>
 <div class="st" aria-live="polite"><span id="stt">Toque num membro ou num projeto</span><button id="lp" type="button" hidden>limpar</button></div>
 </div></div>
 <style>
 main{max-width:1240px;margin:0 auto;padding:6px 16px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}main[data-v=t] #colP,main[data-v=p] #colT{display:none}}
-@media(min-width:821px){#colP{position:sticky;top:74px}}
+@media(min-width:821px){#colP{position:sticky;top:calc(var(--bh,80px) + 8px);max-height:calc(100vh - var(--bh,80px) - 16px);overflow:auto;padding:2px}}
 h2{font:700 13px 'JetBrains Mono',monospace;color:var(--mute);margin:20px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
-.m{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px 14px;font:inherit;cursor:pointer;min-height:44px;transition:border-color .15s,opacity .2s,background .2s}
+.m{position:relative;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px 14px;font:inherit;cursor:pointer;min-height:44px;transition:border-color .15s,opacity .2s,background .2s}
 .m::before,.m::after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--c);transition:width .2s,height .2s}
 .m::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.m::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
 .m b{display:block;font-size:15px}.m small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
 .m .q{font:500 12px 'JetBrains Mono',monospace;color:var(--mute);margin-top:6px;display:block}
 .m:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-.on{border-color:var(--c);background:var(--orbg)}.on::before,.on::after{width:calc(100% + 2px);height:calc(100% + 2px)}
+.on{border-color:var(--c);background:var(--orbg);box-shadow:0 0 0 1px var(--c)}
 .dim{opacity:.35}
 .p{--c:#1f9d55}
 </style>
@@ -75,7 +75,7 @@ h2{font:700 13px 'JetBrains Mono',monospace;color:var(--mute);margin:20px 0 10px
 .steps i{color:var(--or);font-style:normal;font-weight:700}
 .rod{color:var(--mute);font-size:13px;margin-top:14px}
 </style>
-<section class="flow"><h2>&gt; como um pedido anda</h2><div class="steps"><span>Você pede</span><i>&rarr;</i><span>Construtor faz</span><i>&rarr;</i><span>Revisor Visual e Revisor de Código conferem</span><i>&rarr;</i><span>Verificador corta alarme falso</span><i>&rarr;</i><span>Você aprova no Quadro</span><i>&rarr;</i><span>Claude publica e salva (Drive e GitHub)</span></div>
+<section class="flow"><h2>&gt; como um pedido anda</h2><div class="steps"><span>Você pede</span><span><i>&rarr;</i> Construtor faz</span><span><i>&rarr;</i> Revisor Visual e Revisor de Código conferem</span><span><i>&rarr;</i> Verificador corta alarme falso</span><span><i>&rarr;</i> Você aprova no Quadro</span><span><i>&rarr;</i> Claude publica e salva (Drive e GitHub)</span></div>
 <p class="rod mono" id="rod"></p></section>
 <script type="application/json" id="base">{"atualizado": "2026-12-13", "projetos": [{"id": "sv", "nome": "SUPER VISÃO", "status": "ativo"}, {"id": "lite", "nome": "AI Node Lite", "status": "ativo"}, {"id": "gest", "nome": "Gestão do Studio", "status": "ativo"}, {"id": "lt", "nome": "Life Trail (clientes)", "status": "ativo"}, {"id": "bs", "nome": "BLESSAINT", "status": "ativo"}, {"id": "nc", "nome": "Nine Crowns", "status": "ativo"}, {"id": "sd", "nome": "Soldado", "status": "ativo"}, {"id": "ins", "nome": "INSIGHT e Oficina", "status": "ativo"}, {"id": "site", "nome": "Site pessoal", "status": "ativo"}, {"id": "cf", "nome": "Crown Forge (Davi)", "status": "ativo"}, {"id": "em", "nome": "&motion", "status": "parado"}, {"id": "qt", "nome": "Quarto studio", "status": "pausado"}, {"id": "qd", "nome": "Quadro fixo", "status": "ativo"}], "grupos": [{"nome": "Decide e coordena", "cor": "#111111", "membros": [{"nome": "Arnold", "faz": "Dono. Responde e aprova tudo no Quadro", "quando": "", "projetos": ["sv", "lite", "gest", "lt", "bs", "nc", "sd", "ins", "site", "cf", "em", "qt", "qd"]}, {"nome": "Claude (coordenador)", "faz": "Recebe o pedido, chama o time, publica e salva", "quando": "", "projetos": ["sv", "lite", "gest", "lt", "bs", "nc", "sd", "ins", "site", "cf", "em", "qt", "qd"]}]}, {"nome": "Agentes: fazem e revisam", "cor": "#2f6bff", "membros": [{"nome": "Construtor", "faz": "Constrói telas, apps e páginas", "quando": "quando você pede", "projetos": ["sv", "lite", "gest", "lt", "bs", "sd", "ins", "site", "cf", "nc"]}, {"nome": "Revisor Visual", "faz": "Confere cada tela por imagem, celular e PC", "quando": "depois de cada mudança", "projetos": ["sv", "lite", "gest", "lt", "bs", "sd", "ins", "site", "cf"]}, {"nome": "Revisor de Código", "faz": "Acha erros reais no código", "quando": "depois de cada mudança", "projetos": ["sv", "lite", "gest", "lt", "bs", "sd", "ins", "site", "cf"]}, {"nome": "Verificador", "faz": "Corta alarme falso dos revisores", "quando": "depois dos revisores", "projetos": ["sv", "lite", "gest", "lt", "bs", "sd", "ins", "site", "cf"]}, {"nome": "Designer de Opções", "faz": "Imagens de opções para você aprovar", "quando": "antes de mudar visual", "projetos": ["qd", "nc", "sv"]}, {"nome": "Publicador", "faz": "Commit, GitHub, site e Drive", "quando": "fim de cada etapa", "projetos": ["nc"]}, {"nome": "Testador Celular", "faz": "Joga deitado no celular (844x390)", "quando": "antes de publicar", "projetos": ["nc"]}, {"nome": "Caçador de Bugs", "faz": "Varre o jogo e anota os erros", "quando": "antes dos consertos", "projetos": ["nc"]}, {"nome": "Guarda de Regressão", "faz": "Roda os testes antes de publicar", "quando": "antes de publicar", "projetos": ["nc"]}, {"nome": "Guardião de Licenças", "faz": "Confere créditos de arte e som", "quando": "ao entrar arquivo de fora", "projetos": ["nc"]}, {"nome": "Auditor de Economia", "faz": "Preços, prêmios e drops do jogo", "quando": "ao mudar loja ou prêmio", "projetos": ["nc"]}]}, {"nome": "Automáticos: trabalham sozinhos", "cor": "#ff7a1a", "membros": [{"nome": "Atualização 8:40", "faz": "Números da Meta no painel e no Quadro", "quando": "todo dia 8:40", "projetos": ["lite", "qd"]}, {"nome": "Aviso de saldo da Meta", "faz": "Avisa quando o saldo dos anúncios acaba", "quando": "a cada 2 h", "projetos": ["lite"]}, {"nome": "Professor do Soldado", "faz": "Ensina o Soldado sobre o seu dia", "quando": "todo dia 23:20", "projetos": ["sd"]}, {"nome": "Lembrete das pendências", "faz": "Pendências no seu celular", "quando": "todo dia 23:30", "projetos": ["qd"]}]}, {"nome": "Assistentes do dia a dia", "cor": "#8a4bd8", "membros": [{"nome": "Soldado", "faz": "Voz no PC: rotina, treino, lembretes", "quando": "sempre ligado", "projetos": ["sd", "sv"]}, {"nome": "PWS (menu)", "faz": "Comandos no PC: salvar, publicar, limpar", "quando": "quando você pede", "projetos": ["sv", "lite", "gest", "lt", "bs", "nc", "sd", "ins", "site", "cf", "em", "qt", "qd"]}, {"nome": "AI Node (app)", "faz": "Botões no celular que mandam o PWS", "quando": "quando você toca", "projetos": ["sv", "lite", "bs", "gest"]}]}]}</script>
 <script>{
@@ -83,7 +83,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 const main=$('main'),stt=$('stt'),lp=$('lp'),tT=$('tT'),tP=$('tP');
 let M=[],PN={};
-function aba(v){main.dataset.v=v;tT.setAttribute('aria-selected',v==='t');tP.setAttribute('aria-selected',v==='p');const y=main.getBoundingClientRect().top+scrollY-130;if(scrollY>y)scrollTo(0,Math.max(0,y))}
+const barra=document.querySelector('.bar');const mede=()=>document.documentElement.style.setProperty('--bh',barra.offsetHeight+'px');new ResizeObserver(mede).observe(barra);
+function aba(v){main.dataset.v=v;tT.setAttribute('aria-pressed',v==='t');tP.setAttribute('aria-pressed',v==='p');const y=main.getBoundingClientRect().top+scrollY-barra.offsetHeight-8;if(scrollY>y)scrollTo(0,Math.max(0,y))}
 tT.addEventListener('click',()=>aba('t'));tP.addEventListener('click',()=>aba('p'));
 function montar(d){
  M=[];PN={};d.projetos.forEach(p=>PN[p.id]=p);
@@ -95,16 +96,19 @@ function montar(d){
  $('rod').textContent='Dados atualizados em '+String(d.atualizado||'').split('-').reverse().join('/')+'.';
 }
 const todos=()=>document.querySelectorAll('.m');
-function limpar(){todos().forEach(b=>{b.classList.remove('on','dim');delete b.dataset.sel});stt.textContent='Toque num membro ou num projeto';lp.hidden=true}
-function marcar(sel,ok,html){todos().forEach(b=>{const s=ok(b);b.classList.toggle('on',s);b.classList.toggle('dim',!s);delete b.dataset.sel});sel.dataset.sel=1;stt.innerHTML=html;lp.hidden=false}
+function limpar(){todos().forEach(b=>{b.classList.remove('on','dim');b.setAttribute('aria-pressed','false');delete b.dataset.sel});stt.textContent='Toque num membro ou num projeto';lp.hidden=true}
+function marcar(sel,ok,html){todos().forEach(b=>{const s=!!ok(b);b.classList.toggle('on',s);b.classList.toggle('dim',!s);b.setAttribute('aria-pressed',b===sel?'true':'false');delete b.dataset.sel});sel.dataset.sel=1;stt.innerHTML=html;lp.hidden=false}
 document.body.addEventListener('click',e=>{const b=e.target.closest('.m');if(!b)return;
  if(b.dataset.sel){limpar();return}
  if(b.dataset.m){const m=M[+b.dataset.m];const nomes=m.projetos.map(id=>PN[id]&&PN[id].nome).filter(Boolean);
-  marcar(b,x=>x===b||(x.dataset.p&&m.projetos.includes(x.dataset.p)),'<span><b>'+esc(m.nome)+'</b> mexe em: '+esc(nomes.join(', '))+'</span>')}
+  marcar(b,x=>x===b||(x.dataset.p&&m.projetos.includes(x.dataset.p)),'<span><b>'+esc(m.nome)+'</b> mexe em '+nomes.length+' projeto(s): '+esc(nomes.join(', '))+'</span>')}
  else{const id=b.dataset.p;const q=M.filter(m=>m.projetos.includes(id)).map(m=>m.nome);
-  marcar(b,x=>x===b||(x.dataset.m&&M[+x.dataset.m].projetos.includes(id)),'<span><b>'+esc(PN[id].nome)+'</b>: '+esc(q.join(', '))+'</span>')}});
+  marcar(b,x=>x===b||(x.dataset.m&&M[+x.dataset.m].projetos.includes(id)),'<span><b>'+esc(PN[id].nome)+'</b>: '+q.length+' do time ('+esc(q.join(', '))+')</span>')}});
 lp.addEventListener('click',limpar);
 let reserva=null;try{reserva=JSON.parse($('base').textContent)}catch(x){}
-fetch('dados.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(montar).catch(()=>{if(reserva)montar(reserva);else $('time').textContent='Não consegui carregar os dados.'});
+const valido=d=>d&&Array.isArray(d.grupos)&&Array.isArray(d.projetos)&&d.grupos.every(g=>Array.isArray(g.membros)&&g.membros.every(m=>Array.isArray(m.projetos)));
+const falha=()=>{$('time').textContent='Não consegui carregar os dados.'};
+const usarReserva=()=>{try{if(valido(reserva))montar(reserva);else falha()}catch(x){falha()}};
+fetch('dados.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!valido(d))throw 0;montar(d)}).catch(usarReserva);
 }</script>
 </body></html>
