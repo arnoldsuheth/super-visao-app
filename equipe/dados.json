@@ -13,7 +13,7 @@
   },
   {
    "id": "gest",
-   "nome": "Gestão do Studio",
+   "nome": "Gestão do Studio (painel da empresa)",
    "status": "ativo"
   },
   {
@@ -49,7 +49,7 @@
   {
    "id": "lab",
    "nome": "Evolution Lab",
-   "status": "ativo"
+   "status": "desativado"
   },
   {
    "id": "cf",
