@@ -33,8 +33,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .cd h2{font:700 13px 'JetBrains Mono',monospace;color:var(--or);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .cd h2 span{color:var(--mut);font-weight:500}
 </style>
-<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 22:23</p></header>
-<nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
+<header class="hd"><h1>Quadro <em>fixo</em></h1><p id="at">atualizado em 12/12 às 22:30</p></header>
+<nav class="nav"><a href="#escolher">&gt; escolher</a><a href="#dec">&gt; decidido</a><a href="#pend">&gt; pendências</a><a href="#lemb">&gt; lembretes</a><a href="#anun">&gt; anúncios</a><a href="#links">&gt; links</a></nav>
 <main class="grid">
 <style>
 .tela{border-color:var(--or)}
@@ -74,10 +74,15 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 .op{display:flex;flex-direction:column;align-items:center;justify-content:center;text-wrap:balance;line-height:1.3}
 /* fileiras com imagem ocupam a largura toda, como as outras; a imagem fica limitada dentro do botão */
 @media(min-width:700px){.ops:has(img){grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.op img{max-width:280px;margin-left:auto;margin-right:auto}}
+/* 12/12/2026 (revisão do Quadro): imagem em miniatura no botão; com imagem, cada opção ocupa a linha toda no celular */
+.op img{max-height:200px;object-fit:cover;object-position:top}
+@media(max-width:699px){.ops:has(img){grid-template-columns:1fr}}
+.cm{field-sizing:content;min-height:56px;overflow:hidden}
+.it span.ok{color:#178a4c;font-weight:700}
 /* 12/12/2026: toque na imagem abre ela grande; toque de novo amplia mais */
 .op img{cursor:zoom-in}.dica{display:block;font:600 12px Manrope,sans-serif;color:var(--or);margin:-2px 0 6px}
-#zb{position:fixed;inset:0;z-index:999;background:#fff;overflow:auto;display:none;-webkit-overflow-scrolling:touch}#zb.on{display:block}
-#zb img{display:block;width:100%;max-width:none}#zb.mais img{width:260%}
+#zb{position:fixed;inset:0;z-index:999;background:#fff;overflow:auto;display:none;-webkit-overflow-scrolling:touch;padding-top:68px;box-sizing:border-box}#zb.on{display:block}
+#zb img{display:block;width:100%;max-width:none}#zb.mais img{width:auto;min-width:200%}
 #zbx{position:fixed;top:10px;right:10px;z-index:1000;display:none;min-width:48px;min-height:48px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;font:800 15px Manrope,sans-serif;color:var(--ink);padding:0 14px}#zbx.on{display:block}
 .txt{margin-top:10px;font:500 14px 'JetBrains Mono',monospace;background:#f2efe9;border-radius:8px;padding:10px;white-space:pre-wrap;display:none}
 </style>
@@ -157,14 +162,16 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,'Segoe UI',syst
 <script>
 {
 const Q=[
+ {id:'ap-semanas',t:'App da Ana Paula: semanas e centavos (prévia, não publicada)',s:'O que eu entendi: 1) o app divide o mês sozinho em dias 1 a 7, 8 a 14, 15 a 21 e o resto. A semana dela na Indus é outra, então o vendido de cada semana sai errado. Agora ela digita até que dia vai cada semana (ex.: 6, 13, 20) e cada cartão mostra os dias. 2) Centavos: o app guardava, mas mostrava arredondado (R$ 4.377,50 aparecia R$ 4.378). Agora mostra os centavos. Ela continua digitando as metas de cada semana como já faz. Nas imagens usei os números do vídeo dela.',o:[['aprova','Entendeu certo, pode publicar','img/ap-semanas.jpg'],['nao','Não era isso (escreva no comentário)']]},
  {id:'bls-juntar',t:'BLESSAINT Business: juntar as 2 versões',s:'A do site (a que você usa) é mais nova no visual e tem Orçamentos, Metas, tema Linho e Nova venda. A antiga (feita no ChatGPT, roda em silkypixie512.chatgpt.site) tem muito mais coisa: Fornecedores, Compras, Preços e margem, Drop, Patrimônio, Relatórios, Calculadora, Tarefas e acesso separado para cada sócio. Os dados das duas são separados, e os da antiga estão só na nuvem dela. Primeiro passo em qualquer caso: você exporta o backup das duas e eu guardo no Drive.',o:[['site','Juntar tudo na do site (trazer as funções da antiga para ela)'],['antiga','Juntar tudo na antiga (levar Orçamentos, Metas e o visual para ela)'],['depois','Só fazer os backups agora e decidir depois']]},
 ];
-const P=[['o','Revisão profunda: últimos itens','Soldado (3 problemas sérios de segurança e de comando de voz), formulário do Studio, site pessoal, painel dos gerentes, menu do PWS: construtores corrigindo. AI Node Lite do cliente e BLESSAINT: revisores olhando.'],['o','Pix pelo Mercado Pago','Tirar o Pix direto (que mostra seu e-mail) e usar só o Pix do Mercado Pago. Você no PC, eu guio tela por tela: você entra na conta e cria a credencial; eu ligo no site e testo.'],['o','Testar o jogo no celular','Chuva forte e a primeira sala da masmorra: ver se a tela fica certa.'],['o','BLESSAINT: Reel do modelo da panela (Tokyo Drift)','Abrir o Reel da Harizze, tocar em Usar modelo, trocar as camisetas pelas fotos do Drive (2-BLESSAINT > POSTS > blessaint-fotos-para-o-modelo) e me mandar antes de postar.'],['o','Copiar os agentes para o PC','No PWS, dentro da pasta kit-agentes: o comando do COMO-USAR.md.'],['o','Chamar quem desistiu','Quando aparecer "Deixou o WhatsApp e não comprou" no painel, toque em "Mensagem" e pergunte o motivo.'],['o','Testar o direct novo','A Juliana comenta "limpar pc" de novo no Reel e você manda o print.'],['','No PC: tarefa das 8h40 e verificação da Meta','Ligar "Require this computer" e fazer a verificação no Gerenciador de Anúncios.'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Pix automático do Mercado Pago','Quando estiver no PC, o Claude guia tela por tela.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.']];
-const L=[['hoje 18h','Conferir o saldo da Meta'],['13/12','Ver as visualizações do Reel do terminal'],['14/12','Fim da campanha de vendas'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
+const P=[['o','Testar o Soldado no PC','Feche e abra o Soldado. Veja se a saudação sai uma vez só e se "fechar o botão do Soldado" fecha.'],['o','Exportar o backup das 2 versões do BLESSAINT Business','Na antiga: Segurança & backup, Exportar. Na do site: Ajustes, exportar. Me mande os 2 arquivos; eu guardo no Drive.'],['o','Pix pelo Mercado Pago','Tirar o Pix direto (que mostra seu e-mail) e usar só o do Mercado Pago. Você no PC, eu guio tela por tela.'],['o','Ver o gasto real do Soldado','No Console da Anthropic, com o seu login. Eu mostro onde olhar.'],['o','Assinar o AI Node Lite novo','Quando o construtor terminar, eu te passo o comando para rodar no PC.'],['o','Testar o jogo no celular','Chuva forte e a primeira sala da masmorra: ver se a tela fica certa.'],['o','BLESSAINT: Reel do modelo da panela (Tokyo Drift)','Abrir o Reel da Harizze, tocar em Usar modelo, trocar as camisetas pelas fotos do Drive (2-BLESSAINT > POSTS > blessaint-fotos-para-o-modelo) e me mandar antes de postar.'],['o','Copiar os agentes para o PC','No PWS, dentro da pasta kit-agentes: o comando do COMO-USAR.md.'],['o','Chamar quem desistiu','Quando aparecer "Deixou o WhatsApp e não comprou" no painel, toque em "Mensagem" e pergunte o motivo.'],['o','Testar o direct novo','A Juliana comenta "limpar pc" de novo no Reel e você manda o print.'],['','No PC: tarefa das 8h40 e verificação da Meta','Ligar "Require this computer" e fazer a verificação no Gerenciador de Anúncios.'],['','Gravar o vídeo do rosto','Com a página-guia. Mandar junto a foto do quarto.'],['','Falar com o Brunno','Sobre o valor que ele acha justo.']];
+const L=[['13/12','Ver as visualizações do Reel do terminal'],['14/12','Fim da campanha de vendas'],['15/12','Revisão dos anúncios'],['20/12','A webcam chega'],['08/01','Fim dos 30 dias do Reel LIMPAR PC'],['a cada 4h','Radar de preço do notebook']];
 const C=[['Reel "Seu PC anda lento" (LIMPAR PC)','<span class="ok">No ar</span> · 31 cliques · R$ 7,44 gastos · R$ 10 por dia até 08/01'],['Campanha de vendas (4 Reels)','<span class="ok">No ar</span> · 6 começaram a compra · R$ 30,60 gastos · até 14/12'],['"Celular cheio"','Terminou em 10/12 · 134 cliques · R$ 38,76']];
 const $=id=>document.getElementById(id);
 let R={},M={};try{R=JSON.parse(localStorage.getItem('quadro_resp')||'{}');M=JSON.parse(localStorage.getItem('quadro_com')||'{}')}catch(e){}
-$('qs').addEventListener('input',e=>{const t=e.target.closest('.cm');if(!t)return;M[t.dataset.q]=t.value;try{localStorage.setItem('quadro_com',JSON.stringify(M))}catch(x){}});
+function limpaCopia(){$('txt').style.display='none';$('txt').textContent='';$('copiar').textContent='Copiar minhas respostas'}
+$('qs').addEventListener('input',e=>{const t=e.target.closest('.cm');if(!t)return;M[t.dataset.q]=t.value;limpaCopia();t.style.height='auto';t.style.height=t.scrollHeight+2+'px';try{localStorage.setItem('quadro_com',JSON.stringify(M))}catch(x){}});
 function desenha(){
  $('qs').innerHTML=Q.map((q,k)=>`<div class="q"><b>${k+1}. ${q.t}</b><small>${q.s}</small><div class="ops">${q.o.map(o=>`<button class="op${R[q.id]===o[0]?' on':''}" data-q="${q.id}" data-v="${o[0]}">${o[2]?`<img alt="" src="${o[2]}"><span class="dica">Toque na imagem para ver grande</span>`:''}${o[1]}</button>`).join('')}</div><textarea class="cm" data-q="${q.id}" rows="2" placeholder="Comentário (opcional)">${(M[q.id]||'').replace(/</g,'&lt;')}</textarea></div>`).join('');
  const f=Q.filter(q=>R[q.id]).length;$('cont').textContent=Q.length?`${f} de ${Q.length} respondidas`:'';if(!Q.length){$('qs').innerHTML='<p style="color:var(--mut)">Nada para escolher agora. Quando surgir uma escolha nova, ela aparece aqui.</p>';$('copiar').hidden=true}
@@ -173,7 +180,7 @@ function desenha(){
 const fecha=()=>{z.className='';x.className='';z.innerHTML=''};x.onclick=fecha;
 z.onclick=()=>{z.classList.toggle('mais')};
 $('qs').addEventListener('click',e=>{if(e.target.tagName==='IMG'||e.target.classList.contains('dica')){const im=e.target.closest('.op').querySelector('img');e.stopPropagation();z.innerHTML='<img alt="" src="'+im.getAttribute('src')+'">';z.className='on';x.className='on';z.scrollTop=0}},true);})();
-$('qs').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;R[b.dataset.q]=b.dataset.v;try{localStorage.setItem('quadro_resp',JSON.stringify(R))}catch(x){}desenha();});
+$('qs').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;R[b.dataset.q]=b.dataset.v;try{localStorage.setItem('quadro_resp',JSON.stringify(R))}catch(x){}limpaCopia();desenha();});
 $('copiar').addEventListener('click',async()=>{
  const t=Q.map((q,k)=>`${k+1}. ${q.t}: ${R[q.id]?q.o.find(o=>o[0]===R[q.id])[1]:'(sem resposta)'}${M[q.id]&&M[q.id].trim()?' | Comentário: '+M[q.id].trim():''}`).join('\n');
  $('txt').style.display='block';$('txt').textContent=t;
