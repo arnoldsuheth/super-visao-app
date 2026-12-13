@@ -1475,9 +1475,9 @@ const MATS = {
   refino:{n:'Pedra de Refino', css:'#d0d0dc', r:0}, superior:{n:'Pedra Superior', css:'#6ac8ff', r:2}, ancestral:{n:'Pedra Ancestral', css:'#ff9a3a', r:3},
   selo:{n:'Selo de Ferreiro', css:'#86d873', r:2}, bencao:{n:'Bênção da Bigorna', css:'#ffd86a', r:4}, broca:{n:'Broca Solar', css:'#f2c14e', r:1},
   /* 22/11 (Arnold aprovou): as 4 pedras da forja substituem todos os materiais acima */
-  prata:{n:'(antiga) Pedra de Prata', css:'#d8dde8', r:0}, lcoin:{n:'(antiga) Moeda Menor', css:'#ff9a3a', r:2}, lblue:{n:'Pedra Azul', css:'#3ae0ff', r:3}, lgold:{n:'Pedra Dourada', css:'#ffd23a', r:5},
+  prata:{n:'(antiga) Pedra de Prata', css:'#d8dde8', r:0}, lcoin:{n:'(antiga) Lesser Coin', css:'#ff9a3a', r:2}, lblue:{n:'Lesser Blue', css:'#3ae0ff', r:3}, lgold:{n:'Lesser Gold', css:'#ffd23a', r:5},
   /* 22/11 (tabela da forja do Arnold): prata/ouro/bronze = Adena; as coins abaixo são os materiais */
-  scoin:{n:'Moeda Prateada', css:'#dfe6f2', r:1}, gcoin:{n:'Moeda Verde', css:'#5ee08a', r:2}, ocoin:{n:'Moeda Dourada', css:'#ffc83a', r:4}};
+  scoin:{n:'Silver Coin', css:'#dfe6f2', r:1}, gcoin:{n:'Green Coin', css:'#5ee08a', r:2}, ocoin:{n:'Gold Coin', css:'#ffc83a', r:4}};
 const NC_MATMAP = {metal:'prata', minerio:'prata', cristal:'prata', essencia:'prata', refino:'prata', broca:'lcoin', superior:'lcoin', nucleo:'lcoin', escama:'lcoin', selo:'lcoin', ancestral:'lblue', bencao:'lblue', divina:'lgold'};
 const NC_GEMS4 = ['scoin','gcoin','ocoin','lblue','lgold'];
 const MAT_KEYS = Object.keys(MATS);
@@ -3790,9 +3790,9 @@ const ncWeight = () => Math.round(save.inv.reduce((a, it) => a + ncItemW(it), 0)
 const ncHeavy = () => ncWeight() >= ncWeightMax()*.8;
 const ncBagCost = () => NC_ECON*2000*Math.pow(2, (ncBagBase() - 40)/10);   // em bronze: 20 de prata, depois dobra
 let bagSel = null, ncFullT = 0;
-function ncBagFull(){ if(clock - ncFullT > 8){ ncFullT = clock; try{ banner('Mochila cheia ou pesada demais', 'O item fica no chão. Abra a Mochila, libere espaço e passe por cima dele.', 'danger'); }catch(e){} } }
+function ncBagFull(){ if(clock - ncFullT > 8){ ncFullT = clock; try{ banner('Bag cheia ou pesada demais', 'O item fica no chão. Abra a Mochila, libere espaço e passe por cima dele.', 'danger'); }catch(e){} } }
 const ncFits = it => save.inv.length < ncBagMax() && ncWeight() + ncItemW(it) <= ncWeightMax();
-function ncRoom(slot){ if(ncFits({slot})) return true; try{ banner('Mochila cheia ou pesada demais', 'Libere espaço na mochila antes de pegar mais uma peça.', 'danger'); }catch(e){} return false; }
+function ncRoom(slot){ if(ncFits({slot})) return true; try{ banner('Bag cheia ou pesada demais', 'Libere espaço na bag antes de pegar mais uma peça.', 'danger'); }catch(e){} return false; }
 // desmanchar: a peça vira metade dos materiais da receita dela (e pedras de refino se estava evoluída)
 /* 22/11 (Arnold): destruir tem chance de devolver parte das coins usadas; arma com SA devolve parte do Lesser Blue. Peças sem coin (No Grade a C) não devolvem nada. */
 function ncBreak(it){ const RR = recipe(it.tier, it.slot), R = RR.mats, out = {}; if(Math.random() < .7){ const pc = .25 + Math.random()*.25; for(const m in R){ const q = Math.floor(R[m]*pc); if(q > 0) out[m] = q; } const gq = Math.floor((RR.gold || 0)*pc); if(gq > 0) out._gold = gq; }   // 22/11: peça feita só com Adena devolve parte da Adena (antes não voltava nada)
@@ -3852,7 +3852,7 @@ function ncBagHTML(list, pz){
   if(cap - used > 15) h += '<div class="bag-more">+ ' + (cap - used - 15) + ' espaços vazios</div>';
   setTimeout(ncPopDraw, 0);
   if(ncPetOn()) h += '<div class="bag-more">Inclui +10 espaços do mascote</div>';
-  if(ncBagBase() < 120) h += '<button class="btn sm" style="width:100%;margin-top:8px" data-bagbuy ' + (save.gold >= ncBagCost() ? '' : 'disabled') + '>Aumentar a mochila: +10 espaços por ' + adenaTxt(ncBagCost()) + '</button>';
+  if(ncBagBase() < 120) h += '<button class="btn sm" style="width:100%;margin-top:8px" data-bagbuy ' + (save.gold >= ncBagCost() ? '' : 'disabled') + '>Aumentar a bag: +10 espaços por ' + adenaTxt(ncBagCost()) + '</button>';
   return h;
 }
 const NC_ART = {
@@ -6593,7 +6593,7 @@ if(location.hash === '#nctest') window.__nc = {T:() => T, sc:() => scene, hero:(
     o.mats = o.mats.size; o.big = Object.entries(o.big).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0] + ':' + Math.round(x[1])); return o; }, scy:() => { const g = hero.mx.scy.g; g.updateWorldMatrix(true, false); const q = g.getWorldQuaternion(new T.Quaternion()), up = new T.Vector3(0, 1, 0).applyQuaternion(q), bl = new T.Vector3(1, 0, 0).applyQuaternion(q), ry = hero.root.rotation.y, f = new T.Vector3(Math.sin(ry), 0, Math.cos(ry)); return [+up.y.toFixed(2), +up.dot(f).toFixed(2), +bl.y.toFixed(2), +bl.dot(f).toFixed(2)]; }, hurt:n => hurtPlayer(n), mats:() => hero.mats.map(m => m.emissive ? m.emissive.getHexString() : '-').join(','), img:(t, sl, c, w, u) => pieceImg(t, sl, c, w, u), hub:() => { rebuildHubHero(); renderHub(); }, scene:(a,b,c) => ncScene(a,b,c), fall:(id) => ncKingFall(id, true), fim:() => ncFinal(), pet:() => ncPet, cls:() => save.cls, set:(c, id) => { save.cls = c; save.level = 40; save.spec = save.spec || {}; save.spec[c] = id; P.S = stats(); }};   // so para os testes automaticos
 const NC_PETS = [['', 'Nenhum'], ['f_Dragon', 'Dragonete'], ['s_Cat', 'Gato'], ['s_Dog', 'Cachorro'], ['f_Pigeon', 'Pombo'], ['f_Glub', 'Glub'], ['s_Chicken', 'Galinha']];
 let ncPet = null;
-/* Mascotes: comprados com Adena. Cada um dá um bônus fixo enquanto acompanha, ajuda a bater, dá +10 espaços na mochila e pode evoluir (nível 1 a 10) para bater mais forte.
+/* Mascotes: comprados com Adena. Cada um dá um bônus fixo enquanto acompanha, ajuda a bater, dá +10 espaços na bag e pode evoluir (nível 1 a 10) para bater mais forte.
    Preços e bônus são um primeiro chute para o Arnold ajustar. */
 const NC_PET_DEF = {
   s_Chicken:{p:1500,  b:'+5% velocidade de ataque', fx:s => { s.aspd += .05; }},
@@ -6626,7 +6626,7 @@ function ncPetThumb(key){ if(ncPetThumbs[key]) return ncPetThumbs[key];
     draw(); }catch(e){ res(''); } })); }
 let ncPetQ = Promise.resolve();
 function ncPetImgs(){ NC_PETS.forEach(x => { const k = x[0]; if(k) ncPetQ = ncPetQ.then(() => new Promise(r => requestAnimationFrame(r))).then(() => ncPetThumb(k)).then(u => { if(u) document.querySelectorAll('img[data-petimg="' + k + '"]').forEach(i => { i.src = u; i.style.visibility = 'visible'; }); }); }); }
-function ncPetHTML(){ setTimeout(ncPetImgs, 30); let h = '<div class="eyebrow">Mascote</div><small class="nc-note" style="margin:0 0 8px">Comprado com Adena. Enquanto acompanha: dá o bônus dele, ajuda a bater e aumenta a mochila em 10 espaços. Evoluir deixa o golpe dele mais forte.</small><div class="petl">';
+function ncPetHTML(){ setTimeout(ncPetImgs, 30); let h = '<div class="eyebrow">Mascote</div><small class="nc-note" style="margin:0 0 8px">Comprado com Adena. Enquanto acompanha: dá o bônus dele, ajuda a bater e aumenta a bag em 10 espaços. Evoluir deixa o golpe dele mais forte.</small><div class="petl">';
   NC_PETS.forEach(x => { const k = x[0]; if(!k) return; const D = NC_PET_DEF[k], lv = ncPetLv(k), on = save.pet === k && lv > 0, uc = lv ? ncPetUpCost(k) : 0;
     h += '<div class="petc' + (on ? ' on' : '') + '"><img class="petimg" alt="" data-petimg="' + k + '" src="' + (ncPetThumbU[k] || '') + '" style="visibility:' + (ncPetThumbU[k] ? 'visible' : 'hidden') + '"><div style="flex:1"><b>' + x[1] + (lv ? ' <i>nv ' + lv + '</i>' : '') + '</b><span>' + D.b + (lv ? ' · golpe ' + Math.round(ncPetHit(k)*100) + '% do seu ataque' : '') + '</span></div><div class="petb">'
       + (lv ? '<button class="btn sm' + (on ? '' : ' primary') + '" data-ncpet="' + (on ? '' : k) + '">' + (on ? 'Guardar' : 'Levar') + '</button>' + (lv < NC_PET_MAX ? '<button class="btn sm" data-ncpetup="' + k + '" ' + (save.gold >= uc ? '' : 'disabled') + '>Evoluir<small>' + adenaTxt(uc) + '</small></button>' : '<span class="petmax">nível máximo</span>')
@@ -6658,7 +6658,7 @@ rebuildHubHero = (f => function(){ const r = f.apply(this, arguments); setTimeou
 let ncHvT = 0, ncHvOn = null;
 function ncHeavyFx(dt){ ncHvT -= dt; if(ncHvT > 0 || !hero || !hero.mats) return; ncHvT = .7; const hv = ncHeavy(); if(hv === ncHvOn) return; ncHvOn = hv;
   hero.mats.forEach(m => { if(!m.emissive || (m.userData.baseE && m.userData.ncKeep)) return; const b = m.userData.baseE || (m.userData.baseE = new T.Color(0)); if(hv){ m.userData.ncE0 = m.userData.ncE0 || b.clone(); b.setHex(0x6a0c0c); } else if(m.userData.ncE0) b.copy(m.userData.ncE0); m.emissive.copy(b); });
-  try{ if(P) P.S = stats(); if(hv) banner('Você está pesado demais', 'O herói anda mais devagar. Venda itens da mochila.', 'danger'); }catch(e){} }
+  try{ if(P) P.S = stats(); if(hv) banner('Você está pesado demais', 'O herói anda mais devagar. Venda itens da bag.', 'danger'); }catch(e){} }
 function ncPetUpdate(dt){ ncHeavyFx(dt); const p = ncPet; if(!p || !P) return; if(!p.root.parent){ ncPet = null; return; }
   let tx = P.pos.x - Math.sin(P.face)*1.5 + Math.cos(P.face)*1.1, tz = P.pos.z - Math.cos(P.face)*1.5 - Math.sin(P.face)*1.1;
   // ajuda a bater: vai no inimigo acordado mais perto do herói e golpeia a cada 1,4 s
@@ -10340,7 +10340,7 @@ $('#hub').addEventListener('click', e => {
   if(b.dataset.ncmbuy){ const d = ncMountById(b.dataset.ncmbuy); if(d && !ncMountHave(d.id) && save.level >= d.lv && save.gold >= d.p){ save.gold -= d.p; save.mounts = (save.mounts && !Array.isArray(save.mounts) && typeof save.mounts === 'object') ? save.mounts : {}; save.mounts[d.id] = 1; save.mountSel = d.id; persist(); try{ SFX.drop(); banner('Montaria comprada', d.nm); }catch(_){} } renderHub(); return; }
   if(b.dataset.ncmuse){ save.mountSel = b.dataset.ncmuse; persist(); renderHub(); return; }
   if(b.dataset.ncpet !== undefined){ save.pet = b.dataset.ncpet && ncPetLv(b.dataset.ncpet) ? b.dataset.ncpet : ''; persist(); try{ if(mode === 'hub') ncHubPet(); else ncPetSpawn(); }catch(e){} ncCloud.draw(); try{ renderHub(); }catch(e){} return; }
-  if(b.dataset.ncpetbuy){ const k = b.dataset.ncpetbuy, D = NC_PET_DEF[k]; if(D && !ncPetLv(k) && save.gold >= D.p){ save.gold -= D.p; save.pets = save.pets || {}; save.pets[k] = 1; save.pet = k; persist(); try{ if(mode === 'hub') ncHubPet(); else ncPetSpawn(); }catch(e){} try{ SFX.drop(); banner('Mascote comprado', D.b + ' · +10 espaços na mochila'); }catch(e){} ncCloud.draw(); try{ renderHub(); }catch(e){} } return; }
+  if(b.dataset.ncpetbuy){ const k = b.dataset.ncpetbuy, D = NC_PET_DEF[k]; if(D && !ncPetLv(k) && save.gold >= D.p){ save.gold -= D.p; save.pets = save.pets || {}; save.pets[k] = 1; save.pet = k; persist(); try{ if(mode === 'hub') ncHubPet(); else ncPetSpawn(); }catch(e){} try{ SFX.drop(); banner('Mascote comprado', D.b + ' · +10 espaços na bag'); }catch(e){} ncCloud.draw(); try{ renderHub(); }catch(e){} } return; }
   if(b.dataset.ncpetup){ const k = b.dataset.ncpetup, lv = ncPetLv(k), c = lv ? ncPetUpCost(k) : 0; if(lv && lv < NC_PET_MAX && save.gold >= c){ save.gold -= c; save.pets[k] = lv + 1; persist(); try{ SFX.drop(); banner('Mascote evoluiu: nível ' + (lv + 1), 'Golpe de ' + Math.round(ncPetHit(k)*100) + '% do seu ataque'); }catch(e){} ncCloud.draw(); try{ renderHub(); }catch(e){} } return; }
   if(b.dataset.ncbak){ if(ncBak.ask !== b.dataset.ncbak){ ncBak.ask = b.dataset.ncbak; ncCloud.draw(); const dd = document.querySelector('#ncCloudBox details'); if(dd) dd.open = true; } else ncBak.restore(b.dataset.ncbak); return; }
   if(b.dataset.ncswapctl !== undefined){ save.swapCtl = save.swapCtl !== true; persist(); ncCtl(); ncCloud.draw(); return; }
