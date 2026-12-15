@@ -3,56 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121316">
 <title>Escala 5x2: dúvidas de pagamento</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-html{background:#0e0f12}
+/* 15/12/2026 · TEMA C1 "Prata claro" (aprovado pelo Arnold por imagem): fundo prateado escovado com brilho laranja suave,
+   faixa GERENTES no topo, ícones numa placa preta com desenho laranja. Paleta: laranja, preto/grafite, prata e branco. */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(circle at 50% -20%,#2a2d33,#0e0f12 60%);background-attachment:fixed;color:#eceef1;font:16px/1.5 Manrope,Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.faixa{height:6px;background:linear-gradient(90deg,#ffc07a,#ff8a2a,#d9520c);box-shadow:0 0 14px #ff8a2a88}
-header{position:relative;padding:18px 16px 16px 70px;border-bottom:1px solid #2a2d33}
-.volta{position:absolute;left:14px;top:16px;width:44px;height:44px;border-radius:50%;border:1.5px solid #ff8a2a;color:#ff8a2a;display:grid;place-items:center;text-decoration:none}
-header small{font:800 11px Menlo,monospace;letter-spacing:.3em;color:#ff9a4d}
-header h1{margin:2px 0 0;font:900 25px/1.1 'Arial Black',Inter,system-ui;letter-spacing:.04em;background:linear-gradient(180deg,#fff,#c9cdd4 45%,#8d929b 55%,#e3e6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
-header p{margin:4px 0 0;color:#b9bdc6;font-size:14.5px}
-main{padding:16px 14px 40px}
-.cromo{color:#14171c;border:1px solid #ffffffaa;background:linear-gradient(180deg,#fff,#d7dade 45%,#a7adb6 55%,#eceef1);box-shadow:inset 0 1px #fff,0 4px 12px #0006}
-.cromo.on{color:#1a0c02;border-color:#ffd2a0;background:linear-gradient(180deg,#ffd2a0,#ff9a4d 50%,#f07a2a)}
+html{background:#e3e5e9}
+body{margin:0;min-height:100vh;overflow-x:clip;color:#14171c;font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(ellipse 60% 35% at 100% 18%,#ff8a2a2e,transparent 70%),radial-gradient(ellipse 60% 35% at 0% 75%,#ff8a2a1c,transparent 70%),repeating-linear-gradient(90deg,#ffffff70 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 4px),linear-gradient(180deg,#eef0f3,#d6d9de);background-color:#e3e5e9}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #ff8a2a;outline-offset:2px}
+.banda{position:relative;padding:calc(16px + env(safe-area-inset-top)) 60px 18px;text-align:center;background:radial-gradient(ellipse at 50% -20%,#3a3d44,#16171b 60%,#0d0e10);box-shadow:0 18px 30px -18px #0009}
+.banda small{display:block;font:800 10.5px Menlo,ui-monospace,monospace;letter-spacing:.5em;padding-left:.5em;color:#ff8a2a;margin-bottom:8px}
+.placa{position:relative;display:inline-block;overflow:hidden;padding:9px 16px 8px;border-radius:8px;border:1px solid #33363c;background:radial-gradient(ellipse at 50% 40%,#2a2c31,#0d0e10)}
+.placa b{display:block;font:900 clamp(22px,7.2vw,30px)/1 'Arial Black',system-ui,sans-serif;letter-spacing:.12em;margin-right:-.12em;background:linear-gradient(180deg,#fff,#c9cdd4 45%,#7c818b 55%,#e3e6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.placa:after{content:'';position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,transparent,#ffffff66,transparent);transform:skewX(-18deg);animation:varre 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes varre{60%,100%{left:110%}}
+.banda .linha{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#d9520c55,#ff8a2a,#d9520c55);box-shadow:0 0 12px #ff8a2a}
+.banda .volta{position:absolute;left:10px;top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#ff8a2a;background:#121316;border:1px solid #ff8a2a77;box-shadow:0 4px 14px #0007;text-decoration:none}
+.cab{max-width:560px;margin:0 auto;padding:20px 16px 6px}
+.cab h1{margin:0;font:800 26px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif}
+.cab p{margin:4px 0 0;color:#4a515c;font-size:15px}
+.bol{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#ff8a2a;background:linear-gradient(160deg,#3a3d44,#121316 60%,#000);border:1px solid #000;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 2px #c9cdd4,0 4px 10px #0005;position:relative}
+.bol svg{filter:drop-shadow(0 0 4px #ff8a2a88)}
+.bol:before,.bol:after{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:#9aa0aa;top:4px;left:4px}.bol:after{left:auto;right:4px;top:auto;bottom:4px}
+.cromo{position:relative;overflow:hidden;color:#14171c;border:1px solid #ffffffcc;background:linear-gradient(180deg,#fff,#dfe2e6 45%,#b4bac3 55%,#eef0f2);box-shadow:inset 0 1px #fff,0 6px 14px -6px #0006,0 8px 18px -12px #ff8a2a;transition:transform .12s}
+.cromo:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffffbb 50%,transparent 65%);transform:translateX(-130%);animation:brc 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes brc{60%,100%{transform:translateX(130%)}}
+.cromo:active{transform:scale(.97)}
+.card{background:linear-gradient(180deg,#fff,#eff0f2);border:1px solid #fff;border-radius:20px;box-shadow:0 14px 28px -14px #0005,0 0 0 1px #c9cdd4}
+/* tabela em placar: placa preta com números claros e laranja */
+.tbw{overflow-x:auto;margin-top:12px;border-radius:14px;background:#0d0e10;border:1px solid #000;box-shadow:inset 0 2px 10px #000,0 0 0 2px #c9cdd4}
+.tb{width:100%;border-collapse:collapse;font:13.5px/1.3 ui-monospace,Menlo,'DejaVu Sans Mono',monospace;font-variant-numeric:tabular-nums}
+.tb th{font:800 11.5px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;color:#ffa556;background:linear-gradient(180deg,#2a2d33,#16171b);border-bottom:2px solid #ff8a2a;padding:8px 5px;text-align:right}
+.tb td{color:#e9eaee;padding:7px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid #ffffff14}
+.tb th:first-child,.tb td:first-child{text-align:left;padding-left:10px}
+.tb td:first-child{color:#c9cdd4}
+.tb td:last-child{font-weight:800;color:#ffb066;text-shadow:0 0 6px #ff8a2a66}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+main{max-width:560px;margin:0 auto;padding:12px 16px 40px}
 .tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
-.tipo button{min-height:56px;border-radius:14px;font-weight:800;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tipo button{min-height:64px;border-radius:16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:10px;text-align:left}
+.tipo .bol{width:42px;height:42px}
+.tipo button.on{color:#ffa556;border-color:#000;background:linear-gradient(180deg,#34373e,#15171b 55%,#0b0c0e);box-shadow:inset 0 1px #ffffff2a,inset 0 -3px 0 #ff8a2a,0 0 0 2px #ff8a2a,0 8px 18px -10px #ff8a2a}
+.tipo button.on:after{background:linear-gradient(110deg,transparent 35%,#ffffff22 50%,transparent 65%)}
 .tema{margin:0 0 12px}
-.tema>button{width:100%;min-height:60px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;font-weight:800;font-size:17px}
-.tema .ic{width:40px;height:40px;border-radius:10px;background:#14171c;color:#ff9a4d;display:grid;place-items:center;flex:none}
-.tema .q{flex:1}.tema svg.s{transition:transform .25s;flex:none}
+.tema>button{width:100%;min-height:64px;border-radius:16px;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;font-weight:800;font-size:17px}
+.tema>button.on{box-shadow:inset 0 1px #fff,0 0 0 2px #ff8a2a,0 8px 18px -10px #ff8a2a}
+.tema .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#ff8a2a;background:linear-gradient(160deg,#3a3d44,#121316 60%,#000);border:1px solid #000;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 2px #c9cdd4,0 4px 10px #0005;position:relative}
+.tema .ic svg{filter:drop-shadow(0 0 4px #ff8a2a88)}
+.tema .ic:before,.tema .ic:after{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:#9aa0aa;top:4px;left:4px}.tema .ic:after{left:auto;right:4px;top:auto;bottom:4px}
+.tema .q{flex:1;position:relative}.tema svg.s{flex:none;color:#14171c;transition:transform .25s;position:relative}
 .tema.on>button svg.s{transform:rotate(90deg)}
-.sub{display:none;padding:10px 0 0}.tema.on>.sub{display:block}
-.p{border:1px solid #33363e;background:#181a1f;border-radius:14px;margin:0 0 10px}
-.p>button{width:100%;min-height:54px;padding:12px 14px;display:flex;gap:10px;align-items:center;text-align:left;font-weight:800;font-size:16px;color:#eceef1}
-.p>button .q{flex:1}.p>button svg{color:#ff9a4d;flex:none;transition:transform .25s}
+.sub{display:none;padding:12px 0 0}.tema.on>.sub{display:block}
+.p{background:linear-gradient(180deg,#fff,#f1f2f4);border:1px solid #fff;border-radius:16px;margin:0 0 10px;box-shadow:0 4px 10px -6px #0005,0 0 0 1px #cfd3d9}
+.p.on{box-shadow:0 0 0 2px #ff8a2a,0 8px 16px -10px #ff8a2a}
+.p>button{width:100%;min-height:56px;padding:12px 14px;display:flex;gap:10px;align-items:center;text-align:left;font-weight:800;font-size:16px;color:#14171c}
+.p>button .q{flex:1}.p>button svg{color:#c2470a;flex:none;transition:transform .25s}
 .p.on>button svg{transform:rotate(90deg)}
 .r{display:none;padding:0 14px 14px}.p.on>.r{display:block}
 .passo{display:flex;gap:12px;margin:12px 0 0}
-.num{flex:none;width:30px;height:30px;border-radius:50%;background:#ff8a2a;color:#1a0c02;font-weight:900;display:grid;place-items:center;font-size:15px}
-.passo .t{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#b9bdc6;font-weight:800}
-.val{display:block;font-size:20px;line-height:1.25;font-weight:900;color:#ffb877;margin:2px 0}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(160deg,#3a3d44,#121316 60%,#000);color:#ffa556;font-weight:900;display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 2px #c9cdd4}
+.passo .t{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#4a515c;font-weight:800}
+.val{display:block;font-size:19px;line-height:1.25;font-weight:900;color:#a84300;margin:2px 0}
 .est{display:inline-flex;align-items:center;gap:6px;font-weight:800;border-radius:8px;padding:2px 8px;font-size:14px;margin-right:6px}
 .sim{background:#15803d;color:#fff}.nao{background:#b91c1c;color:#fff}
-.tx{color:#e3e6ea}
+.tx{color:#2b2f36}
 .tx.esc::after{content:"";display:inline-block;width:2px;height:1em;background:#ff8a2a;margin-left:2px;vertical-align:-2px}
-.tbw{overflow-x:auto;margin-top:12px}
-.tb{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-.tb th{background:#ff8a2a;color:#1a0c02;font-size:11.5px;padding:7px 4px;text-align:right;line-height:1.15}
-.tb td{padding:7px 4px;text-align:right;border-bottom:1px solid #2a2d33;white-space:nowrap}
-.tb th:first-child,.tb td:first-child{text-align:left;padding-left:8px}
-.tb td:last-child{font-weight:800;color:#ffb877}
-.vazio{text-align:center;color:#b9bdc6;margin:30px 10px}
-:focus-visible{outline:3px solid #ff8a2a;outline-offset:2px}
+.vazio{text-align:center;color:#4a515c;margin:30px 10px}
 </style>
 </head>
 <body>
-<div class="faixa"></div>
-<header><a class="volta" href="../" aria-label="Voltar"></a><small>INDUS · LOJAS</small><h1>ESCALA 5x2</h1><p>Dúvidas de pagamento, passo a passo.</p></header>
+<header class="banda"><a class="volta" href="../" aria-label="Voltar"></a><small>INDUS · LOJAS</small><div class="placa" aria-hidden="true"><b>GERENTES</b></div><i class="linha" aria-hidden="true"></i></header>
+<div class="cab"><h1>ESCALA 5x2</h1><p>Dúvidas de pagamento, passo a passo.</p></div>
 <main>
  <div class="tipo" role="group" aria-label="Tipo da loja"><button type="button" class="cromo" data-t="shop" aria-pressed="false"></button><button type="button" class="cromo" data-t="rua" aria-pressed="false"></button></div>
  <div id="lista"><p class="vazio">Toque em Shopping ou Loja de rua para ver os temas.</p></div>
@@ -89,12 +113,15 @@ function escrever(box){const tx=[...box.querySelectorAll('.tx')];if(calmo)return
  const prox=()=>{if(k>=tx.length)return;const s=tx[k],t=s.dataset.t;let i=0;s.classList.remove('pre');s.classList.add('esc');
   const tic=()=>{i+=2;s.textContent=t.slice(0,i);if(i<t.length)setTimeout(tic,16);else{s.classList.remove('esc');k++;prox()}};tic()};prox();}
 function tabela(tb){return '<div class="tbw"><table class="tb"><thead><tr><th>Horas</th><th>Extra 50% (R$)</th><th>Extra 100% (R$)</th><th>Pagar feriado (R$)</th></tr></thead><tbody>'+tb.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</tbody></table></div>'}
+/* 15/12/2026 · tema C1: números da tabela giram como placar e param no valor certo */
+function girar(els){if(calmo)return;els.forEach((s,k)=>{const v=s.dataset.v||s.textContent;s.dataset.v=v;const d=k*10,t0=performance.now();
+ const tick=()=>{const e=performance.now()-t0-d,fix=Math.max(0,Math.floor(e/70));s.textContent=[...v].map((ch,i)=>/\d/.test(ch)&&i>=fix?(e<0?'0':String(Math.random()*10|0)):ch).join('');if(fix<v.length)requestAnimationFrame(tick);else s.textContent=v};tick()})}
 const itens=(g,tipo)=>g.it.filter(i=>!i.so||i.so===tipo);
 
 </script>
 <script>
 document.querySelector('.volta').innerHTML=svg('voltar',22,2.4);
-const [bS,bR]=document.querySelectorAll('.tipo button');bS.innerHTML=svg('shop')+'Shopping';bR.innerHTML=svg('rua')+'Loja de rua';
+const [bS,bR]=document.querySelectorAll('.tipo button');bS.innerHTML='<span class="bol">'+svg('shop',24)+'</span>Shopping';bR.innerHTML='<span class="bol">'+svg('rua',24)+'</span>Loja de rua';
 let tipo='';
 function resp(i){let k=0,h='';
  if(i.p.length)h+='<div class="passo"><span class="num">'+(++k)+'</span><div><span class="t">'+(i.tb?'Dados da tabela':'O que pagar')+'</span>'+i.p.map(x=>'<span class="val">'+esc(x)+'</span>').join('')+'</div></div>';
@@ -103,7 +130,7 @@ function resp(i){let k=0,h='';
 function montar(){document.getElementById('lista').innerHTML=G.map(g=>{const its=itens(g,tipo);if(!its.length)return'';
  return '<section class="tema"><button type="button" class="cromo" aria-expanded="false"><span class="ic">'+svg(g.id)+'</span><span class="q">'+g.t+'</span><svg class="s" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC.seta+'</svg></button><div class="sub">'+
  its.map(i=>'<div class="p"><button type="button" aria-expanded="false"><span class="q">'+esc(i.q)+'</span>'+svg('seta',20,2.6)+'</button><div class="r">'+resp(i)+'</div></div>').join('')+'</div></section>'}).join('')}
-document.getElementById('lista').addEventListener('click',e=>{const b=e.target.closest('button[aria-expanded]');if(!b)return;const box=b.parentElement,on=box.classList.toggle('on');b.setAttribute('aria-expanded',on);b.classList.toggle('on',on&&box.classList.contains('tema'));if(on&&box.classList.contains('p'))escrever(box)});
+document.getElementById('lista').addEventListener('click',e=>{const b=e.target.closest('button[aria-expanded]');if(!b)return;const box=b.parentElement,on=box.classList.toggle('on');b.setAttribute('aria-expanded',on);b.classList.toggle('on',on&&box.classList.contains('tema'));if(on&&box.classList.contains('p')){escrever(box);girar([...box.querySelectorAll('.tb td')])}});
 function escolher(t){tipo=t;[bS,bR].forEach(b=>{const v=b.dataset.t===t;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});montar()}
 bS.onclick=()=>{escolher('shop');guardar('shop')};bR.onclick=()=>{escolher('rua');guardar('rua')};
 function guardar(t){try{localStorage.setItem('escala-tipo',t)}catch(e){}history.replaceState(null,'','#'+(t==='shop'?'shopping':'rua'))}
