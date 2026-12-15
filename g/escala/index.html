@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f6,#121316);--card:light-dark(#fff,#1c1e22);--ink:light-dark(#16181c,#f1f1f3);--mut:light-dark(#555b66,#a9aeb8);--line:light-dark(#e2e4e9,#2c2f36);--ac:#ff8a2a;
---dom:light-dark(#c2410c,#ff9a4d);--domf:light-dark(#fff1e6,#33200f);--fol:light-dark(#15803d,#5fd38a);--folf:light-dark(#e9f8ef,#10291a);--fre:light-dark(#7c3aed,#b79cff);--fref:light-dark(#f2ecff,#231a3a);--obs:light-dark(#8a5300,#f2c14e);--obsf:light-dark(#fff7dc,#2e260d)}
+--dom:light-dark(#c2410c,#ff9a4d);--domf:light-dark(#fff1e6,#33200f);--fol:light-dark(#15803d,#5fd38a);--folf:light-dark(#e9f8ef,#10291a);--fre:light-dark(#7c3aed,#b79cff);--fref:light-dark(#f2ecff,#231a3a);--obs:light-dark(#8a5300,#f2c14e);--tab:light-dark(#be123c,#ff7a9a);--tabf:light-dark(#ffe4ea,#3a1220);--obsf:light-dark(#fff7dc,#2e260d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -23,8 +23,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 body{background:radial-gradient(circle at 15% -10%,#ffe2c4 0,transparent 40%),radial-gradient(circle at 100% 30%,#ffe9d6 0,transparent 35%),linear-gradient(180deg,#f6f7f9,#eceef2);background-attachment:fixed}
 @media (prefers-color-scheme:dark){body{background:radial-gradient(circle at 15% -10%,#3a2310 0,transparent 40%),linear-gradient(180deg,#16181c,#0f1013);background-attachment:fixed}}
 :root[data-theme=light] body{background:radial-gradient(circle at 15% -10%,#ffe2c4 0,transparent 40%),linear-gradient(180deg,#f6f7f9,#eceef2)}
-header{background:radial-gradient(ellipse at 50% 0,#2e3036,#121316);color:#fff;padding:24px 16px 22px;text-align:center;box-shadow:0 8px 24px #0004}
-header .t{font:900 34px/1 'Arial Black',system-ui;letter-spacing:.1em;background:linear-gradient(180deg,#fff,#c9cdd4 45%,#7c818b 55%,#e3e6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+header{background:radial-gradient(ellipse at 50% 0,#2e3036,#121316);color:#fff;padding:calc(24px + env(safe-area-inset-top)) 64px 22px;text-align:center;box-shadow:0 8px 24px #0004}
+header .t{font:900 clamp(26px,8vw,34px)/1 'Arial Black',system-ui;letter-spacing:.1em;background:linear-gradient(180deg,#fff,#c9cdd4 45%,#7c818b 55%,#e3e6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
 header i{display:block;height:3px;max-width:220px;margin:10px auto 8px;border-radius:2px;background:linear-gradient(90deg,#ffc07a,#ff8a2a,#d9520c);box-shadow:0 0 10px #ff8a2a}
 header small{font:800 11px Menlo,monospace;letter-spacing:.35em;color:#ff8a2a}
 header p{margin:10px 0 0;color:#c9ccd3;font-size:15px}
@@ -64,9 +64,11 @@ button.on>.seta{transform:rotate(90deg)}
 @media (prefers-color-scheme:dark){.inf{background:#e7e9ee;color:#14171c}}
 .tx.esc::after{content:"";display:inline-block;width:2px;height:1em;background:#ff8a2a;margin-left:2px;vertical-align:-2px;animation:pisca .7s steps(1) infinite}
 @keyframes pisca{50%{opacity:0}}
+.resp:has(.tb){padding-left:10px;padding-right:10px}.tb{width:100%;border-collapse:collapse;margin:12px 0 0;font-size:13.5px;font-variant-numeric:tabular-nums}.tb th{background:#14171c;color:#fff;font-size:11.5px;font-weight:800;padding:7px 4px;text-align:right;line-height:1.15}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:8px}.tb td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.tb td:last-child{font-weight:800;color:var(--c)}.tb tbody tr:nth-child(even){background:var(--f)}.tb th:last-child,.tb td:last-child{padding-right:8px}
+header{position:relative}.volta{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1.5px solid #ff8a2a;background:#ffffff10;color:#ff8a2a;display:grid;place-items:center;text-decoration:none}.volta:focus-visible{outline:3px solid #ff8a2a;outline-offset:2px}
 footer{color:var(--mut);font-size:13px;text-align:center;margin-top:24px}
 </style>
-<header><div class="t">ESCALA 5x2</div><i></i><small>INDUS · LOJAS</small><p>Escolha o tipo da loja e toque no tema da dúvida.</p></header>
+<header><a class="volta" href="../" aria-label="Voltar" id="volta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a><div class="t">ESCALA 5x2</div><i></i><small>INDUS · LOJAS</small><p>Escolha o tipo da loja e toque no tema da dúvida.</p></header>
 <main>
 <div class="tipo" role="group" aria-label="Tipo da loja">
  <button type="button" class="cromo" id="bShop" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Shopping</button>
@@ -90,14 +92,18 @@ const G=[
   {q:'Caixa freelance',p:['Tabela por hora 100%','Passagem','Almoço (sábado)'],l:[]},
   {q:'Ajudante de caixa freelance',p:['Tabela por hora','Passagem','Almoço (sábado)'],l:[]},
   {q:'Dobradeira freelance',p:['R$ 100,00','Passagem','Almoço (sábado)'],l:[]}]},
+ {id:'tab',t:'Tabelas de horas extras',c:'--tab',f:'--tabf',it:[
+  {q:'Tabela do vendedor',p:['Salário R$ 1.770,00','Divisor 210 horas','Mínimo do feriado R$ 101,14'],l:[['Atenção','nao','Estas tabelas não valem para Teixeira de Freitas (outro estado).'],['Pagar','inf','Hora extra + almoço + transporte.']],tb:[["01:00", "12,64", "16,86", "101,14"], ["01:30", "18,96", "25,29", "101,14"], ["02:00", "25,29", "33,71", "101,14"], ["02:30", "31,61", "42,14", "101,14"], ["03:00", "37,93", "50,57", "101,14"], ["03:30", "44,25", "59,00", "101,14"], ["04:00", "50,57", "67,43", "101,14"], ["04:30", "56,89", "75,86", "101,14"], ["05:00", "63,21", "84,29", "101,14"], ["05:30", "69,54", "92,71", "101,14"], ["06:00", "75,86", "101,14", "101,14"], ["06:30", "82,18", "109,57", "109,57"], ["07:00", "88,50", "118,00", "118,00"], ["07:30", "94,82", "126,43", "126,43"], ["08:00", "101,14", "134,86", "134,86"], ["08:30", "107,46", "143,29", "143,29"], ["09:00", "113,79", "151,71", "151,71"], ["09:30", "120,11", "160,14", "160,14"], ["10:00", "126,43", "168,57", "168,57"], ["10:30", "132,75", "177,00", "177,00"], ["11:00", "139,07", "185,43", "185,43"], ["11:30", "145,39", "193,86", "193,86"], ["12:00", "151,71", "202,29", "202,29"]]},
+  {q:'Tabela do operador de caixa',p:['Salário R$ 2.256,12','Divisor 210 horas','Mínimo do feriado R$ 101,14'],l:[['Atenção','nao','Estas tabelas não valem para Teixeira de Freitas (outro estado).'],['Pagar','inf','Hora extra + almoço + transporte.']],tb:[["01:00", "16,12", "21,49", "101,14"], ["01:30", "24,17", "32,23", "101,14"], ["02:00", "32,23", "42,97", "101,14"], ["02:30", "40,29", "53,72", "101,14"], ["03:00", "48,35", "64,46", "101,14"], ["03:30", "56,40", "75,20", "101,14"], ["04:00", "64,46", "85,95", "101,14"], ["04:30", "72,52", "96,69", "101,14"], ["05:00", "80,58", "107,43", "107,43"], ["05:30", "88,63", "118,18", "118,18"], ["06:00", "96,69", "128,92", "128,92"], ["06:30", "104,75", "139,66", "139,66"], ["07:00", "112,81", "150,41", "150,41"], ["07:30", "120,86", "161,15", "161,15"], ["08:00", "128,92", "171,89", "171,89"], ["08:30", "136,98", "182,64", "182,64"], ["09:00", "145,04", "193,38", "193,38"], ["09:30", "153,09", "204,13", "204,13"], ["10:00", "161,15", "214,87", "214,87"], ["10:30", "169,21", "225,61", "225,61"], ["11:00", "177,27", "236,36", "236,36"], ["11:30", "185,32", "247,10", "247,10"], ["12:00", "193,38", "257,84", "257,84"]]},
+  {q:'Tabela do panfleteiro',p:['Salário R$ 2.010,26','Mínimo do feriado R$ 101,14'],l:[['Atenção','nao','Estas tabelas não valem para Teixeira de Freitas (outro estado).'],['Pagar','inf','Hora extra + almoço + transporte.']],tb:[["01:00", "14,36", "19,15", "101,14"], ["01:30", "21,54", "28,72", "101,14"], ["02:00", "28,72", "38,29", "101,14"], ["02:30", "35,90", "47,86", "101,14"], ["03:00", "43,08", "57,44", "101,14"], ["03:30", "50,26", "67,01", "101,14"], ["04:00", "57,44", "76,58", "101,14"], ["04:30", "64,62", "86,15", "101,14"], ["05:00", "71,80", "95,73", "101,14"], ["05:30", "78,97", "105,30", "105,30"], ["06:00", "86,15", "114,87", "114,87"], ["06:30", "93,33", "124,44", "124,44"], ["07:00", "100,51", "134,02", "134,02"], ["07:30", "107,69", "143,59", "143,59"], ["08:00", "114,87", "153,16", "153,16"], ["08:30", "122,05", "162,74", "162,74"], ["09:00", "129,23", "172,31", "172,31"], ["09:30", "136,41", "181,88", "181,88"], ["10:00", "143,59", "191,45", "191,45"], ["10:30", "150,77", "201,03", "201,03"], ["11:00", "157,95", "210,60", "210,60"], ["11:30", "165,13", "220,17", "220,17"], ["12:00", "172,31", "229,74", "229,74"]]}]},
  {id:'obs',t:'Observações',c:'--obs',f:'--obsf',it:[
   {q:'Valor mínimo do dia',p:[],l:[['Obs. 1','inf','Ao usar a tabela, favor respeitar o valor mínimo do dia.']]},
   {q:'Almoço de R$ 30,00',p:[],l:[['Obs. 2','inf','Os R$ 30,00 de almoço serão dados quando o fluxo estiver muito grande e não for possível fazer o horário de almoço. Mas o ponto precisa ser batido.']]},
   {q:'Horas extras em dia de escala',p:[],l:[['Obs. 3','inf','As horas extras necessárias em dias de escala serão pagas por banco de horas ou folgas.']]}]}];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SETA='<svg class="seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-const IC={dom:'<path d="M4 6h16v15H4z"/><path d="M4 10h16"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M9 15l2 2 4-4"/>',fol:'<path d="M12 3v3"/><circle cx="12" cy="14" r="7"/><path d="M12 11v3l2 2"/>',fre:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8h5"/><path d="M19.5 5.5v5"/>',obs:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v5h1"/>'};
-const COR={dom:['#ff8a2a','linear-gradient(160deg,#ffb066,#ff7a12 55%,#d9520c)'],fol:['#16a34a','linear-gradient(160deg,#5fe08f,#16a34a 55%,#0f7a36)'],fre:['#8b5cf6','linear-gradient(160deg,#c4a8ff,#8b5cf6 55%,#6d28d9)'],obs:['#eab308','linear-gradient(160deg,#ffe066,#eab308 55%,#b45309)']};
+const IC={tab:'<path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M4 14h16"/><path d="M10 9v11"/>',dom:'<path d="M4 6h16v15H4z"/><path d="M4 10h16"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M9 15l2 2 4-4"/>',fol:'<path d="M12 3v3"/><circle cx="12" cy="14" r="7"/><path d="M12 11v3l2 2"/>',fre:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8h5"/><path d="M19.5 5.5v5"/>',obs:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v5h1"/>'};
+const COR={tab:['#e11d48','linear-gradient(160deg,#ff8aa5,#e11d48 55%,#9f1239)'],dom:['#ff8a2a','linear-gradient(160deg,#ffb066,#ff7a12 55%,#d9520c)'],fol:['#16a34a','linear-gradient(160deg,#5fe08f,#16a34a 55%,#0f7a36)'],fre:['#8b5cf6','linear-gradient(160deg,#c4a8ff,#8b5cf6 55%,#6d28d9)'],obs:['#eab308','linear-gradient(160deg,#ffe066,#eab308 55%,#b45309)']};
 const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tipo='',n=0;
 function montar(){const L=document.getElementById('lista');n=0;
@@ -106,7 +112,7 @@ function montar(){const L=document.getElementById('lista');n=0;
   '<div class="rs" id="'+tid+'"><div><div class="ops">'+its.map(i=>{const id='r'+(n++);
    return '<div class="op"><button type="button" class="cromo" aria-expanded="false" aria-controls="'+id+'"><span class="q">'+esc(i.q)+'</span>'+SETA+'</button>'+
    '<div class="rs" id="'+id+'"><div><div class="resp">'+(i.p.length?'<div class="pg">'+i.p.map((x,k)=>'<span style="transition-delay:'+(k*90)+'ms">'+esc(x)+'</span>').join('')+'</div>':'')+
-   i.l.map(x=>'<p class="ln"><b class="'+x[1]+'">'+esc(x[0])+'</b><span class="tx" data-t="'+esc(x[2])+'">'+esc(x[2])+'</span></p>').join('')+'</div></div></div></div>'}).join('')+'</div></div></div></section>'}).join('');}
+   i.l.map(x=>'<p class="ln"><b class="'+x[1]+'">'+esc(x[0])+'</b><span class="tx" data-t="'+esc(x[2])+'">'+esc(x[2])+'</span></p>').join('')+(i.tb?'<table class="tb"><thead><tr><th>Horas</th><th>Extra 50% (R$)</th><th>Extra 100% (R$)</th><th>Pagar feriado (R$)</th></tr></thead><tbody>'+i.tb.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</tbody></table>':'')+'</div></div></div></div>'}).join('')+'</div></div></div></section>'}).join('');}
 function escrever(rs){const tx=[...rs.querySelectorAll('.tx')];if(calmo)return;
  tx.forEach(s=>{s.textContent='';s.classList.remove('esc')});
  let k=0;const prox=()=>{if(k>=tx.length||!rs.classList.contains('on'))return;const s=tx[k],t=s.dataset.t;let i=0;s.classList.add('esc');
@@ -119,6 +125,7 @@ function escolher(t,salvar){tipo=t;for(const [id,v] of [['bShop','shop'],['bRua'
  if(salvar){try{localStorage.setItem('escala-tipo',t)}catch(e){}history.replaceState(null,'','#'+(t==='shop'?'shopping':'rua'))}}
 document.getElementById('bShop').addEventListener('click',()=>escolher('shop',true));
 document.getElementById('bRua').addEventListener('click',()=>escolher('rua',true));
+document.getElementById('volta').addEventListener('click',e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(_){}});
 let ini=location.hash==='#shopping'?'shop':location.hash==='#rua'?'rua':'';
 if(!ini){try{ini=localStorage.getItem('escala-tipo')||''}catch(e){}}
 if(ini==='shop'||ini==='rua')escolher(ini,false);
