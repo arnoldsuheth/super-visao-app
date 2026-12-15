@@ -111,90 +111,104 @@ tfoot td{font-weight:800;border-top:1px solid var(--or);border-bottom:0;backgrou
 <h2>Lojas · do melhor para o pior</h2><section class="grid" id="grid"></section>
 <div id="pa-w"><h2>Precisam de atenção</h2><section class="pa-l" id="pa"></section></div>
 <h2>Evolução das semanas</h2><section class="ev"><div class="evb" id="ev"></div><div class="leg"><span><i style="background:linear-gradient(0deg,#f97316,#fbbf24)"></i>Vendido</span><span><i style="background:#2a2d33"></i>Meta</span></div></section>
-<h2>Resumo para a diretoria</h2><section class="tw"><table><thead><tr><th>LOJA</th><th>META (R$)</th><th>VENDIDO (R$)</th><th>%</th><th class="hpv">PA</th><th class="hpv">VVPA (R$)</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></section>
+<h2>Resumo para a diretoria</h2><section class="tw"><table><thead><tr><th>LOJA</th><th>META (R$)</th><th>VENDIDO (R$)</th><th>%</th><th class="hpv">PROJEÇÃO</th><th class="hpv">VS DEZ/25</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></section>
 <p class="rod" id="rod"></p>
 </div>
 <script type="text/plain" id="tpl">
 const D=window.__D;
-const NB=' ';
+const NB=' ';
 const brl=v=>'R$'+NB+Math.round(v).toLocaleString('pt-BR');
 const num=v=>Math.round(v).toLocaleString('pt-BR');
 const pc=v=>Math.round(v*100)+'%';
 const dec=(v,c=2)=>v.toFixed(c).replace('.',',');
+const sn=v=>(v>=0?'+':'−')+dec(Math.abs(v*100),1)+'%';
 const nm=n=>n.toLowerCase().replace(/(^|\s|\.|-\s)(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/\bIi\b/,'II').replace(/ (Da|De|Do|Das|Dos) /g,m=>m.toLowerCase()).replace(/\bBa\b/,'BA').replace(/\bM\. á/,'M. Á');
 const cor=p=>p>=1?'ok':p>=.85?'at':'ur';
 const COR={ok:'#22c55e',at:'#f5a524',ur:'#ef4444'};
-const semFeitas=D.lojas[0].real.map((_,i)=>D.lojas.every(l=>l.real[i]!=null));
-const ultima=semFeitas.lastIndexOf(true);
-let per=ultima>=0?ultima:0; // índice da semana ou 4 = mês
-const ate=D.ate?new Date(D.ate+'T12:00:00'):null;const dia=ate?ate.getDate():0;
+const p2=d=>String(d).padStart(2,'0');
+// 15/12/2026: o placar usa os "cortes" da planilha VENDAS (acumulado do mês por loja até a data)
+const CS=(D.cortes||[]).slice().sort((a,b)=>a.ate<b.ate?-1:1);
+const vazio=!CS.length;
+const U=vazio?null:CS[CS.length-1];
+const uD=U?new Date(U.ate+'T12:00:00'):null;
+const dia=uD?uD.getDate():0,mm=uD?p2(uD.getMonth()+1):'12';
+const dm=uD?new Date(uD.getFullYear(),uD.getMonth()+1,0).getDate():31;
+const diasF=Math.max(dm-dia,1); // dias que faltam depois do corte
 // 12/12/2026: dias para fechar o mês contados a partir de HOJE (horário de Brasília), contando hoje
 const hojeSP=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 const diasRest=Math.max(new Date(Date.UTC(hojeSP[0],hojeSP[1],0)).getUTCDate()-hojeSP[2]+1,1);
-const frac=D.semanas.map(([a,b])=>{const i=+a.slice(0,2),f=+b.slice(0,2);return Math.max(0,Math.min(1,(dia-i+1)/(f-i+1)))});
-const vazio=ultima<0;
+const SEM=D.semanas.map(([a,b])=>[+a.slice(0,2),+b.slice(0,2)]);
+// meta de um intervalo de dias = soma das metas das semanas, proporcional aos dias que caem dentro dele
+const metaDias=(l,i,f)=>SEM.reduce((a,[s,e],w)=>{const o=Math.min(f,e)-Math.max(i,s)+1;return a+(o>0?l.metas[w]*o/(e-s+1):0)},0);
+// blocos: diferença entre cortes seguidos (o 1º vai do dia 1 até a data dele)
+const BL=CS.map((c,k)=>{const ant=CS[k-1],i=ant?+ant.ate.slice(8)+1:1,f=+c.ate.slice(8);
+ const ws=SEM.map(([s,e],w)=>Math.min(f,e)>=Math.max(i,s)?w+1:0).filter(Boolean);
+ return {i,f,c,ant,tit:ws.map(w=>w+'ª').join('+')+' sem',rot:p2(i)+'–'+p2(f)+'/'+mm}});
+let per=BL.length; // índice do bloco ou BL.length = mês
 document.getElementById('dr').textContent=diasRest;document.getElementById('dr').nextElementSibling.innerHTML=(diasRest===1?'dia para':'dias para')+'<br>fechar o mês';
 document.getElementById('ex').hidden=!D.exemplo;
-document.getElementById('sub').textContent='12 lojas · '+(D.atualizado?'resultado até '+D.atualizado:'aguardando o 1º resultado');
+document.getElementById('sub').textContent='12 lojas · '+(D.atualizado?'vendas de 01/'+mm+' até '+D.atualizado:'aguardando o 1º resultado');
 document.getElementById('rod').textContent='SUPER VISÃO · Arnold Suheth';
-function seg(){const s=document.getElementById('seg');s.innerHTML='';
- ['1ª sem','2ª sem','3ª sem','4ª sem','Mês'].forEach((t,i)=>{const b=document.createElement('button');
-  const sub=i<4?D.semanas[i][0].slice(0,2)+'–'+D.semanas[i][1]:'dezembro';
-  b.innerHTML=`<span>${t}</span><small>${i<4&&!semFeitas[i]?'em breve':sub}</small>`;
-  b.setAttribute('aria-pressed',String(i===per));b.disabled=i<4&&!semFeitas[i];b.onclick=()=>{per=i;tudo()};s.appendChild(b)})}
-function dados(){return D.lojas.map(l=>{
- let meta,real,pa,vv;
- if(per<4){meta=l.metas[per];real=l.real[per]||0;pa=l.rpa[per];vv=l.rvv[per]}
- else{meta=l.mes;real=l.real.reduce((a,b)=>a+(b||0),0);const k=l.rpa.filter(x=>x!=null);pa=k.reduce((a,b)=>a+b,0)/k.length;const v=l.rvv.filter(x=>x!=null);vv=v.reduce((a,b)=>a+b,0)/v.length}
- const metaFeita=l.metas.reduce((a,m,i)=>a+m*frac[i],0);const realMes=l.real.reduce((a,b)=>a+(b||0),0);
- const proj=metaFeita?realMes/metaFeita*l.mes:0;
- return {...l,meta,rl:real,p:meta?real/meta:0,pa2:pa,vv2:vv,falta:Math.max(l.mes-realMes,0)/Math.max(diasRest,1),proj}}).sort((a,b)=>b.p-a.p)}
-function anel(p){const r=32,C=2*Math.PI*r,d=C*Math.min(p,1),c=COR[cor(p)];
+function seg(){const s=document.getElementById('seg');s.innerHTML='';s.style.gridTemplateColumns=`repeat(${BL.length+1},minmax(0,1fr))`;
+ BL.concat([null]).forEach((b,i)=>{const e=document.createElement('button');
+  e.innerHTML=b?`<span>${b.tit}</span><small>${b.rot}</small>`:`<span>Mês</span><small>até ${D.atualizado}</small>`;
+  e.setAttribute('aria-pressed',String(i===per));e.onclick=()=>{per=i;tudo()};s.appendChild(e)})}
+const mes=()=>per===BL.length;
+function dados(){return D.lojas.map(l=>{const n=l.n;
+ const V=U.dez26[n],V25=U.dez25[n],falta=Math.max(l.mes-V,0),proj=V/dia*dm;
+ let meta,rl,rl25;
+ if(mes()){meta=l.mes;rl=V;rl25=V25}
+ else{const b=BL[per];meta=metaDias(l,b.i,b.f);rl=b.c.dez26[n]-(b.ant?b.ant.dez26[n]:0);rl25=b.c.dez25[n]-(b.ant?b.ant.dez25[n]:0)}
+ const p=meta?rl/meta:0,pp=proj/l.mes;
+ return {...l,V,V25,meta,rl,rl25,p,cr:rl25?rl/rl25-1:0,falta,dia:falta/diasF,proj,pp,s:mes()?pp:p}}).sort((a,b)=>b.s-a.s||b.p-a.p)}
+function anel(p,s){const r=32,C=2*Math.PI*r,d=C*Math.min(p,1),c=COR[cor(s)];
  return `<div class="ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="${r}" stroke="#2a2d33" stroke-width="7" fill="none"/><circle cx="38" cy="38" r="${r}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><b>${pc(p)}</b></div>`}
 function soMetas(){document.getElementById('seg').hidden=true;
  ['st','dq','pod','pa-w','grid'].forEach(id=>{const e=document.getElementById(id);if(e){e.hidden=true;const h=e.previousElementSibling;if(h&&h.tagName==='H2')h.hidden=true}});
- const TM=D.lojas.reduce((a,l)=>a+l.mes,0),T1=D.lojas.reduce((a,l)=>a+l.metas[0],0),PAM=D.lojas.reduce((a,l)=>a+l.pa,0)/12,VVM=D.lojas.reduce((a,l)=>a+l.vv,0)/12;
- document.getElementById('k').innerHTML=`<div class="box hl"><span class="lb">Meta do mês</span><span class="vl" style="font-size:clamp(19px,5.2vw,26px)">${brl(TM)}</span><span class="ds">12 lojas</span></div>
- <div class="box"><span class="lb">Meta da 1ª semana</span><span class="vl">${brl(T1)}</span><span class="ds">${D.semanas[0][0]} a ${D.semanas[0][1]}</span></div>
- <div class="box"><span class="lb">PA meta</span><span class="vl">${dec(PAM)}</span><span class="ds">média da rota</span></div>
- <div class="box"><span class="lb">VVPA meta</span><span class="vl">${brl(VVM)}</span><span class="ds">média da rota</span></div>`;
+ const TM=D.lojas.reduce((a,l)=>a+l.mes,0),S=[0,1,2,3].map(i=>D.lojas.reduce((a,l)=>a+l.metas[i],0));
+ document.getElementById('k').innerHTML=`<div class="box hl"><span class="lb">Meta do mês</span><span class="vl" style="font-size:clamp(19px,5.2vw,26px)">${brl(TM)}</span><span class="ds">12 lojas</span></div>`+
+ [0,1,2].map(i=>`<div class="box"><span class="lb">Meta da ${i+1}ª semana</span><span class="vl">${brl(S[i])}</span><span class="ds">${D.semanas[i][0]} a ${D.semanas[i][1]}</span></div>`).join('');
  const ex=document.getElementById('ex');ex.hidden=false;ex.textContent='Aguardando o 1º resultado. Por enquanto, só as metas do mês.';
- const S=[0,1,2,3].map(i=>D.lojas.reduce((a,l)=>a+l.metas[i],0)),mx=Math.max(...S);
+ const mx=Math.max(...S);
  document.getElementById('ev').innerHTML=S.map((m,i)=>`<div><b>${(m/1e6).toFixed(2).replace('.',',')} mi</b><i style="height:${m/mx*100}%"></i><small>${i+1}ª semana<br>${D.semanas[i][0].slice(0,2)}–${D.semanas[i][1]}</small></div>`).join('');
  document.querySelector('.leg').hidden=true;document.querySelector('#ev').closest('section').previousElementSibling.textContent='Metas das semanas';
  const L=[...D.lojas].sort((a,b)=>b.mes-a.mes);
- document.querySelector('thead tr').innerHTML='<th>LOJA</th><th>1ª SEM (R$)</th><th>MÊS (R$)</th><th class="hpv">PA</th><th class="hpv">VVPA (R$)</th>';
- document.getElementById('tb').innerHTML=L.map(l=>`<tr><td class="l">${nm(l.n)}</td><td>${num(l.metas[0])}</td><td><b>${num(l.mes)}</b></td><td class="hpv">${dec(l.pa)}</td><td class="hpv">${num(l.vv)}</td></tr>`).join('');
- document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(T1)}</td><td>${num(TM)}</td><td class="hpv">${dec(PAM)}</td><td class="hpv">${num(VVM)}</td></tr>`;
+ document.querySelector('thead tr').innerHTML='<th>LOJA</th><th>1ª SEM (R$)</th><th>MÊS (R$)</th>';
+ document.getElementById('tb').innerHTML=L.map(l=>`<tr><td class="l">${nm(l.n)}</td><td>${num(l.metas[0])}</td><td><b>${num(l.mes)}</b></td></tr>`).join('');
+ document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(S[0])}</td><td>${num(TM)}</td></tr>`;
  document.querySelector('.tw').previousElementSibling.textContent='Metas por loja';}
-function tudo(){if(vazio)return soMetas();seg();const L=dados();
- const TM=L.reduce((a,x)=>a+x.meta,0),TR=L.reduce((a,x)=>a+x.rl,0),TMES=D.lojas.reduce((a,l)=>a+l.mes,0),TP=L.reduce((a,x)=>a+x.proj,0);
- const PA=L.reduce((a,x)=>a+x.pa2,0)/L.length,VV=L.reduce((a,x)=>a+x.vv2,0)/L.length,PAM=D.lojas.reduce((a,l)=>a+l.pa,0)/12,VVM=D.lojas.reduce((a,l)=>a+l.vv,0)/12;
- const nome=per<4?'da '+(per+1)+'ª semana':'do mês';
+function tudo(){if(vazio)return soMetas();seg();const L=dados(),M=mes();
+ const sm=f=>L.reduce((a,x)=>a+f(x),0);
+ const TM=sm(x=>x.meta),TR=sm(x=>x.rl),TR25=sm(x=>x.rl25),TMES=sm(x=>x.mes),TV=sm(x=>x.V),TF=Math.max(TMES-TV,0),TP=TV/dia*dm;
+ const nome=M?'do mês':BL[per].rot;
  document.getElementById('k').innerHTML=`
- <div class="box hl"><span class="lb">Meta ${nome}</span><span class="vl">${pc(TR/TM)}</span><div class="bar"><i style="width:${Math.min(TR/TM,1)*100}%"></i></div></div>
- <div class="box"><span class="lb">Vendido</span><span class="vl">${brl(TR)}</span><span class="ds">meta ${brl(TM)}</span></div>
- <div class="box"><span class="lb">Meta do mês</span><span class="vl">${brl(TMES)}</span><span class="ds">PA ${dec(PAM)} · VVPA ${brl(VVM)}</span></div>
+ <div class="box hl"><span class="lb">Atingido ${nome}</span><span class="vl">${dec(TR/TM*100)}%</span><div class="bar"><i style="width:${Math.min(TR/TM,1)*100}%"></i></div></div>
+ <div class="box"><span class="lb">Vendido</span><span class="vl">${brl(TR)}</span><span class="ds">${M?'01/'+mm+' a '+D.atualizado:'meta '+brl(TM)}</span></div>
+ <div class="box"><span class="lb">Meta do mês</span><span class="vl">${brl(TMES)}</span><span class="ds">falta ${brl(TF)}</span></div>
  <div class="box"><span class="lb">Projeção do mês</span><span class="vl">${brl(TP)}</span><span class="ds">${pc(TP/TMES)} da meta do mês</span></div>`;
- const ok=L.filter(x=>x.p>=1),pt=L.filter(x=>x.p>=.85&&x.p<1),ab=L.filter(x=>x.p<.85);
- document.getElementById('st').innerHTML=`<div class="sok"><b>${ok.length}</b><span>bateram</span></div><div class="sat"><b>${pt.length}</b><span>perto</span></div><div class="sur"><b>${ab.length}</b><span>abaixo</span></div>`;
- const pior=L[L.length-1];
- document.getElementById('dq').innerHTML=`<div><span>Líder</span><b>${nm(L[0].n)}</b><small>${pc(L[0].p)} da meta</small></div>
- <div><span>Mais longe da meta</span><b class="no">${nm(pior.n)}</b><small>${pc(pior.p)} da meta</small></div>
- <div><span>PA da rota</span><b class="${PA>=PAM?'ok':'no'}">${dec(PA)}</b><small>meta ${dec(PAM)}</small></div>
- <div><span>VVPA da rota</span><b class="${VV>=VVM?'ok':'no'}">${brl(VV)}</b><small>meta ${brl(VVM)}</small></div>`;
+ const ok=L.filter(x=>x.s>=1),pt=L.filter(x=>x.s>=.85&&x.s<1),ab=L.filter(x=>x.s<.85);
+ document.getElementById('st').innerHTML=`<div class="sok"><b>${ok.length}</b><span>${M?'no ritmo':'bateram'}</span></div><div class="sat"><b>${pt.length}</b><span>perto</span></div><div class="sur"><b>${ab.length}</b><span>abaixo</span></div>`;
+ const pior=L[L.length-1],TC=TR25?TR/TR25-1:0;
+ document.getElementById('dq').innerHTML=`<div><span>Líder</span><b>${nm(L[0].n)}</b><small>${M?'projeção '+pc(L[0].pp):pc(L[0].p)+' da meta'}</small></div>
+ <div><span>Mais longe da meta</span><b class="no">${nm(pior.n)}</b><small>${M?'projeção '+pc(pior.pp):pc(pior.p)+' da meta'}</small></div>
+ <div><span>Vs dez/25</span><b class="${TC>=0?'ok':'no'}">${sn(TC)}</b><small>dez/25 ${brl(TR25)}</small></div>
+ <div><span>Precisa por dia</span><b>${brl(TF/diasF)}</b><small>nos ${diasF} dias que faltam</small></div>`;
  document.getElementById('pod').innerHTML=L.slice(0,3).map((x,i)=>`<div class="pd p${i+1}"><div class="md">${i+1}º</div><div class="nm">${nm(x.n)}</div><div class="pc">${pc(x.p)}</div></div>`).join('');
- document.getElementById('grid').innerHTML=L.map((x,i)=>`<article class="c"><div class="hd"><span class="ps">${i+1}º</span><span class="nm">${nm(x.n)}</span></div><div class="bd">${anel(x.p)}<div class="rows">
-  <div class="rw big"><span>Vendido</span><b>${brl(x.rl)}</b></div><div class="rw"><span>Meta</span><b>${brl(x.meta)}</b></div><div class="rw fx"><span>Falta por dia</span><b>${brl(x.falta)}</b></div></div></div>
-  <div class="ind"><div><span>PA<small>meta ${dec(x.pa,2)}</small></span><b class="${x.pa2>=x.pa?'ok':'no'}">${dec(x.pa2)}</b></div><div><span>VVPA<small>meta ${brl(x.vv)}</small></span><b class="${x.vv2>=x.vv?'ok':'no'}">${brl(x.vv2)}</b></div></div></article>`).join('');
+ document.getElementById('grid').innerHTML=L.map((x,i)=>`<article class="c"><div class="hd"><span class="ps">${i+1}º</span><span class="nm">${nm(x.n)}</span></div><div class="bd">${anel(x.p,x.s)}<div class="rows">
+  <div class="rw big"><span>Vendido</span><b>${brl(x.rl)}</b></div><div class="rw"><span>${M?'Meta do mês':'Meta '+BL[per].rot}</span><b>${brl(x.meta)}</b></div><div class="rw"><span>Falta no mês</span><b>${brl(x.falta)}</b></div><div class="rw fx"><span>Precisa por dia</span><b>${brl(x.dia)}</b></div></div></div>
+  <div class="ind"><div><span>Vs dez/25<small>${brl(x.rl25)}</small></span><b class="${x.cr>=0?'ok':'no'}">${sn(x.cr)}</b></div><div><span>Projeção<small>${brl(x.proj)}</small></span><b class="${x.pp>=1?'ok':'no'}">${pc(x.pp)}</b></div></div></article>`).join('');
  document.getElementById('pa-w').hidden=!ab.length;
- document.getElementById('pa').innerHTML=ab.map(x=>{const dif=x.meta-x.rl;
-  const tags=[x.pa2<x.pa?`<i>PA ${dec(x.pa2)} · meta ${dec(x.pa)}</i>`:'',x.vv2<x.vv?`<i>VVPA ${brl(x.vv2)} · meta ${brl(x.vv)}</i>`:''].join('');
-  return `<div class="pa"><div class="nm"><span>${nm(x.n)}</span><em>${pc(x.p)}</em></div><div class="rows"><div class="rw"><span>Faltou para a meta</span><b>${brl(dif)}</b></div><div class="rw fx"><span>Precisa por dia até 31/12</span><b>${brl(x.falta)}</b></div></div>${tags?`<div class="tg">${tags}</div>`:''}</div>`}).join('');
- const S=[0,1,2,3].map(i=>({m:D.lojas.reduce((a,l)=>a+l.metas[i],0),r:semFeitas[i]?D.lojas.reduce((a,l)=>a+l.real[i],0):null}));const mx=Math.max(...S.map(s=>Math.max(s.m,s.r||0)));
- document.getElementById('ev').innerHTML=S.map((s,i)=>`<div><b>${s.r!=null?pc(s.r/s.m):'—'}</b><i style="height:${s.m/mx*100}%">${s.r!=null?`<u style="height:${Math.min(s.r/s.m,1.15)*100}%"></u>`:''}</i><small>${i+1}ª semana<br>meta ${(s.m/1e6).toFixed(2).replace('.',',')} mi</small></div>`).join('');
- document.getElementById('tb').innerHTML=L.map(x=>`<tr><td class="l"><i class="dt" style="background:${COR[cor(x.p)]}"></i>${nm(x.n)}</td><td>${num(x.meta)}</td><td><b>${num(x.rl)}</b></td><td><span class="pl ${cor(x.p)}">${pc(x.p)}</span></td><td class="hpv">${dec(x.pa2)}</td><td class="hpv">${num(x.vv2)}</td></tr>`).join('');
- document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(TM)}</td><td>${num(TR)}</td><td>${pc(TR/TM)}</td><td class="hpv">${dec(PA)}</td><td class="hpv">${num(VV)}</td></tr>`;}
+ document.getElementById('pa').innerHTML=ab.map(x=>{
+  const tags=[`<i>Projeção ${pc(x.pp)} da meta</i>`,x.cr<0?`<i>${sn(x.cr)} vs dez/25</i>`:''].join('');
+  return `<div class="pa"><div class="nm"><span>${nm(x.n)}</span><em>${pc(x.p)}</em></div><div class="rows"><div class="rw"><span>${M?'Falta para a meta do mês':'Faltou em '+BL[per].rot}</span><b>${brl(M?x.falta:Math.max(x.meta-x.rl,0))}</b></div><div class="rw fx"><span>Precisa por dia até ${dm}/${mm}</span><b>${brl(x.dia)}</b></div></div><div class="tg">${tags}</div></div>`}).join('');
+ // evolução: blocos já fechados + semanas que ainda não tiveram corte (só a meta)
+ const EV=BL.map(b=>({m:D.lojas.reduce((a,l)=>a+metaDias(l,b.i,b.f),0),r:D.lojas.reduce((a,l)=>a+b.c.dez26[l.n]-(b.ant?b.ant.dez26[l.n]:0),0),t:b.rot}))
+  .concat(SEM.map(([s,e],w)=>({s,e,w})).filter(o=>o.s>dia).map(o=>({m:D.lojas.reduce((a,l)=>a+l.metas[o.w],0),r:null,t:p2(o.s)+'–'+p2(o.e)+'/'+mm})));
+ const mx=Math.max(...EV.map(s=>Math.max(s.m,s.r||0)));const ev=document.getElementById('ev');ev.style.gridTemplateColumns=`repeat(${EV.length},minmax(0,1fr))`;
+ ev.innerHTML=EV.map(s=>`<div><b>${s.r!=null?pc(s.r/s.m):'—'}</b><i style="height:${s.m/mx*100}%">${s.r!=null?`<u style="height:${Math.min(s.r/s.m,1.15)*100}%"></u>`:''}</i><small>${s.t}<br>meta ${(s.m/1e6).toFixed(2).replace('.',',')} mi</small></div>`).join('');
+ document.querySelector('thead tr').innerHTML=`<th>LOJA</th><th>META (R$)</th><th>VENDIDO (R$)</th><th>%</th><th class="hpv">PROJEÇÃO</th><th class="hpv">VS DEZ/25</th>`;
+ document.getElementById('tb').innerHTML=L.map(x=>`<tr><td class="l"><i class="dt" style="background:${COR[cor(x.s)]}"></i>${nm(x.n)}</td><td>${num(x.meta)}</td><td><b>${num(x.rl)}</b></td><td><span class="pl ${cor(x.s)}">${pc(x.p)}</span></td><td class="hpv">${pc(x.pp)}</td><td class="hpv">${sn(x.cr)}</td></tr>`).join('');
+ document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(TM)}</td><td>${num(TR)}</td><td>${dec(TR/TM*100)}%</td><td class="hpv">${pc(TP/TMES)}</td><td class="hpv">${sn(TC)}</td></tr>`;}
 tudo();
 </script>
 <script>
