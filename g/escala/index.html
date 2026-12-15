@@ -20,53 +20,58 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 <style>
-header{background:#16181c;color:#fff;padding:24px 16px 20px;border-bottom:4px solid var(--ac)}
-header div{max-width:760px;margin:0 auto}
-header small{color:#ff9a4d;font-weight:800;font-size:13px}
-header h1{margin:4px 0 6px;font-size:30px;line-height:1.05}
-header p{margin:0;color:#c9ccd3;font-size:15px}
+body{background:radial-gradient(circle at 15% -10%,#ffe2c4 0,transparent 40%),radial-gradient(circle at 100% 30%,#ffe9d6 0,transparent 35%),linear-gradient(180deg,#f6f7f9,#eceef2);background-attachment:fixed}
+@media (prefers-color-scheme:dark){body{background:radial-gradient(circle at 15% -10%,#3a2310 0,transparent 40%),linear-gradient(180deg,#16181c,#0f1013);background-attachment:fixed}}
+:root[data-theme=light] body{background:radial-gradient(circle at 15% -10%,#ffe2c4 0,transparent 40%),linear-gradient(180deg,#f6f7f9,#eceef2)}
+header{background:radial-gradient(ellipse at 50% 0,#2e3036,#121316);color:#fff;padding:24px 16px 22px;text-align:center;box-shadow:0 8px 24px #0004}
+header .t{font:900 34px/1 'Arial Black',system-ui;letter-spacing:.1em;background:linear-gradient(180deg,#fff,#c9cdd4 45%,#7c818b 55%,#e3e6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+header i{display:block;height:3px;max-width:220px;margin:10px auto 8px;border-radius:2px;background:linear-gradient(90deg,#ffc07a,#ff8a2a,#d9520c);box-shadow:0 0 10px #ff8a2a}
+header small{font:800 11px Menlo,monospace;letter-spacing:.35em;color:#ff8a2a}
+header p{margin:10px 0 0;color:#c9ccd3;font-size:15px}
+.cromo{position:relative;overflow:hidden;color:#14171c;border:1px solid #ffffffaa;background:linear-gradient(180deg,#fff,#d7dade 45%,#a7adb6 55%,#eceef1);box-shadow:inset 0 1px #fff,0 4px 12px #0002;transition:transform .12s,box-shadow .2s}
+.cromo::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffffcc 50%,transparent 65%);transform:translateX(-130%);animation:brc 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes brc{60%,100%{transform:translateX(130%)}}
+.cromo:active{transform:scale(.97)}
+.cromo.on{color:#fff;border-color:#ffd2a0;background:linear-gradient(180deg,#ffc07a,#ff8a2a 50%,#d9520c);box-shadow:inset 0 1px #ffe3c2,0 6px 16px #ff7a1255}
+.cromo:focus-visible{outline:3px solid #ff8a2a;outline-offset:2px}
 .tipo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 18px}
-.tipo button{position:relative;overflow:hidden;min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
-.tipo button:active{transform:scale(.96)}
-.tipo button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#16181c;box-shadow:0 6px 18px -6px var(--ac)}
-.tipo svg{flex:none}
+.tipo button{min-height:58px;border-radius:16px;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
 .aviso{text-align:center;color:var(--mut);font-size:15px;margin:30px 0}
-</style>
-<header><div><small>Indus · Lojas</small><h1>Escala 5x2: dúvidas de pagamento</h1><p>Escolha o tipo da loja e toque na dúvida para ver a resposta.</p></div></header>
-<main>
-<div class="tipo" role="group" aria-label="Tipo da loja">
- <button type="button" id="bShop" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Shopping</button>
- <button type="button" id="bRua" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Loja de rua</button>
-</div>
-
-<style>
-.grp{margin:0 0 18px}
-.grp h2{font-size:20px;line-height:1.15;margin:0 0 10px;padding-left:11px;border-left:6px solid var(--c)}
-.dv{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:14px;margin:0 0 10px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
-.dv.on{border-color:var(--c);box-shadow:0 8px 22px -14px var(--c)}
-.dv>button{position:relative;overflow:hidden;width:100%;min-height:56px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:12px 14px;text-align:left;font-weight:800;font-size:16px;line-height:1.25;transition:background .2s,transform .12s}
-.dv>button:active{transform:scale(.985)}
-.dv>button:focus-visible,.tipo button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.dv>button::after,.tipo button::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
-.dv>button.brilho::after,.tipo button.brilho::after{animation:brilho .6s ease}
-@keyframes brilho{to{transform:translateX(120%)}}
-.dv>button .q{flex:1}
-.dv>button .seta{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--f);color:var(--c);transition:transform .25s}
-.dv.on>button .seta{transform:rotate(90deg)}
+.tema{margin:0 0 12px}
+.tema>button{width:100%;min-height:64px;border-radius:16px;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;font-weight:800;font-size:17px;line-height:1.2}
+.tema .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--g);box-shadow:0 4px 10px -3px var(--c),inset 0 1px #ffffff66}
+.tema>button.on .ic{background:#fff;color:var(--c)}
+.tema .q{flex:1}
+.tema .n{flex:none;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 9px;background:#14171c;color:#fff}
+.tema>button.on .n{background:#fff;color:#d9520c}
+.seta{flex:none;transition:transform .25s}
+button.on>.seta{transform:rotate(90deg)}
 .rs{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
-.dv.on .rs{grid-template-rows:1fr}
+.rs.on{grid-template-rows:1fr}
 .rs>div{overflow:hidden}
-.in{padding:0 14px 14px}
-.pg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.pg span{background:var(--f);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
-.dv.on .pg span{opacity:1;transform:none}
+.ops{padding:10px 0 2px 14px;margin-left:16px;border-left:3px solid var(--c)}
+.op{margin:0 0 9px}
+.op>button{width:100%;min-height:52px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;font-weight:800;font-size:15.5px;line-height:1.25}
+.op>button .q{flex:1}
+.op>button:not(.on) .seta{color:var(--c)}
+.resp{background:var(--card);border-radius:0 0 14px 14px;margin:-6px 4px 0;padding:14px 14px 12px;border:1.5px solid var(--line);border-top:0;box-shadow:0 8px 18px -12px #0004}
+.pg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.pg span{background:var(--f);color:var(--ink);border:1.5px solid var(--c);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:800;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.rs.on .pg span{opacity:1;transform:none}
 .ln{display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:7px 0 0}
-.ln b{flex:none;min-width:76px;text-align:center;font-size:12.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-top:2px}
-.sim{background:#15803d;color:#fff}.nao{background:#b91c1c;color:#fff}.inf{background:var(--mut);color:var(--card)}
-.tx.esc::after{content:"";display:inline-block;width:2px;height:1em;background:var(--c);margin-left:2px;vertical-align:-2px;animation:pisca .7s steps(1) infinite}
+.ln b{flex:none;min-width:78px;text-align:center;font-size:12.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-top:2px}
+.sim{background:#15803d;color:#fff}.nao{background:#b91c1c;color:#fff}.inf{background:#14171c;color:#fff}
+@media (prefers-color-scheme:dark){.inf{background:#e7e9ee;color:#14171c}}
+.tx.esc::after{content:"";display:inline-block;width:2px;height:1em;background:#ff8a2a;margin-left:2px;vertical-align:-2px;animation:pisca .7s steps(1) infinite}
 @keyframes pisca{50%{opacity:0}}
 footer{color:var(--mut);font-size:13px;text-align:center;margin-top:24px}
 </style>
+<header><div class="t">ESCALA 5x2</div><i></i><small>INDUS · LOJAS</small><p>Escolha o tipo da loja e toque no tema da dúvida.</p></header>
+<main>
+<div class="tipo" role="group" aria-label="Tipo da loja">
+ <button type="button" class="cromo" id="bShop" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Shopping</button>
+ <button type="button" class="cromo" id="bRua" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Loja de rua</button>
+</div>
 <div id="lista"><p class="aviso">Toque em Shopping ou Loja de rua para ver as dúvidas.</p></div>
 <footer>Escala 5x2 · Indus</footer>
 </main>
@@ -90,32 +95,30 @@ const G=[
   {q:'Almoço de R$ 30,00',p:[],l:[['Obs. 2','inf','Os R$ 30,00 de almoço serão dados quando o fluxo estiver muito grande e não for possível fazer o horário de almoço. Mas o ponto precisa ser batido.']]},
   {q:'Horas extras em dia de escala',p:[],l:[['Obs. 3','inf','As horas extras necessárias em dias de escala serão pagas por banco de horas ou folgas.']]}]}];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const seta='<span class="seta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>';
+const SETA='<svg class="seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const IC={dom:'<path d="M4 6h16v15H4z"/><path d="M4 10h16"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M9 15l2 2 4-4"/>',fol:'<path d="M12 3v3"/><circle cx="12" cy="14" r="7"/><path d="M12 11v3l2 2"/>',fre:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8h5"/><path d="M19.5 5.5v5"/>',obs:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v5h1"/>'};
+const COR={dom:['#ff8a2a','linear-gradient(160deg,#ffb066,#ff7a12 55%,#d9520c)'],fol:['#16a34a','linear-gradient(160deg,#5fe08f,#16a34a 55%,#0f7a36)'],fre:['#8b5cf6','linear-gradient(160deg,#c4a8ff,#8b5cf6 55%,#6d28d9)'],obs:['#eab308','linear-gradient(160deg,#ffe066,#eab308 55%,#b45309)']};
 const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tipo='',n=0;
-function brilho(b){b.classList.remove('brilho');void b.offsetWidth;b.classList.add('brilho')}
-function montar(){
- const L=document.getElementById('lista');n=0;
- L.innerHTML=G.map(g=>{const its=g.it.filter(i=>!i.so||i.so===tipo);if(!its.length)return'';
-  return '<section class="grp" style="--c:var('+g.c+');--f:var('+g.f+')"><h2>'+g.t+'</h2>'+its.map(i=>{const id='r'+(n++);
-   return '<div class="dv"><button type="button" aria-expanded="false" aria-controls="'+id+'"><span class="q">'+esc(i.q)+'</span>'+seta+'</button>'+
-   '<div class="rs" id="'+id+'"><div><div class="in">'+(i.p.length?'<div class="pg">'+i.p.map((x,k)=>'<span style="transition-delay:'+(k*90)+'ms">'+esc(x)+'</span>').join('')+'</div>':'')+
-   i.l.map(x=>'<p class="ln"><b class="'+x[1]+'">'+esc(x[0])+'</b><span class="tx" data-t="'+esc(x[2])+'">'+esc(x[2])+'</span></p>').join('')+'</div></div></div></div>'}).join('')+'</section>'}).join('');
-}
-function escrever(dv){
- const tx=[...dv.querySelectorAll('.tx')];if(calmo)return;
+function montar(){const L=document.getElementById('lista');n=0;
+ L.innerHTML=G.map(g=>{const its=g.it.filter(i=>!i.so||i.so===tipo);if(!its.length)return'';const tid='t'+(n++);
+  return '<section class="tema" style="--c:'+COR[g.id][0]+';--g:'+COR[g.id][1]+';--f:var('+g.f+')"><button type="button" class="cromo" aria-expanded="false" aria-controls="'+tid+'"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[g.id]+'</svg></span><span class="q">'+g.t+'</span><span class="n">'+its.length+'</span>'+SETA+'</button>'+
+  '<div class="rs" id="'+tid+'"><div><div class="ops">'+its.map(i=>{const id='r'+(n++);
+   return '<div class="op"><button type="button" class="cromo" aria-expanded="false" aria-controls="'+id+'"><span class="q">'+esc(i.q)+'</span>'+SETA+'</button>'+
+   '<div class="rs" id="'+id+'"><div><div class="resp">'+(i.p.length?'<div class="pg">'+i.p.map((x,k)=>'<span style="transition-delay:'+(k*90)+'ms">'+esc(x)+'</span>').join('')+'</div>':'')+
+   i.l.map(x=>'<p class="ln"><b class="'+x[1]+'">'+esc(x[0])+'</b><span class="tx" data-t="'+esc(x[2])+'">'+esc(x[2])+'</span></p>').join('')+'</div></div></div></div>'}).join('')+'</div></div></div></section>'}).join('');}
+function escrever(rs){const tx=[...rs.querySelectorAll('.tx')];if(calmo)return;
  tx.forEach(s=>{s.textContent='';s.classList.remove('esc')});
- let k=0;const prox=()=>{if(k>=tx.length||!dv.classList.contains('on'))return;const s=tx[k],t=s.dataset.t;let i=0;s.classList.add('esc');
-  const tic=()=>{if(!dv.classList.contains('on')){s.textContent=t;s.classList.remove('esc');return}
-   i+=2;s.textContent=t.slice(0,i);if(i<t.length)setTimeout(tic,16);else{s.classList.remove('esc');k++;prox()}};tic()};prox();
-}
-document.getElementById('lista').addEventListener('click',e=>{const b=e.target.closest('.dv>button');if(!b)return;const dv=b.parentElement,abre=!dv.classList.contains('on');
- brilho(b);dv.classList.toggle('on',abre);b.setAttribute('aria-expanded',abre);
- if(abre)escrever(dv);else dv.querySelectorAll('.tx').forEach(s=>{s.textContent=s.dataset.t;s.classList.remove('esc')})});
-function escolher(t,salvar){tipo=t;document.getElementById('bShop').setAttribute('aria-pressed',t==='shop');document.getElementById('bRua').setAttribute('aria-pressed',t==='rua');montar();
+ let k=0;const prox=()=>{if(k>=tx.length||!rs.classList.contains('on'))return;const s=tx[k],t=s.dataset.t;let i=0;s.classList.add('esc');
+  const tic=()=>{if(!rs.classList.contains('on')){s.textContent=t;s.classList.remove('esc');return}
+   i+=2;s.textContent=t.slice(0,i);if(i<t.length)setTimeout(tic,16);else{s.classList.remove('esc');k++;prox()}};tic()};prox();}
+document.getElementById('lista').addEventListener('click',e=>{const b=e.target.closest('button[aria-controls]');if(!b)return;const rs=document.getElementById(b.getAttribute('aria-controls')),abre=!rs.classList.contains('on');
+ b.classList.toggle('on',abre);rs.classList.toggle('on',abre);b.setAttribute('aria-expanded',abre);
+ if(b.parentElement.classList.contains('op')){if(abre)escrever(rs);else rs.querySelectorAll('.tx').forEach(s=>{s.textContent=s.dataset.t;s.classList.remove('esc')})}});
+function escolher(t,salvar){tipo=t;for(const [id,v] of [['bShop','shop'],['bRua','rua']]){const el=document.getElementById(id);el.setAttribute('aria-pressed',t===v);el.classList.toggle('on',t===v)}montar();
  if(salvar){try{localStorage.setItem('escala-tipo',t)}catch(e){}history.replaceState(null,'','#'+(t==='shop'?'shopping':'rua'))}}
-document.getElementById('bShop').addEventListener('click',e=>{brilho(e.currentTarget);escolher('shop',true)});
-document.getElementById('bRua').addEventListener('click',e=>{brilho(e.currentTarget);escolher('rua',true)});
+document.getElementById('bShop').addEventListener('click',()=>escolher('shop',true));
+document.getElementById('bRua').addEventListener('click',()=>escolher('rua',true));
 let ini=location.hash==='#shopping'?'shop':location.hash==='#rua'?'rua':'';
 if(!ini){try{ini=localStorage.getItem('escala-tipo')||''}catch(e){}}
 if(ini==='shop'||ini==='rua')escolher(ini,false);
