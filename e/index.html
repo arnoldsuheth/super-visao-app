@@ -78,4 +78,16 @@ function confete(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)r
  const P=Array.from({length:36},()=>({x:x0,y:y0,vx:(Math.random()-.5)*7,vy:-Math.random()*6-2,s:3+Math.random()*4,c:cores[Math.random()*4|0],l:50+Math.random()*25}));
  (function q(){g.clearRect(0,0,innerWidth,innerHeight);let v=0;for(const p of P){if(p.l<=0)continue;v++;p.l--;p.vy+=.25;p.x+=p.vx;p.y+=p.vy;g.globalAlpha=Math.min(1,p.l/20);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.s,p.s)}if(v)requestAnimationFrame(q);else g.clearRect(0,0,innerWidth,innerHeight)})()}
 carregar();
-</script></body></html>
+</script><script id="sv-voltar-js" data-so-sup data-pai="../" data-empurra=".wrap">(function(){/* Botao de voltar (padrao SUPER VISAO): volta para a pagina anterior do mesmo site; se abriu direto, vai para a pagina-mae (data-pai) */
+var s=document.currentScript,pai=s.getAttribute('data-pai')||'',emp=s.getAttribute('data-empurra')||'',r=document.referrer||'',mesmo=false;
+try{var u=new URL(r);mesmo=u.origin===location.origin&&u.pathname!==location.pathname}catch(e){}
+if(!mesmo&&s.hasAttribute('data-so-sup')){/* link enviado para fora: so o supervisor (que tem a chave gravada neste celular) ganha o atalho para o SUPER VISAO */var sup=false;try{for(var i=0;i<localStorage.length;i++)if(/^uni-adm:/.test(localStorage.key(i)))sup=true}catch(e){}if(!sup)pai=''}
+if(!mesmo&&!pai)return;
+function por(){if(document.getElementById('sv-voltar')||document.querySelector('button[aria-label^="Voltar ao"]'))return;
+var b=document.createElement('button');b.type='button';b.id='sv-voltar';b.setAttribute('aria-label','Voltar');
+b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+b.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;margin:0;border-radius:50%;border:1.5px solid #ff8a2a;background:#121316e6;color:#ff8a2a;box-shadow:0 4px 14px #0007;cursor:pointer;-webkit-tap-highlight-color:transparent';
+b.onclick=function(){if(mesmo&&history.length>1)history.back();else location.href=pai||r};
+document.body.appendChild(b);
+if(emp){var el=document.querySelector(emp);if(el){var p=parseFloat(getComputedStyle(el).paddingTop)||0;el.style.paddingTop='calc('+p+'px + 52px)'}}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',por);else por()})();</script></body></html>

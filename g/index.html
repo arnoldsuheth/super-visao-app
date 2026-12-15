@@ -449,6 +449,6 @@ var K='g_de_sv',r=document.referrer||'',base=location.origin+'/super-visao-app/'
 try{if(r.indexOf(base)===0&&r.indexOf(base+'g/')!==0)sessionStorage.setItem(K,'1');if(/[?&]de=sv\b/.test(location.search))sessionStorage.setItem(K,'1');if(sessionStorage.getItem(K)!=='1')return}catch(e){return}
 var b=document.createElement('button');b.type='button';b.id='volta-sv';b.setAttribute('aria-label','Voltar ao SUPER VISÃO');
 b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
-b.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:100000;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;border-radius:50%;border:1px solid #ff8a2a77;background:#121316e6;color:#ff8a2a;box-shadow:0 4px 14px #0007;cursor:pointer';
+b.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:100000;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;border-radius:50%;border:1px solid #ff8a2a77;background:#121316e6;color:#ff8a2a;box-shadow:0 4px 14px #0007;cursor:pointer';
 b.onclick=function(){try{sessionStorage.removeItem(K)}catch(e){}location.href=base};
 function por(){document.body.appendChild(b)}if(document.body)por();else document.addEventListener('DOMContentLoaded',por)})();</script><script src="uniformes.js?v=4"></script></body></html>
