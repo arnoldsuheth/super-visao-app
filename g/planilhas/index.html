@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planilhas de pagamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+html{background:#0e0f12}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(circle at 50% -20%,#2a2d33,#0e0f12 60%);background-attachment:fixed;color:#eceef1;font:16px/1.5 Manrope,Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.faixa{height:6px;background:linear-gradient(90deg,#ffc07a,#ff8a2a,#d9520c);box-shadow:0 0 14px #ff8a2a88}
+header{position:relative;padding:18px 16px 16px 70px;border-bottom:1px solid #2a2d33}
+.volta{position:absolute;left:14px;top:16px;width:44px;height:44px;border-radius:50%;border:1.5px solid #ff8a2a;color:#ff8a2a;display:grid;place-items:center;text-decoration:none}
+header small{font:800 11px Menlo,monospace;letter-spacing:.3em;color:#ff9a4d}
+header h1{margin:2px 0 0;font:900 25px/1.1 'Arial Black',Inter,system-ui;letter-spacing:.04em;background:linear-gradient(180deg,#fff,#c9cdd4 45%,#8d929b 55%,#e3e6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:4px 0 0;color:#b9bdc6;font-size:14.5px}
+main{padding:16px 14px 40px}
+.cromo{color:#14171c;border:1px solid #ffffffaa;background:linear-gradient(180deg,#fff,#d7dade 45%,#a7adb6 55%,#eceef1);box-shadow:inset 0 1px #fff,0 4px 12px #0006}
+.cromo.on{color:#1a0c02;border-color:#ffd2a0;background:linear-gradient(180deg,#ffd2a0,#ff9a4d 50%,#f07a2a)}
+.tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.tipo button{min-height:56px;border-radius:14px;font-weight:800;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tema{margin:0 0 12px}
+.tema>button{width:100%;min-height:60px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;font-weight:800;font-size:17px}
+.tema .ic{width:40px;height:40px;border-radius:10px;background:#14171c;color:#ff9a4d;display:grid;place-items:center;flex:none}
+.tema .q{flex:1}.tema svg.s{transition:transform .25s;flex:none}
+.tema.on>button svg.s{transform:rotate(90deg)}
+.sub{display:none;padding:10px 0 0}.tema.on>.sub{display:block}
+.p{border:1px solid #33363e;background:#181a1f;border-radius:14px;margin:0 0 10px}
+.p>button{width:100%;min-height:54px;padding:12px 14px;display:flex;gap:10px;align-items:center;text-align:left;font-weight:800;font-size:16px;color:#eceef1}
+.p>button .q{flex:1}.p>button svg{color:#ff9a4d;flex:none;transition:transform .25s}
+.p.on>button svg{transform:rotate(90deg)}
+.r{display:none;padding:0 14px 14px}.p.on>.r{display:block}
+.passo{display:flex;gap:12px;margin:12px 0 0}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:#ff8a2a;color:#1a0c02;font-weight:900;display:grid;place-items:center;font-size:15px}
+.passo .t{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#b9bdc6;font-weight:800}
+.val{display:block;font-size:20px;line-height:1.25;font-weight:900;color:#ffb877;margin:2px 0}
+.est{display:inline-flex;align-items:center;gap:6px;font-weight:800;border-radius:8px;padding:2px 8px;font-size:14px;margin-right:6px}
+.sim{background:#15803d;color:#fff}.nao{background:#b91c1c;color:#fff}
+.tx{color:#e3e6ea}
+.tx.esc::after{content:"";display:inline-block;width:2px;height:1em;background:#ff8a2a;margin-left:2px;vertical-align:-2px}
+.tbw{overflow-x:auto;margin-top:12px}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tb th{background:#ff8a2a;color:#1a0c02;font-size:11.5px;padding:7px 4px;text-align:right;line-height:1.15}
+.tb td{padding:7px 4px;text-align:right;border-bottom:1px solid #2a2d33;white-space:nowrap}
+.tb th:first-child,.tb td:first-child{text-align:left;padding-left:8px}
+.tb td:last-child{font-weight:800;color:#ffb877}
+.vazio{text-align:center;color:#b9bdc6;margin:30px 10px}
+:focus-visible{outline:3px solid #ff8a2a;outline-offset:2px}
+</style>
+<style>.tema>button{display:none!important}</style>
+</head>
+<body>
+<div class="faixa"></div>
+<header><a class="volta" href="../" aria-label="Voltar"></a><small>INDUS · LOJAS</small><h1>PLANILHAS</h1><p>Pagamento de horas extras, por função.</p></header>
+<main>
+ <div class="tipo" style="display:none" role="group" aria-label="Tipo da loja"><button type="button" class="cromo" data-t="shop" aria-pressed="false"></button><button type="button" class="cromo" data-t="rua" aria-pressed="false"></button></div>
+ <div id="lista"><p class="vazio">Toque em Shopping ou Loja de rua para ver os temas.</p></div>
+</main>
+<script>
+const SEM='Sem folga na semana seguinte por ter trabalhado no domingo.',COM='Lançar no sistema normalmente.';
+const G=[
+ {id:'dom',t:'Trabalho aos domingos',c:'--dom',f:'--domf',it:[
+  {so:'rua',q:'Domingo na loja de rua: o que pagar?',p:['Tabela por hora 100%','Passagem','Almoço (acima de 6h)'],l:[['Pagar','inf','Pagar na loja.'],['Ponto','nao','Não bater ponto.'],['Folga','inf',SEM],['Comissão','inf',COM]]},
+  {so:'shop',q:'Domingo no shopping em dia de escala: o que pagar?',p:['Tabela por hora 100%','Passagem'],l:[['Pagar','inf','Pagar na loja.'],['Ponto','sim','Bater ponto normalmente.'],['Folga','inf',SEM],['Comissão','inf',COM]]},
+  {so:'shop',q:'Domingo no shopping em dia fora da escala: o que pagar?',p:['Tabela por hora 100%','Passagem','Almoço (acima de 6h)'],l:[['Pagar','inf','Pagar na loja.'],['Ponto','nao','Não bater ponto.'],['Folga','inf',SEM],['Comissão','inf',COM]]}]},
+ {id:'fol',t:'Compra de folga',c:'--fol',f:'--folf',it:[
+  {q:'Compra de folga de segunda a sábado: o que pagar?',p:['Tabela por hora 50%','Passagem'],l:[['Pagar','inf','Pagar na loja.'],['Ponto','nao','Não bater ponto.'],['Comissão','inf',COM]]}]},
+ {id:'fre',t:'Freelance',c:'--fre',f:'--fref',it:[
+  {q:'Panfleteiro freelance',p:['R$ 100,00 a R$ 150,00','Almoço (sábado)'],l:[['Valor','inf','Depende do rendimento. A passagem já está incluída.']]},
+  {q:'Caixa freelance',p:['Tabela por hora 100%','Passagem','Almoço (sábado)'],l:[]},
+  {q:'Ajudante de caixa freelance',p:['Tabela por hora','Passagem','Almoço (sábado)'],l:[]},
+  {q:'Dobradeira freelance',p:['R$ 100,00','Passagem','Almoço (sábado)'],l:[]}]},
+ {id:'tab',t:'Tabelas de horas extras',c:'--tab',f:'--tabf',it:[
+  {q:'Tabela do vendedor',p:['Salário R$ 1.770,00','Divisor 210 horas','Mínimo do feriado R$ 101,14'],l:[['Atenção','nao','Estas tabelas não valem para Teixeira de Freitas (outro estado).'],['Pagar','inf','Hora extra + almoço + transporte.']],tb:[["01:00", "12,64", "16,86", "101,14"], ["01:30", "18,96", "25,29", "101,14"], ["02:00", "25,29", "33,71", "101,14"], ["02:30", "31,61", "42,14", "101,14"], ["03:00", "37,93", "50,57", "101,14"], ["03:30", "44,25", "59,00", "101,14"], ["04:00", "50,57", "67,43", "101,14"], ["04:30", "56,89", "75,86", "101,14"], ["05:00", "63,21", "84,29", "101,14"], ["05:30", "69,54", "92,71", "101,14"], ["06:00", "75,86", "101,14", "101,14"], ["06:30", "82,18", "109,57", "109,57"], ["07:00", "88,50", "118,00", "118,00"], ["07:30", "94,82", "126,43", "126,43"], ["08:00", "101,14", "134,86", "134,86"], ["08:30", "107,46", "143,29", "143,29"], ["09:00", "113,79", "151,71", "151,71"], ["09:30", "120,11", "160,14", "160,14"], ["10:00", "126,43", "168,57", "168,57"], ["10:30", "132,75", "177,00", "177,00"], ["11:00", "139,07", "185,43", "185,43"], ["11:30", "145,39", "193,86", "193,86"], ["12:00", "151,71", "202,29", "202,29"]]},
+  {q:'Tabela do operador de caixa',p:['Salário R$ 2.256,12','Divisor 210 horas','Mínimo do feriado R$ 101,14'],l:[['Atenção','nao','Estas tabelas não valem para Teixeira de Freitas (outro estado).'],['Pagar','inf','Hora extra + almoço + transporte.']],tb:[["01:00", "16,12", "21,49", "101,14"], ["01:30", "24,17", "32,23", "101,14"], ["02:00", "32,23", "42,97", "101,14"], ["02:30", "40,29", "53,72", "101,14"], ["03:00", "48,35", "64,46", "101,14"], ["03:30", "56,40", "75,20", "101,14"], ["04:00", "64,46", "85,95", "101,14"], ["04:30", "72,52", "96,69", "101,14"], ["05:00", "80,58", "107,43", "107,43"], ["05:30", "88,63", "118,18", "118,18"], ["06:00", "96,69", "128,92", "128,92"], ["06:30", "104,75", "139,66", "139,66"], ["07:00", "112,81", "150,41", "150,41"], ["07:30", "120,86", "161,15", "161,15"], ["08:00", "128,92", "171,89", "171,89"], ["08:30", "136,98", "182,64", "182,64"], ["09:00", "145,04", "193,38", "193,38"], ["09:30", "153,09", "204,13", "204,13"], ["10:00", "161,15", "214,87", "214,87"], ["10:30", "169,21", "225,61", "225,61"], ["11:00", "177,27", "236,36", "236,36"], ["11:30", "185,32", "247,10", "247,10"], ["12:00", "193,38", "257,84", "257,84"]]},
+  {q:'Tabela do panfleteiro',p:['Salário R$ 2.010,26','Mínimo do feriado R$ 101,14'],l:[['Atenção','nao','Estas tabelas não valem para Teixeira de Freitas (outro estado).'],['Pagar','inf','Hora extra + almoço + transporte.']],tb:[["01:00", "14,36", "19,15", "101,14"], ["01:30", "21,54", "28,72", "101,14"], ["02:00", "28,72", "38,29", "101,14"], ["02:30", "35,90", "47,86", "101,14"], ["03:00", "43,08", "57,44", "101,14"], ["03:30", "50,26", "67,01", "101,14"], ["04:00", "57,44", "76,58", "101,14"], ["04:30", "64,62", "86,15", "101,14"], ["05:00", "71,80", "95,73", "101,14"], ["05:30", "78,97", "105,30", "105,30"], ["06:00", "86,15", "114,87", "114,87"], ["06:30", "93,33", "124,44", "124,44"], ["07:00", "100,51", "134,02", "134,02"], ["07:30", "107,69", "143,59", "143,59"], ["08:00", "114,87", "153,16", "153,16"], ["08:30", "122,05", "162,74", "162,74"], ["09:00", "129,23", "172,31", "172,31"], ["09:30", "136,41", "181,88", "181,88"], ["10:00", "143,59", "191,45", "191,45"], ["10:30", "150,77", "201,03", "201,03"], ["11:00", "157,95", "210,60", "210,60"], ["11:30", "165,13", "220,17", "220,17"], ["12:00", "172,31", "229,74", "229,74"]]}]},
+ {id:'obs',t:'Observações',c:'--obs',f:'--obsf',it:[
+  {q:'Valor mínimo do dia',p:[],l:[['Obs. 1','inf','Ao usar a tabela, favor respeitar o valor mínimo do dia.']]},
+  {q:'Almoço de R$ 30,00',p:[],l:[['Obs. 2','inf','Os R$ 30,00 de almoço serão dados quando o fluxo estiver muito grande e não for possível fazer o horário de almoço. Mas o ponto precisa ser batido.']]},
+  {q:'Horas extras em dia de escala',p:[],l:[['Obs. 3','inf','As horas extras necessárias em dias de escala serão pagas por banco de horas ou folgas.']]}]}];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={tab:'<path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M4 14h16"/><path d="M10 9v11"/>',dom:'<path d="M4 6h16v15H4z"/><path d="M4 10h16"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M9 15l2 2 4-4"/>',fol:'<path d="M12 3v3"/><circle cx="12" cy="14" r="7"/><path d="M12 11v3l2 2"/>',fre:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8h5"/><path d="M19.5 5.5v5"/>',obs:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v5h1"/>',shop:'<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>',rua:'<path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',voltar:'<path d="m15 6-6 6 6 6"/>',seta:'<path d="m9 6 6 6-6 6"/>',baixo:'<path d="m6 9 6 6 6-6"/>',ok:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v5h1"/>',moeda:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5"/><path d="M12 6v2"/><path d="M12 16v2"/>'};
+const svg=(k,s=22,w=2.2)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function escrever(box){const tx=[...box.querySelectorAll('.tx')];if(calmo)return;
+ tx.forEach(s=>{s.textContent='';s.classList.add('pre')});let k=0;
+ const prox=()=>{if(k>=tx.length)return;const s=tx[k],t=s.dataset.t;let i=0;s.classList.remove('pre');s.classList.add('esc');
+  const tic=()=>{i+=2;s.textContent=t.slice(0,i);if(i<t.length)setTimeout(tic,16);else{s.classList.remove('esc');k++;prox()}};tic()};prox();}
+function tabela(tb){return '<div class="tbw"><table class="tb"><thead><tr><th>Horas</th><th>Extra 50% (R$)</th><th>Extra 100% (R$)</th><th>Pagar feriado (R$)</th></tr></thead><tbody>'+tb.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</tbody></table></div>'}
+const itens=(g,tipo)=>g.it.filter(i=>!i.so||i.so===tipo);
+
+</script>
+<script>
+document.querySelector('.volta').innerHTML=svg('voltar',22,2.4);
+const [bS,bR]=document.querySelectorAll('.tipo button');bS.innerHTML=svg('shop')+'Shopping';bR.innerHTML=svg('rua')+'Loja de rua';
+let tipo='';
+function resp(i){let k=0,h='';
+ if(i.p.length)h+='<div class="passo"><span class="num">'+(++k)+'</span><div><span class="t">'+(i.tb?'Dados da tabela':'O que pagar')+'</span>'+i.p.map(x=>'<span class="val">'+esc(x)+'</span>').join('')+'</div></div>';
+ i.l.forEach(x=>{h+='<div class="passo"><span class="num">'+(++k)+'</span><div><span class="t">'+esc(x[0])+'</span><div>'+(x[0]==='Ponto'?'<span class="est '+x[1]+'">'+svg(x[1]==='sim'?'ok':'x',14,3)+(x[1]==='sim'?'Bate':'Não bate')+'</span>':'')+'<span class="tx" data-t="'+esc(x[2])+'">'+esc(x[2])+'</span></div></div></div>'});
+ return h+(i.tb?tabela(i.tb):'')}
+function montar(){document.getElementById('lista').innerHTML=G.map(g=>{const its=itens(g,tipo);if(!its.length)return'';
+ return '<section class="tema"><button type="button" class="cromo" aria-expanded="false"><span class="ic">'+svg(g.id)+'</span><span class="q">'+g.t+'</span><svg class="s" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC.seta+'</svg></button><div class="sub">'+
+ its.map(i=>'<div class="p"><button type="button" aria-expanded="false"><span class="q">'+esc(i.q)+'</span>'+svg('seta',20,2.6)+'</button><div class="r">'+resp(i)+'</div></div>').join('')+'</div></section>'}).join('')}
+document.getElementById('lista').addEventListener('click',e=>{const b=e.target.closest('button[aria-expanded]');if(!b)return;const box=b.parentElement,on=box.classList.toggle('on');b.setAttribute('aria-expanded',on);b.classList.toggle('on',on&&box.classList.contains('tema'));if(on&&box.classList.contains('p'))escrever(box)});
+function escolher(t){tipo=t;[bS,bR].forEach(b=>{const v=b.dataset.t===t;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});montar()}
+bS.onclick=()=>{escolher('shop');guardar('shop')};bR.onclick=()=>{escolher('rua');guardar('rua')};
+function guardar(t){try{localStorage.setItem('escala-tipo',t)}catch(e){}history.replaceState(null,'','#'+(t==='shop'?'shopping':'rua'))}
+document.querySelector('.volta').addEventListener('click',e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(_){}});
+G.splice(0,G.length,...G.filter(g=>g.id==='tab'));escolher('rua');{const b=document.querySelector('.tema>button');if(b)b.click()}
+</script>
+</body>
+</html>
