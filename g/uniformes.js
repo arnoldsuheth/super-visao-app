@@ -68,7 +68,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();
 async function carregar(){f.innerHTML='<div class="card"><p style="margin:0">Carregando…</p></div>';
  try{ped=await rpc('uni_loja',{p_cfg:CFG,p_codigo:E.codigo});lista=ped&&ped.pessoas&&ped.pessoas.length?ped.pessoas.map(p=>({nome:p.nome,cargo:p.cargo||'',tamanho:p.tamanho})):[vazia()];desenhar()}
  catch(e){f.innerHTML='<div class="card"><p style="margin:0">Sem conexão agora. Toque em Uniformes de novo.</p></div>'}}
-bt.onclick=()=>{['tNovo','tOc','tAt'].forEach(x=>$(x)&&$(x).classList.remove('on'));bt.classList.add('on');$('fNovo').classList.add('oculto');$('fOc').classList.add('oculto');f.classList.remove('oculto');$('msg').className='msg oculto';carregar()};
-['tNovo','tOc','tAt'].forEach(x=>$(x)&&$(x).addEventListener('click',()=>{bt.classList.remove('on');f.classList.add('oculto')}));
+bt.onclick=()=>{['tNovo','tOc','tAt','tDes'].forEach(x=>$(x)&&$(x).classList.remove('on'));bt.classList.add('on');$('fNovo').classList.add('oculto');$('fOc').classList.add('oculto');f.classList.remove('oculto');$('msg').className='msg oculto';carregar()};
+['tNovo','tOc','tAt','tDes'].forEach(x=>$(x)&&$(x).addEventListener('click',()=>{bt.classList.remove('on');f.classList.add('oculto')}));
 if(/uniformes=1/.test(location.search)){const t=setInterval(()=>{if(E.loja){clearInterval(t);bt.click();bt.scrollIntoView({block:'start',behavior:'smooth'})}},300);setTimeout(()=>clearInterval(t),15000)}
 })();
