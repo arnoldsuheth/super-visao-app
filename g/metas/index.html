@@ -94,7 +94,7 @@ td.l{font-weight:700}.dt{display:inline-block;width:8px;height:8px;border-radius
 .pl{display:inline-block;min-width:48px;text-align:center;border-radius:999px;padding:3px 6px;font-weight:800;font-size:12px}
 .pl.ok{background:#22c55e22;color:var(--okt)}.pl.at{background:#f5a52422;color:var(--att)}.pl.ur{background:#ef444422;color:var(--urt)}
 tfoot td{font-weight:800;border-top:1px solid var(--or);border-bottom:0;background:#1a1410}
-@media(max-width:560px){.hpv{display:none}table{font-size:12px}td,th{padding-left:4px;padding-right:4px}}
+@media(max-width:560px){.hpv{display:none}table{font-size:11.5px}td,th{padding-left:3px;padding-right:3px}th{letter-spacing:.02em}td.l{white-space:normal;line-height:1.2}.pl{min-width:40px;padding:3px 4px;font-size:11.5px}.dt{margin-right:5px}}
 .rod{margin-top:26px;text-align:center;color:var(--mut);font-size:12px}
 .vazio{background:var(--card);border:1px dashed var(--ln);border-radius:var(--r);padding:26px 16px;text-align:center;color:var(--mut)}
 </style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head><body><div id="gate" class="gt"><p class="eb">SUPER VISÃO · PLACAR DE METAS</p><h1 id="gt-t">Abrindo…</h1><p class="sub" id="gt-m">Conferindo o seu acesso.</p><a class="gtb" href="../" id="gt-b" hidden>Voltar ao painel</a></div>
@@ -237,7 +237,7 @@ if(!mesmo&&!pai)return;
 function por(){if(document.getElementById('sv-voltar')||document.querySelector('button[aria-label^="Voltar ao"]'))return;
 var b=document.createElement('button');b.type='button';b.id='sv-voltar';b.setAttribute('aria-label','Voltar');
 b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
-b.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;margin:0;border-radius:50%;border:1.5px solid #ff8a2a;background:#121316e6;color:#ff8a2a;box-shadow:0 4px 14px #0007;cursor:pointer;-webkit-tap-highlight-color:transparent';
+b.style.cssText='position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;margin:0;border-radius:50%;border:1.5px solid #ff8a2a;background:#121316e6;color:#ff8a2a;box-shadow:0 4px 14px #0007;cursor:pointer;-webkit-tap-highlight-color:transparent';
 b.onclick=function(){if(mesmo&&history.length>1)history.back();else location.href=pai||r};
 document.body.appendChild(b);
 if(emp){var el=document.querySelector(emp);if(el){var p=parseFloat(getComputedStyle(el).paddingTop)||0;el.style.paddingTop='calc('+p+'px + 52px)'}}}
