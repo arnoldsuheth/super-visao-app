@@ -10,7 +10,9 @@ const anivTxt=md=>/^\d{2}-\d{2}$/.test(md||'')?md.slice(3)+' de '+MES[+md.slice(
 const dataTxt=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'Não temos';
 function casa(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '';const h=new Date(),i=new Date(d+'T12:00:00');let a=h.getFullYear()-i.getFullYear(),m=h.getMonth()-i.getMonth();if(h.getDate()<i.getDate())m--;if(m<0){a--;m+=12}
  if(a<0)return '';if(a===0)return m<=1?'Menos de 2 meses de casa':m+' meses de casa';return a+(a===1?' ano':' anos')+(m?' e '+m+(m===1?' mês':' meses'):'')+' de casa'}
-function desenhar(){let m=document.getElementById('md');const E=window.__eq;const L=E&&E.loja;const g=L&&(L.pessoas||[]).find(p=>p.gerente);
+function desenhar(){let m=document.getElementById('md');const E=window.__eq;const L=E&&E.loja;let g=L&&(L.pessoas||[]).find(p=>p.gerente);
+ /* loja teste: gerente de exemplo, para o Arnold ver e testar (o envio da loja teste não grava nada) */
+ if(!g&&L&&(L.teste||/teste/i.test(String(L.id||'')+String(L.nome||''))))g={id:'teste-gerente',nome:'Gerente teste',aniversario:'08-07',inicio:'2020-12-09'};
  if(!g){if(m)m.remove();return}
  const ch='md-enviado-'+g.id;let feito='';try{const v=JSON.parse(localStorage.getItem(ch)||'null');if(v&&v.a===(g.aniversario||'')+'|'+(g.inicio||''))feito='1';else if(v&&v.n&&v.n===(g.aniversario||'')+'|'+(g.inicio||''))feito='1'}catch(e){}
  if(!m){m=document.createElement('section');m.id='md';m.className='card';const alvo=document.querySelector('.seg');if(!alvo)return;alvo.parentElement.insertBefore(m,alvo)}
