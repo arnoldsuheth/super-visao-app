@@ -244,11 +244,13 @@ let fala=0;
 const cala=()=>{fala++;$('#pare').hidden=true;try{tts?.stop?.().catch(()=>{})}catch{}try{speechSynthesis.cancel()}catch{}document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))};
 const marca=(els,i)=>{els?.forEach((e,j)=>e.classList.toggle('on',i===j))};
 const pare=$('#pare');pare.onclick=()=>cala();
-async function diz(...a){const m=diz_(...a),eu=fala;pare.hidden=false;const x=await m;if(eu===fala)pare.hidden=true;return x}
+/* uma voz por vez: se o curso estiver aberto em outra janela, ela se cala */
+let canal=null;try{canal=new BroadcastChannel('ingles-voz');canal.onmessage=()=>cala()}catch{}
+async function diz(...a){try{canal?.postMessage(1)}catch{}const m=diz_(...a),eu=fala;pare.hidden=false;const x=await m;if(eu===fala)pare.hidden=true;return x}
 async function diz_(ls,rate=1,els){cala();const eu=fala;ls=[].concat(ls).map(l=>typeof l==='string'?{text:l}:l);
- let solta=null;
- if(tts){try{if(els)solta=tts.onLine(({line})=>{if(eu===fala)marca(els,line)});await tts.speak(ls.map(l=>({text:l.text,voice:l.me?'buttery':'airy',language:'en'})),{rate});if(eu===fala)marca(els,-1);solta?.();return true}
-  catch(e){solta?.();if(eu!==fala||e?.code==='stopped')return false;if(e?.code==='not_granted'){pare.hidden=true;aviso('A voz está desligada nas permissões desta página.');return false}}}
+ let solta=null,soou=false,ouve=null;
+ if(tts){try{ouve=tts.onState?.(({state})=>{if(state==='speaking')soou=true});if(els)solta=tts.onLine(({line})=>{if(eu===fala)marca(els,line)});await tts.speak(ls.map(l=>({text:l.text,voice:l.me?'buttery':'airy',language:'en'})),{rate});if(eu===fala)marca(els,-1);solta?.();ouve?.();return true}
+  catch(e){solta?.();ouve?.();if(eu!==fala||e?.code==='stopped'||soou)return false;if(e?.code==='not_granted'){pare.hidden=true;aviso('A voz está desligada nas permissões desta página.');return false}}}
  if(!('speechSynthesis'in window)){aviso('A voz não está disponível aqui. Leia a frase em voz alta.');return false}
  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),v1=vs.find(v=>/Samantha|Google US|Aria|Jenny/i.test(v.name))||vs[0],v2=vs.find(v=>v!==v1&&/Alex|Daniel|Guy|Google UK English Male/i.test(v.name))||v1;
  let falhou=false;for(const[i,l]of ls.entries()){if(eu!==fala)return false;marca(els,i);await new Promise(r=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';u.rate=rate*.95;const v=l.me?v2:v1;if(v)u.voice=v;u.onend=r;u.onerror=()=>{falhou=true;r()};setTimeout(r,20000);speechSynthesis.speak(u)})}
@@ -285,7 +287,7 @@ const plano=(w,d)=>{const x=W[w];return[
 /* blocos da aula: cada um chama b.fim() quando o Continuar pode aparecer */
 const bola=(t,sub,bt)=>`<div class="card ouvir"><p class="big">${t}</p><p class="sm">${sub}</p><button class="b k roda" id="som">${I.som}<span>Ouvir</span></button><div class="row"><button class="b" id="dev">Devagar</button><button class="b y" id="seg">${bt}</button></div></div>`;
 function dialogo(b,w,vel=1){const l=W[w].d.l,ls=l.map(x=>({text:x[1],me:x[0]==='Você'}));let vez=1;
- const passo=()=>{cala();if(vez<3){const v=vez;b.innerHTML=bola(vez===1?'Só ouça':'Ouça de novo',vez===1?'1ª vez de 3. Não precisa entender tudo.':'2ª vez de 3. Tente pegar mais palavras.','Já ouvi');const vai=()=>{if(vez===v&&b.isConnected){vez++;passo()}};
+ const passo=()=>{cala();if(vez<3){const v=vez;b.innerHTML=bola(vez===1?'Só ouça':'Ouça de novo',vez===1?`1ª vez de 3. São duas pessoas conversando: ${l.find(x=>x[0]!=='Você')[0]} e você. Não precisa entender tudo.`:'2ª vez de 3. Tente pegar mais palavras.','Já ouvi');const vai=()=>{if(vez===v&&b.isConnected){vez++;passo()}};
    b.querySelector('#som').onclick=()=>diz(ls,vel);b.querySelector('#dev').onclick=()=>diz(ls,.75);b.querySelector('#seg').onclick=vai;diz(ls,vel);return}
   let pt=0;b.innerHTML=`<p class="big">Agora ouça lendo</p><div class="row"><button class="b k" id="som">${I.som}Ouvir tudo</button><button class="b" id="vpt">Ver português</button></div><p class="sm">Toque em uma fala para repetir só ela.</p><div class="log" id="ls"></div>`;
   const box=b.querySelector('#ls'),pinta=()=>{box.innerHTML=l.map((x,i)=>`<button class="ln ${ls[i].me?'me':''}" data-i="${i}"><small>${x[0]}</small><span>${x[1]}</span>${pt?`<small>${x[2]}</small>`:''}</button>`).join('');box.querySelectorAll('button').forEach(e=>e.onclick=()=>diz(ls[e.dataset.i],vel))};pinta();
