@@ -5,8 +5,8 @@
   "voo":{"rota":"Vitória para Santiago","link":"https://www.kayak.com.br/flights/VIX-SCL/2027-03-09/2027-03-13/2adults?sort=bestflight_a","limite":4600,
    "detalhe":"LATAM, uma parada em Guarulhos. Ida 5h15, chega 13h10. Volta 14h10, chega 21h50. Mala despachada é à parte.",
    "nota":"Em outubro, março aparecia com média de R$ 3.624 para dois.",
-   "fontes":[{"nome":"LATAM pelo Kayak","valor":5209,"conferido":"2026-12-27"},{"nome":"Decolar, datas próximas","valor":5538,"conferido":"2026-12-25"}],
-   "hist":[{"d":"2026-12-26","f":"LATAM pelo Kayak","v":5232},{"d":"2026-12-27","f":"LATAM pelo Kayak","v":5209}]},
+   "fontes":[{"nome":"LATAM pelo Kayak","valor":5209,"conferido":"2026-12-27"},{"nome":"Decolar, datas próximas","valor":5538,"conferido":"2026-12-27"}],
+   "hist":[{"d":"2026-12-26","f":"LATAM pelo Kayak","v":5232},{"d":"2026-12-27","f":"LATAM pelo Kayak","v":5209},{"d":"2026-12-27","f":"Decolar, datas próximas","v":5538}]},
   "itens":[
    {"id":"loft","grupo":"Hospedagem","nome":"LOFT Hotel, 4 noites com café","valor":1089,"fonte":"Booking","conferido":"2026-12-27"},
    {"id":"funi","grupo":"Passeios","nome":"Funicular do San Cristóbal, para dois","valor":60,"estimado":true},
