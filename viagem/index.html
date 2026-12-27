@@ -84,7 +84,7 @@ details.g{border-top:1px solid var(--line)}details.g>summary{min-height:50px;dis
 <button class="big" id="vai">Abrir a janela</button><button class="tx" id="mudo">Abrir sem som</button></div>
 <button class="pula" id="pula" hidden>Pular</button></div>
 <main id="tela"></main>
-<script src="dados.js"></script>
+<script src="dados.js?v=3"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=v=>'R$\u00a0'+Math.round(v).toLocaleString('pt-BR'),dt=s=>/^\d{4}-/.test(s||'')?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):s||'';
 const foto=(k,w=960)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(F[k])+'?width='+w,IMG=(k,w,alt,x='')=>`<img src="${foto(k,w)}" alt="${esc(alt)}" loading="lazy" ${x} onerror="this.style.visibility='hidden'">`;
@@ -118,7 +118,7 @@ const denovo=()=>{$('abre').hidden=false;$('abre').classList.remove('sai');$('ca
 $('vai').onclick=$('jan').onclick=()=>comeca(true);$('mudo').onclick=()=>comeca(false);$('pula').onclick=fim;
 /* ---------- preços ---------- */
 let P=null;const atual=f=>{if(!f?.length)return null;const u=f.map(x=>x.conferido).sort().pop();return f.filter(x=>x.conferido>=new Date(new Date(u+'T12:00')-3*864e5).toISOString().slice(0,10)).sort((a,b)=>a.valor-b.valor)[0]};
-const real=(v,m)=>v*(m?P.cambio[m]:1),valIt=i=>i.ars?real(i.ars,'ARS'):i.clp?real(i.clp,'CLP'):+i.valor||0,somaM=p=>p.menu.reduce((s,m)=>s+m[1]*m[2],0)*(1+(p.gorjeta||0));
+const real=(v,m)=>v*(m?P?.cambio[m]||0:1),valIt=i=>i.ars?real(i.ars,'ARS'):i.clp?real(i.clp,'CLP'):+i.valor||0,somaM=p=>p.menu.reduce((s,m)=>s+m[1]*m[2],0)*(1+(p.gorjeta||0));
 const itemDe=(k,id)=>P?.[k]?.itens.find(i=>i.id===id);
 const conta=k=>{const L=[{id:'voo',grupo:'Passagem',nome:'Avião, ida e volta',v:atual(P[k].voo.fontes)?.valor||0,fonte:atual(P[k].voo.fontes)?.nome,conferido:atual(P[k].voo.fontes)?.conferido}];
  P[k].itens.forEach(i=>L.push({...i,v:valIt(i)}));PAISES[k].dias.forEach((d,a)=>d.p.forEach((p,b)=>p.menu&&L.push({id:'m'+a+b,grupo:'Comida',nome:p.t+', '+p.tipo.toLowerCase(),v:real(somaM(p),p.moeda),fonte:p.fonte,conferido:p.conf})));return L};
