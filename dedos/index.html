@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Comando com a mão</title><meta name="theme-color" content="#05090e"><link rel="icon" href="../favicon-v6.png">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#05090e;color:#e9f6fb;font:17px/1.45 Bahnschrift,"Segoe UI",system-ui,sans-serif}
+#busto{position:fixed;left:50%;bottom:0;height:min(82vh,900px);transform:translateX(-50%);opacity:.34;filter:saturate(1.1);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent);pointer-events:none}
+#tela{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;filter:grayscale(1) brightness(.55) sepia(1) hue-rotate(155deg) saturate(3);transition:opacity .3s}.ver video{opacity:.6}
+button{font:inherit;color:#e9f6fb;background:#0b1c28;border:1.5px solid #5ac8f0;border-radius:8px;min-height:46px;padding:0 20px;cursor:pointer}button:hover{background:#12354a}:focus-visible{outline:3px solid #a6ecff;outline-offset:3px}
+#ini{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;gap:14px;background:#05090ecc}#ini h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:0;font-weight:600}#ini p{margin:0;max-width:44ch;color:#b9d3df}#ini .g{min-height:56px;font-size:19px;background:#5ac8f0;color:#04141d;font-weight:700}#ini .g:hover{background:#a6ecff}#ini .g:disabled{opacity:.6}#av{color:#ffd08a!important;min-height:1.5em}
+#pe{position:fixed;left:20px;right:20px;bottom:16px;z-index:7;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#dizer{flex:1;color:#b9d3df;text-shadow:0 0 8px #05090e}
+#jan{position:fixed;z-index:5;top:5vh;height:78vh;width:min(46vw,620px);border:1.5px solid #5ac8f0;border-radius:12px;overflow:hidden;background:#0b1c28;display:grid;grid-template-rows:auto 1fr;box-shadow:0 0 40px #5ac8f044;animation:ab .3s cubic-bezier(.2,.9,.3,1)}#jan.d{right:3vw}#jan.e{left:3vw}#jan div{display:flex;align-items:center;padding:6px 8px 6px 16px;gap:8px}#jan b{flex:1}#jan button{min-height:38px;padding:0 14px}#jan iframe{width:100%;height:100%;border:0;background:#fff}
+@keyframes ab{from{opacity:0;transform:scale(.9)}}@media(max-width:700px){#jan{width:94vw;height:60vh}#jan.d,#jan.e{left:3vw;right:auto}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><img id="busto" src="../soldado-busto.webp" alt=""><video id="v" playsinline muted></video><canvas id="tela"></canvas>
+<div id="ini"><h1>Comando com a mão</h1><p>Mostre a mão aberta para a câmera. Cada dedo ganha um atalho. Encoste o polegar no dedo para abrir. Feche a mão para fechar.</p><button class="g" id="liga">Ligar a câmera</button><p>A imagem não sai do seu computador e nada é gravado.</p><p id="av" role="status"></p></div>
+<div id="pe" hidden><span id="dizer" role="status">Mostre a mão aberta</span><button id="olho" aria-pressed="false">Ver a câmera</button><button id="desl">Desligar</button></div>
+<script src="mao/hands.js"></script><script>
+'use strict';{
+/* ATALHOS: para trocar, mude o nome, o endereço e o desenho. Ordem: indicador, médio, anelar, mindinho. */
+const D={olho:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',fala:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',cod:'m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',quadro:'M4 4h16v16H4zM8 9h8M8 13h8M8 17h4',no:'M12 3v5M12 16v5M3 12h5M16 12h5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',livro:'M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14',aviao:'M21 15v-2l-8-5V4a1.500 1.500 0 0 0-3 0v4l-8 5v2l8-2.500V18l-2 1.500V21l3.500-1 3.500 1v-1.500L13 18v-5.500z',camisa:'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z'};
+const MAO={direita:[['SUPER VISÃO','../','olho'],['Inglês','../ingles/','fala'],['Treino de código','../codigo/','cod'],['Quadro','../quadro/','quadro']],esquerda:[['AI Node','../ainold/','no'],['INSIGHT','../insight/','livro'],['Viagem','../viagem/','aviao'],['BLESSAINT','https://www.blessaint.com.br/','camisa']]};
+const $=i=>document.getElementById(i),cv=$('tela'),x=cv.getContext('2d'),v=$('v'),P={};for(const k in D)P[k]=new Path2D(D[k]);
+const LIG=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]],PONTA=[8,12,16,20];
+let H,fluxo,ligado=false,est={},jan=null,punho=0,semMao=0,ultimo=0;const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const tam=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)};addEventListener('resize',tam);tam();
+/* ponto da câmera -> ponto da tela (espelhado e cortado igual ao vídeo) */
+const naTela=(l,w,h)=>{const e=Math.max(innerWidth/w,innerHeight/h);return l.map(p=>({x:innerWidth/2-(p.x-.5)*w*e,y:innerHeight/2+(p.y-.5)*h*e}))};
+/* o que a mão está fazendo */
+const gesto=p=>{const t=dist(p[0],p[9])||1,estica=[5,9,13,17].map((b,i)=>dist(p[b+3],p[0])>dist(p[b+1],p[0])*1.08);const n=estica.filter(Boolean).length,ds=PONTA.map(i=>dist(p[4],p[i])/t),m=ds.indexOf(Math.min(...ds));
+ return {t,estica,punho:n===0&&dist(p[12],p[0])<t*1.25,toque:ds[m]<.3&&estica.some((e,i)=>e&&i!==m)?m:-1}};
+const abre=(a,lado)=>{fecha();jan=document.createElement('div');jan.id='jan';jan.className=lado==='direita'?'e':'d';jan.innerHTML='<div><b></b><button>Fechar</button></div><iframe></iframe>';jan.querySelector('b').textContent=a[0];const f=jan.querySelector('iframe');f.title=a[0];f.src=a[1];jan.querySelector('button').onclick=fecha;document.body.append(jan);$('dizer').textContent=a[0]+' aberto. Feche a mão para fechar'};
+const fecha=()=>{if(jan){jan.remove();jan=null;$('dizer').textContent='Mostre a mão aberta'}};
+const res=r=>{if(!ligado)return;const agora=performance.now(),dt=Math.min(120,agora-ultimo);ultimo=agora;x.clearRect(0,0,innerWidth,innerHeight);const L=r.multiHandLandmarks||[];let fechada=false;
+ L.forEach((l,i)=>{const lado=r.multiHandedness[i].label==='Right'?'direita':'esquerda',p=naTela(l,r.image.width||v.videoWidth,r.image.height||v.videoHeight),g=gesto(p),s=est[lado]=est[lado]||{d:-1,q:0,solto:true};s.visto=agora;fechada=fechada||g.punho;
+  x.lineCap='round';x.lineWidth=Math.max(2,g.t*.028);x.strokeStyle='#5ac8f0';x.globalAlpha=.75;x.beginPath();for(const [a,b] of LIG){x.moveTo(p[a].x,p[a].y);x.lineTo(p[b].x,p[b].y)}x.stroke();x.globalAlpha=1;x.fillStyle='#d8f3ff';for(const q of p){x.beginPath();x.arc(q.x,q.y,Math.max(2,g.t*.022),0,7);x.fill()}
+  if(g.punho)return;
+  if(g.toque<0){s.d=-1;s.q=0;s.solto=true}else if(g.toque!==s.d){s.d=g.toque;s.q=0}else if(s.solto){s.q+=dt;if(s.q>420){s.solto=false;s.q=0;abre(MAO[lado][g.toque],lado)}}
+  const R=Math.max(24,Math.min(46,g.t*.175));MAO[lado].forEach((a,j)=>{const b=p[PONTA[j]],c=p[PONTA[j]-1],n=dist(b,c)||1,on=g.toque===j;if(!on&&!g.estica[j])return;const rr=on?R*1.2:R,cx=b.x+(b.x-c.x)/n*R*1.15,cy=b.y+(b.y-c.y)/n*R*1.15;
+   x.fillStyle=on?'#5ac8f0':'#07151fe6';x.strokeStyle='#8fdcf5';x.lineWidth=2;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill();x.stroke();if(on&&s.solto){x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(cx,cy,rr+6,-Math.PI/2,-Math.PI/2+Math.min(1,s.q/420)*Math.PI*2);x.stroke()}
+   x.save();x.translate(cx-rr*.55,cy-rr*.55);x.scale(rr*1.1/24,rr*1.1/24);x.strokeStyle=on?'#04141d':'#d8f3ff';x.lineWidth=1.9;x.lineJoin='round';x.stroke(P[a[2]]);x.restore();
+   if(on){x.font='600 22px Bahnschrift,"Segoe UI",sans-serif';x.textAlign='center';const w=x.measureText(a[0]).width+28,ty=Math.max(26,cy-rr-34),tx=Math.max(w/2+8,Math.min(innerWidth-w/2-8,cx));x.fillStyle='#07151ff2';x.fillRect(tx-w/2,ty-18,w,36);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(a[0],tx,ty)}});
+  const b=p[4];x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,Math.max(5,g.t*.05),0,7);x.fill()});
+ if(fechada&&jan){punho+=dt;if(punho>700){fecha();punho=0}}else punho=0;
+ semMao=L.length?0:semMao+dt;if(!jan)$('dizer').textContent=fechada?'Mão fechada. Abra os dedos':L.length?'Encoste o polegar num dedo':semMao>2500?'Não vejo a mão. Chegue mais perto ou acenda uma luz':'Mostre a mão aberta';window.__maos=L.length};
+const gira=async()=>{if(!ligado)return;try{if(v.readyState>=2&&!document.hidden)await H.send({image:v})}catch(e){$('dizer').textContent='O detector parou. Recarregue a página.';return}requestAnimationFrame(gira)};
+$('liga').onclick=async()=>{const b=$('liga');b.disabled=true;b.textContent='Ligando...';$('av').textContent='';
+ try{if(!navigator.mediaDevices?.getUserMedia)throw {name:'SemCamera'};fluxo=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false});v.srcObject=fluxo;await v.play();b.textContent='Carregando o detector...';
+  if(!H){H=new Hands({locateFile:f=>'mao/'+f});H.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.55});H.onResults(res);await H.initialize()}
+  ligado=true;ultimo=performance.now();$('ini').hidden=true;$('pe').hidden=false;gira()}
+ catch(e){para();$('av').textContent=({NotAllowedError:'O navegador bloqueou a câmera. Clique no desenho da câmera ao lado do endereço e escolha Permitir.',NotFoundError:'Não achei nenhuma câmera. Confira o cabo da webcam.',NotReadableError:'A câmera está sendo usada por outro programa. Feche ele e tente de novo.'})[e.name]||'Não consegui ligar. Abra no Chrome do computador e tente de novo.'}
+ b.disabled=false;b.textContent='Ligar a câmera'};
+const para=()=>{ligado=false;fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;v.srcObject=null;x.clearRect(0,0,innerWidth,innerHeight);est={};fecha();$('ini').hidden=false;$('pe').hidden=true};
+$('desl').onclick=para;$('olho').onclick=()=>{const o=document.body.classList.toggle('ver');$('olho').setAttribute('aria-pressed',o);$('olho').textContent=o?'Esconder a câmera':'Ver a câmera'};addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});window.__t={gesto,abre,fecha,MAO,res};}
+</script></body></html>

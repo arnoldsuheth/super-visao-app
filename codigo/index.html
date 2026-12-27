@@ -1,0 +1,99 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Treino de código</title><meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone180.png"><link rel="icon" href="icone192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Treino">
+<style>
+:root{color-scheme:light;--l:#d9480f;--lc:#ff6b1a;--t:#161311;--s:#6b6560;--b:#e6dfd8;--ok:#177245;--no:#b42318;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow-x:clip}
+body{background:#fff;color:var(--t);font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #ff6b1a88;outline-offset:2px}
+[hidden]{display:none!important}.topo{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--b);padding:calc(env(safe-area-inset-top) + 8px) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px}
+.topo .bt{flex:none}.nome{flex:1;text-align:center;font:700 15px/1.2 var(--mono)}.nome small{display:block;color:var(--s);font-weight:400;font-size:13px}
+.bt{min-height:44px;padding:0 14px;background:#fff;border:1.5px solid var(--t);border-radius:0;font:700 14px var(--mono);position:relative;display:inline-grid;place-items:center;text-align:center;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);background:linear-gradient(135deg,var(--t) 7.5px,transparent 8px),linear-gradient(315deg,var(--t) 7.5px,transparent 8px),#fff}
+.bt.p{background:var(--l);border-color:var(--l);color:#fff}.bt[disabled]{opacity:.35}
+.barra{height:4px;background:#f3ede7}.barra i{display:block;height:100%;background:var(--lc);transition:width .3s}
+main{max-width:1180px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(14px,env(safe-area-inset-left));display:grid;gap:14px}
+.aula{color:var(--s)}.aula b,.aula code{color:var(--t)}code{font:.92em var(--mono);background:#fbf3ec;padding:1px 5px;overflow-wrap:anywhere}
+.pede{font-weight:650;font-size:18px;line-height:1.35;margin:8px 0 0}
+.ed{border:1.5px solid var(--t);background:#fffdfb}.edw{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr)}
+.num{padding:12px 0;text-align:right;color:#b9afa6;font:16px/1.55 var(--mono);white-space:pre-line;user-select:none;padding-right:8px}
+.cx{position:relative}.cx pre,.cx textarea{margin:0;padding:12px 10px 12px 6px;font:16px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:2;border:0;width:100%;letter-spacing:0;min-height:150px}
+.cx textarea{position:absolute;inset:0;height:100%;background:none;color:transparent;caret-color:var(--l);resize:none;outline:0;overflow:hidden;-webkit-text-fill-color:transparent;border-radius:0}
+.cx pre{pointer-events:none}.k{color:#c2410c;font-weight:700}.n{color:#1d4ed8}.q{color:#177245}.c{color:#9a918a}.tg{color:#c2410c}
+.ed:focus-within{box-shadow:0 0 0 3px #ff6b1a33}
+.tec{display:grid;grid-template-columns:repeat(9,1fr);gap:1px;background:var(--b);border-top:1px solid var(--b)}.tec.s{grid-template-columns:repeat(6,1fr)}.tec button{min-height:44px;border:0;background:#fff;font:700 17px var(--mono);padding:0}.tec button:active{background:#ffe9da}.tec .pal{font-size:14px;grid-column:span 2}
+.res{border:1.5px solid var(--b);padding:12px}.res.ok{border-color:var(--ok);background:#f2faf5}.res.no{border-color:#e3b4ae}
+.res h2{font:700 15px var(--mono);margin:0 0 6px}.ok h2{color:var(--ok)}
+.ln{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--b);font:15px/1.4 var(--mono);overflow-wrap:anywhere}.ln svg{margin-top:2px}.ln small{display:block;color:var(--s);font-size:14px}.ln.b{color:var(--no)}.ln.a svg{color:var(--ok)}
+.out{font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.er{color:var(--no);font-weight:600}
+iframe{width:100%;height:240px;border:1px solid var(--b);background:#fff;display:block;margin-bottom:8px}
+.ac{display:flex;flex-wrap:wrap;gap:8px}.ac .bt{flex:1 1 auto}.dica{background:#fff4ea;padding:10px 12px;border-left:0}.dica p{margin:0 0 6px}.dica p:last-child{margin:0}
+dialog{border:0;padding:0;width:min(560px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 0 0 auto;background:#fff;color:var(--t)}dialog::backdrop{background:#0005}
+.mh{position:sticky;top:0;background:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;gap:8px;border-bottom:1px solid var(--b)}.mh input{flex:1;min-height:44px;font:16px var(--mono);border:1.5px solid var(--t);padding:0 12px;border-radius:0;background:#fff;color:var(--t)}
+.li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:52px;text-align:left;background:none;border:0;border-bottom:1px solid var(--b);padding:6px 14px}.li b{font:700 15px var(--mono)}.li.on{background:#fff4ea}.li span:first-child{font:700 14px var(--mono);color:var(--s)}.li svg{color:var(--ok)}.gr{padding:14px 14px 6px;font:700 13px var(--mono);color:var(--l)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding-top:24px}.txt{grid-column:1/-1;max-width:72ch}.cx pre,.cx textarea{min-height:300px}iframe{height:340px}.tec{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="topo"><button class="bt" id="menu">Lições</button><div class="nome"><span id="tit"></span><small id="pos"></small></div><button class="bt" id="ant" aria-label="Lição anterior">&lt;</button><button class="bt" id="prox" aria-label="Próxima lição">&gt;</button></header><div class="barra"><i id="prog"></i></div>
+<main><section class="txt"><div class="aula" id="aula"></div><p class="pede" id="pede"></p></section>
+<section><div class="ed"><div class="edw"><div class="num" id="num" aria-hidden="true"></div><div class="cx"><pre id="cor" aria-hidden="true"></pre><textarea id="cod" aria-label="Seu código" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="enter"></textarea></div></div><div class="tec" id="tec"></div></div></section>
+<section style="display:grid;gap:12px;align-content:start"><div class="res" id="res" aria-live="polite"></div><div class="dica" id="dica" hidden></div>
+<div class="ac"><button class="bt p" id="segue" hidden>Próxima lição</button><button class="bt" id="ajuda">Me dá uma dica</button><button class="bt" id="zera">Começar de novo</button><button class="bt" id="copia">Copiar para o Claude</button></div></section></main>
+<dialog id="lis"><div class="mh"><input id="busca" type="search" placeholder="Buscar lição" aria-label="Buscar lição"><button class="bt" id="fecha">Fechar</button></div><div id="lista"></div></dialog>
+<script src="licoes.js?v=1"></script><script>
+'use strict';{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const le=k=>{try{return JSON.parse(localStorage.getItem('treino-'+k))}catch(e){return null}},gr=(k,v)=>{try{localStorage.setItem('treino-'+k,JSON.stringify(v))}catch(e){}};
+const feitas=new Set(le('feitas')||[]),SO=LICOES.filter(l=>!l.livre);let L,nd=0,roda=0,tmp,W=null;
+const IS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m4 12 6 6L20 6"/></svg>',IN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+/* cores do código */
+const pinta=s=>L.tipo==='site'?esc(s).replace(/(&lt;\/?)([a-z0-9]+)/gi,'$1<span class="tg">$2</span>'):s.split(/(\/\/[^\n]*|"[^"\n]*"?|'[^'\n]*'?|`[^`]*`?|\b\d+(?:\.\d+)?\b|\b(?:function|return|const|let|if|else|for|of|in|while|true|false|new)\b)/).map((p,i)=>i%2?`<span class="${/^\/\//.test(p)?'c':/^["'`]/.test(p)?'q':/^\d/.test(p)?'n':'k'}">${esc(p)}</span>`:esc(p)).join('');
+const mede=document.createElement('canvas').getContext('2d');
+const desenha=()=>{const s=$('cod').value;$('cor').innerHTML=pinta(s)+'\n ';/* número ao lado da linha certa, mesmo quando ela quebra */
+ const cs=getComputedStyle($('cor')),lar=$('cor').clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);mede.font='16px '+cs.fontFamily;const cab=Math.max(4,Math.floor(lar/mede.measureText('m').width));$('num').textContent=s.split('\n').map((l,i)=>i+1+'\n'.repeat(Math.max(0,Math.ceil(l.length/cab)-1))).join('\n')};
+/* erros em português simples (Chrome e iPhone falam diferente) */
+const traduz=(m,cod)=>{let x;const v=/\d,\d{1,2}(?!\d)/.test(cod)?' Número quebrado usa ponto: 109.90, não 109,90.':'';
+ if(x=m.match(/(?:Can't find variable: |^)([\w$À-ú]+)(?: is not defined)?$/)||m.match(/^([\w$À-ú]+) is not defined/))return `Não conheço "${x[1]}". Confira se o nome está escrito igualzinho, com maiúsculas e minúsculas.`+v;
+ if(/end of (input|script)|end of file/i.test(m))return 'Faltou fechar alguma coisa: uma chave } ou um parêntese ).';
+ if(/missing \)/i.test(m))return 'Faltou fechar um parêntese ).'+v;
+ if(/Unexpected token '?\}|Unexpected token '?\)/.test(m))return 'Tem um } ou ) no lugar errado, ou a linha de cima ficou incompleta.'+v;
+ if(/string|EOF|Invalid or unexpected token/i.test(m)&&/unterminated|Unexpected EOF|Invalid or/i.test(m))return 'Um texto abriu aspas e não fechou.';
+ if(/Unexpected (identifier|number|string|token)|Expected/i.test(m))return 'Tem algo sobrando ou faltando numa linha. Confira os sinais entre as palavras (+ - * /).'+v;
+ if(/Assignment to constant|readonly/i.test(m))return 'Uma caixinha const não pode mudar. Troque const por let.';
+ if(/not a function/i.test(m))return 'Você chamou algo que não é uma função. Confira o nome.';
+ if(/undefined|null/i.test(m))return 'Você tentou usar algo que ainda está vazio.';
+ return 'O código tem um erro: '+m};
+const mostra=v=>v===undefined?'nada':typeof v==='string'?'"'+v+'"':typeof v==='number'?String(Math.round(v*1e6)/1e6).replace('.',','):JSON.stringify(v);
+const igual=(a,b)=>typeof b==='number'?typeof a==='number'&&Math.abs(a-b)<1e-6:a===b;
+const MOTOR=`onmessage=e=>{const {cod,ch}=e.data,saiu=[],f=v=>typeof v==='string'?v:v===undefined?'undefined':typeof v==='function'?'função':JSON.stringify(v);const console={log:(...a)=>{if(saiu.length<60)saiu.push(a.map(f).join(' '))}};console.error=console.warn=console.info=console.log;
+try{const r=new Function('console','postMessage','self','fetch','importScripts',cod+'\\n;return ['+ch.map(c=>'(()=>{try{return {v:('+c+')}}catch(e){return {e:e.message}}})()').join(',')+']')(console);postMessage({saiu,r:r.map(x=>typeof x.v==='function'?{v:'uma função'}:x)})}catch(x){postMessage({saiu,erro:x.message})}}`;
+const URLM=URL.createObjectURL(new Blob([MOTOR],{type:'text/javascript'}));
+const executa=(cod,ch)=>new Promise(ok=>{if(W)W.terminate();W=new Worker(URLM);const w=W,t=setTimeout(()=>{w.terminate();ok({saiu:[],travou:1})},1500);w.onmessage=e=>{clearTimeout(t);w.terminate();ok(e.data)};w.onerror=()=>{clearTimeout(t);w.terminate();ok({saiu:[],erro:'Unexpected token'})};w.postMessage({cod,ch})});
+const venceu=()=>{const nova=!feitas.has(L.id);feitas.add(L.id);gr('feitas',[...feitas]);$('segue').hidden=!LICOES[LICOES.indexOf(L)+1];barra();return nova};
+const barra=()=>{$('prog').style.width=SO.filter(l=>feitas.has(l.id)).length/SO.length*100+'%'};
+const pinRes=(cls,h)=>{$('res').className='res '+cls;$('res').innerHTML=h};
+async function ver(){const n=++roda,cod=$('cod').value,igualIni=cod.trim()===L.ini.trim();
+ if(L.tipo==='site'){let f=$('res').querySelector('iframe');if(!f){pinRes('','<iframe title="Seu site" sandbox="allow-same-origin"></iframe><div id="chk"></div>');f=$('res').querySelector('iframe')}
+  f.onload=()=>{if(n!==roda)return;let ok=!L.livre;$('chk').innerHTML=L.testes.map(([t,fn])=>{let c=false;try{c=!!fn(f.contentDocument,f.contentWindow)}catch(e){}ok=ok&&c;return linha(c,t)}).join('');$('res').className='res'+(ok?' ok':'');if(ok)venceu()};
+  f.srcdoc='<!doctype html><meta name="viewport" content="width=device-width"><base target="_blank">'+cod;return}
+ const r=await executa(cod,L.testes.map(t=>t[0]));if(n!==roda)return;const sai=r.saiu.length?`<p class="out">${esc(r.saiu.join('\n'))}</p>`:'';
+ if(r.travou)return pinRes('no','<h2>Travou</h2><p class="out er">Alguma repetição não termina nunca. Confira o for ou o while.</p>');
+ if(L.livre)return pinRes('','<h2>Saiu</h2>'+(r.erro?`${sai}<p class="out er">${esc(traduz(r.erro,cod))}</p>`:sai||'<p class="out">Nada ainda. Use console.log para mostrar.</p>'));
+ if(igualIni)return pinRes('','<h2>Resultado</h2><p class="out">Escreva no quadro. O resultado aparece aqui na hora.</p>');
+ if(r.erro)return pinRes('no',`<h2>Ainda não roda</h2><p class="out er">${esc(traduz(r.erro,cod))}</p>`);
+ const cs=L.testes.map(([c,q],i)=>{const x=r.r[i];return {c,q,ok:!x.e&&igual(x.v,q),d:x.e?traduz(x.e,cod):x.v===undefined?'Não devolveu nada. Faltou o return?':'Deu '+mostra(x.v)}}),ok=cs.every(x=>x.ok),n1=ok&&venceu();
+ pinRes(ok?'ok':'no',`<h2>${ok?(n1?'Acertou. Você escreveu isso.':'Certo'):'Quase'}</h2>`+cs.map(x=>linha(x.ok,x.c.replace(/(\d)\.(\d)/g,'$1.$2'),x.ok?x.d:x.d+(/^Deu/.test(x.d)?', devia dar '+mostra(x.q):''))).join('')+sai)}
+const linha=(ok,t,d='')=>`<div class="ln ${ok?'a':'b'}">${ok?IS:IN}<div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></div>`;
+const muda=()=>{desenha();gr('cod-'+L.id,$('cod').value);clearTimeout(tmp);tmp=setTimeout(ver,350)};
+function abre(id){L=LICOES.find(l=>l.id===id)||LICOES[0];const i=LICOES.indexOf(L);nd=0;gr('onde',L.id);$('tit').textContent=L.t;$('pos').textContent=L.livre?'sem exercício':'lição '+(i+1)+' de '+SO.length;$('aula').innerHTML=L.aula;$('pede').textContent=L.pede;$('cod').value=le('cod-'+L.id)??L.ini;$('ant').disabled=!i;$('prox').disabled=i===LICOES.length-1;$('segue').hidden=true;$('dica').hidden=true;$('ajuda').hidden=!L.dicas.length;$('ajuda').textContent='Me dá uma dica';$('res').innerHTML='';
+ $('tec').className='tec'+(L.tipo==='site'?' s':'');$('tec').innerHTML=(L.tipo==='site'?['<','>','/','"','=','{','}',':',';','#','-','px']:['(',')','{','}','=','+','-','*','/','.','"',',','[',']','>','<']).map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')+(L.tipo==='site'?'':'<button type="button" class="pal" data-k="return ">return</button>');desenha();ver();scrollTo(0,0)}
+function poe(t){const c=$('cod'),a=c.selectionStart,b=c.selectionEnd;c.setRangeText(t,a,b,'end');muda()}
+$('tec').addEventListener('pointerdown',e=>e.preventDefault());$('tec').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){$('cod').focus({preventScroll:true});poe(b.dataset.k)}});
+$('cod').addEventListener('input',()=>{const c=$('cod');/* o iPhone troca as aspas e o traço sozinho */if(/[\u201c\u201d\u2018\u2019\u2013\u2014]/.test(c.value)){const p=c.selectionStart,a=c.value.length;c.value=c.value.replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/\u2014/g,'--').replace(/\u2013/g,'-');const q=p+c.value.length-a;c.setSelectionRange(q,q)}muda()});
+$('cod').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();poe('  ')}else if(e.key==='Enter'&&!e.isComposing){const c=$('cod'),l=c.value.slice(0,c.selectionStart).split('\n').pop(),r=l.match(/^\s*/)[0]+(/\{\s*$/.test(l)?'  ':'');if(r){e.preventDefault();poe('\n'+r)}}});
+$('ajuda').onclick=()=>{nd++;const n=L.dicas.length;$('dica').hidden=false;$('dica').innerHTML=L.dicas.slice(0,nd).map(d=>`<p>${esc(d)}</p>`).join('')+(nd>n?`<p><b>Uma resposta certa:</b></p><p class="out">${esc(L.fim)}</p><p>Leia, feche e escreva você mesmo. É assim que fixa.</p>`:'');$('ajuda').textContent=nd<n?'Mais uma dica':'Ver a resposta';$('ajuda').hidden=nd>n};
+$('zera').onclick=()=>{$('cod').value=L.ini;gr('cod-'+L.id,L.ini);$('dica').hidden=true;nd=0;$('ajuda').hidden=!L.dicas.length;$('ajuda').textContent='Me dá uma dica';$('segue').hidden=true;desenha();ver()};
+$('copia').onclick=async()=>{const t='Treino de código, lição "'+L.t+'". Meu código:\n\n'+$('cod').value+'\n\nMe explica o que está certo e o que falta?';let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{ok=document.execCommand('copy')}catch(z){}x.remove()}$('copia').textContent=ok?'Copiado. Cole no chat':'Não consegui copiar';setTimeout(()=>$('copia').textContent='Copiar para o Claude',2500)};
+const vai=d=>{const n=LICOES[LICOES.indexOf(L)+d];if(n)abre(n.id)};$('ant').onclick=()=>vai(-1);$('prox').onclick=()=>vai(1);$('segue').onclick=()=>vai(1);
+const lista=()=>{const q=$('busca').value.toLowerCase(),g=[['Lógica',l=>!l.tipo&&!l.livre],['Site',l=>l.tipo&&!l.livre],['Livre',l=>l.livre]];$('lista').innerHTML=g.map(([n,f])=>{const x=LICOES.filter(l=>f(l)&&(l.t+' '+l.pede).toLowerCase().includes(q));return x.length?`<div class="gr">${n}</div>`+x.map(l=>`<button class="li ${l===L?'on':''}" data-l="${l.id}"><span>${l.livre?'':LICOES.indexOf(l)+1}</span><b>${esc(l.t)}</b>${feitas.has(l.id)?IS:''}</button>`).join(''):''}).join('')||'<p style="padding:14px">Não achei essa lição.</p>'};
+$('menu').onclick=()=>{$('busca').value='';lista();$('lis').showModal();$('busca').blur()};$('fecha').onclick=()=>$('lis').close();$('busca').oninput=lista;$('lista').onclick=e=>{const b=e.target.closest('[data-l]');if(b){$('lis').close();abre(b.dataset.l)}};
+addEventListener('resize',desenha);addEventListener('gesturestart',e=>e.preventDefault());barra();abre(le('onde'));}
+</script><script src="../puxar-atualizar.js"></script></body></html>
