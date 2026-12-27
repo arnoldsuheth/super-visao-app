@@ -14,7 +14,7 @@ const F={
 const CRED='Carlos Figueroa Rojas (CC BY-SA 4.0), S. Rae (CC BY 2.0), lo.tangelini (CC BY-SA 2.0), Alanbritom (CC BY-SA 2.0), Deensel (CC BY 2.0), Rod Sot (CC0), Angellogonz (CC BY 4.0), Bakebread (CC BY-SA 4.0), Goncorleone (CC BY-SA 4.0), Dtarazona (CC BY-SA 4.0), James Petts (CC BY-SA 2.0), Personal Creations (CC BY 2.0), Angelo DeSantis (CC BY 2.0), Gatorfan252525 (CC BY-SA 4.0), sanctumsolitude (CC BY 2.0), Kimberly Vardeman (CC BY 2.0), Patricio Calvo (CC BY-SA 4.0), Shyqo (CC BY-SA 4.0), Basilicofresco (CC BY-SA 4.0), Beatrice Murch (CC BY 2.0), Ed Yourdon (CC BY-SA 2.0), ElGuruCesar (CC BY-SA 4.0), nano4773 (CC BY-SA 3.0), Aeveraal (CC BY-SA 4.0), Elvis Boaventura (CC BY 3.0), David (CC BY 2.0), Juan Pelizzatti (CC BY 3.0), PP2025 (CC0)';
 /* parada: t título, h hora, tipo, fotos, txt, foto (dica de foto), menu [prato,preço,qtd,foto], moeda, gorjeta, item (id em precos.json), ig, zap, tel, site, mapa, abre, fonte, conf */
 const PAISES={
-chile:{nome:'Chile',cor:'#0b7f86',cor2:'#ff5a4a',capa:'yes1',pos:'50% 40%',frase:'Dois dias de mar, dois dias de montanha. Uma coisa bonita por dia e o resto é descanso.',
+chile:{nome:'Chile',cor:'#0b7f86',cor2:'#ff5a4a',capa:'yes1',pos:'50% 88%',frase:'Dois dias de mar, dois dias de montanha. Uma coisa bonita por dia e o resto é descanso.',
  rota:['Mar em Maitencillo, 2 noites','Montanha no Cajón del Maipo, 2 noites'],
  dias:[
  {d:'Dia 1',s:'terça',t:'Chegar e ver o sol cair no mar',p:[
