@@ -75,7 +75,7 @@ details.g{border-top:1px solid var(--line)}details.g>summary{min-height:50px;dis
 <button class="big" id="vai">Abrir a janela</button><div class="som"><button id="mudo">Abrir sem som</button><label>Usar uma música do meu celular<input id="mus" type="file" accept="audio/*" style="position:absolute;width:1px;height:1px;opacity:0"></label><small id="musN" style="color:#fff" role="status"></small><button id="musX" hidden>Voltar para o samba</button></div></div>
 <button class="pula" id="pula" hidden>Pular</button></div>
 <main id="tela"></main>
-<script src="dados.js?v=4"></script><script src="abertura.js?v=4"></script>
+<script src="dados.js?v=5"></script><script src="abertura.js?v=4"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=v=>'R$\u00a0'+Math.round(v).toLocaleString('pt-BR'),dt=s=>/^\d{4}-/.test(s||'')?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):s||'';
 const foto=(k,w=960)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(F[k])+'?width='+w,IMG=(k,w,alt,x='')=>`<img src="${foto(k,w)}" alt="${esc(alt)}" loading="lazy" ${x} onerror="this.style.visibility='hidden'">`;
