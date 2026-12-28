@@ -28,7 +28,7 @@ button{font:inherit;color:#e9f6fb;background:#07151fd9;border:1.5px solid #5ac8f
 <canvas id="cena"></canvas>
 <nav id="menu" aria-label="Atalhos" hidden></nav><canvas id="luz"></canvas>
 <div id="ini"><h1>Comando com a mão</h1><p>Junte o polegar e o indicador, como uma pinça, para pegar as coisas da tela. Com as duas mãos em pinça você aumenta e diminui.</p><button class="g" id="liga">Ligar a câmera</button><p>A imagem não sai do seu computador e nada é gravado.</p><p id="av" role="status"></p></div>
-<div id="pe" hidden><span id="dizer" role="status">Mostre a mão</span><button id="ver" aria-pressed="false">Ver a câmera</button><button id="cheia">Tela cheia</button><button id="grava">Modo gravação</button><button id="desl">Desligar</button></div>
+<div id="pe" hidden><span id="dizer" role="status">Mostre a mão</span><button id="ver" aria-pressed="false">Ver a câmera</button><button id="cheia">Tela cheia</button><button id="grava">Modo gravação</button><button id="desl">Desligar a câmera</button><button id="sai" hidden>Fechar</button></div>
 <script src="mao/hands.js"></script><script>
 'use strict';{
 /* ATALHOS: para trocar, mude o nome, o endereço e o desenho. */
@@ -119,8 +119,12 @@ $('liga').onclick=async()=>{const b=$('liga');b.disabled=true;b.textContent='Lig
  catch(e){para();$('av').textContent=({NotAllowedError:'O navegador bloqueou a câmera. Clique no desenho da câmera ao lado do endereço e escolha Permitir.',NotFoundError:'Não achei nenhuma câmera. Confira o cabo da webcam.',NotReadableError:'A câmera está sendo usada por outro programa. Feche ele e tente de novo.'})[e.name]||'Não consegui ligar. Abra no Chrome do computador e tente de novo.'}
  b.disabled=false;b.textContent='Ligar a câmera'};
 const para=()=>{ligado=false;fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;v.srcObject=null;x.clearRect(0,0,innerWidth,innerHeight);est={};par=null;obs.filter(o=>o.jan).forEach(o=>fecha(o,true));$('ini').hidden=false;$('pe').hidden=$('menu').hidden=true;document.body.classList.remove('grava')};
-/* ?auto=1: aberto pelo assistente do PC (voz ou botão flutuante). Liga a câmera sozinho; Desligar fecha a janela. */
+/* ?auto=1: aberto pelo assistente do PC (voz ou botão flutuante). Liga a câmera sozinho; Fechar fecha a janela. */
 const AUTO=new URLSearchParams(location.search).get('auto')==='1';
-$('desl').onclick=()=>{para();if(AUTO)window.close()};if(AUTO)$('liga').click();$('ver').onclick=()=>{const o=document.body.classList.toggle('ver');$('ver').setAttribute('aria-pressed',o);$('ver').textContent=o?'Esconder a câmera':'Ver a câmera';est={};par=null};$('cheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});$('grava').onclick=()=>document.body.classList.add('grava');
+/* o botão desliga e liga a câmera sem fechar nada: as janelas abertas continuam e o mouse segue funcionando */
+const rot=()=>{$('desl').textContent=ligado?'Desligar a câmera':'Ligar a câmera';$('ver').hidden=!ligado};
+const descansa=()=>{ligado=false;fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;v.srcObject=null;x.clearRect(0,0,innerWidth,innerHeight);est={};par=null;punho=0;document.body.classList.remove('ver');$('ver').textContent='Ver a câmera';$('ver').setAttribute('aria-pressed',false);for(const b of $('menu').children)b.classList.remove('m');for(const o of obs)o.el.classList.remove('m','pega');rot();$('dizer').textContent='Câmera desligada. O mouse continua funcionando.'};
+$('desl').onclick=async()=>{if(ligado){descansa();return}$('desl').disabled=true;$('dizer').textContent='Ligando a câmera...';await $('liga').onclick();$('desl').disabled=false;rot()};
+$('sai').hidden=!AUTO;$('sai').onclick=()=>{para();window.close()};if(AUTO)$('liga').click();$('ver').onclick=()=>{const o=document.body.classList.toggle('ver');$('ver').setAttribute('aria-pressed',o);$('ver').textContent=o?'Esconder a câmera':'Ver a câmera';est={};par=null};$('cheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});$('grava').onclick=()=>document.body.classList.add('grava');
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('grava')});window.__t={res,abre,obs:()=>obs,gesto};}
 </script></body></html>
