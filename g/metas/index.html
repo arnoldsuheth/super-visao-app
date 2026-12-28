@@ -155,7 +155,8 @@ function seg(){const s=document.getElementById('seg');s.innerHTML='';s.style.gri
   e.setAttribute('aria-pressed',String(i===per));e.onclick=()=>{per=i;tudo()};s.appendChild(e)})}
 const mes=()=>per===BL.length;
 function dados(){return D.lojas.map(l=>{const n=l.n;
- const V=U.dez26[n],V25=U.dez25[n],falta=Math.max(l.mes-V,0),proj=V/dia*dm;
+ const V=U.dez26[n],V25=U.dez25[n],falta=Math.max(l.mes-V,0),proj=U.proj&&U.proj[n]!=null?U.proj[n]:V/dia*dm; // 28/12/2026 (Arnold): usa a projeção da planilha; sem ela, a média por dia
+
  let meta,rl,rl25;
  if(mes()){meta=l.mes;rl=V;rl25=V25}
  else{const b=BL[per];meta=metaDias(l,b.i,b.f);rl=b.c.dez26[n]-(b.ant?b.ant.dez26[n]:0);rl25=b.c.dez25[n]-(b.ant?b.ant.dez25[n]:0)}
@@ -179,7 +180,7 @@ function soMetas(){document.getElementById('seg').hidden=true;
  document.querySelector('.tw').previousElementSibling.textContent='Metas por loja';}
 function tudo(){if(vazio)return soMetas();seg();const L=dados(),M=mes();
  const sm=f=>L.reduce((a,x)=>a+f(x),0);
- const TM=sm(x=>x.meta),TR=sm(x=>x.rl),TR25=sm(x=>x.rl25),TMES=sm(x=>x.mes),TV=sm(x=>x.V),TF=Math.max(TMES-TV,0),TP=TV/dia*dm;
+ const TM=sm(x=>x.meta),TR=sm(x=>x.rl),TR25=sm(x=>x.rl25),TMES=sm(x=>x.mes),TV=sm(x=>x.V),TF=Math.max(TMES-TV,0),TP=sm(x=>x.proj);
  const nome=M?'do mês':BL[per].rot;
  document.getElementById('k').innerHTML=`
  <div class="box hl"><span class="lb">Atingido ${nome}</span><span class="vl">${dec(TR/TM*100)}%</span><div class="bar"><i style="width:${Math.min(TR/TM,1)*100}%"></i></div></div>
