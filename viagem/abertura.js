@@ -7,7 +7,7 @@ const out=k=>1-(1-k)**4,inn=k=>k*k*k,io=k=>k<.5?4*k**3:1-(-2*k+2)**3/2,vol=k=>k<
 const carrega=()=>Promise.all(['arnold','arnold-dentes','ju-sorriso','ju-careta','casal-selfie','casal-roda','beijo'].map(n=>new Promise(r=>{const i=new Image;i.onload=()=>{
   /* contorno branco de adesivo */
   const s=Math.min(1,760/i.height),w=i.width*s,h=i.height*s,g=13,m=document.createElement('canvas');m.width=w+g*2;m.height=h+g*2;const a=m.getContext('2d');
-  for(let k=0;k<20;k++)a.drawImage(i,g+Math.cos(k*.314)*g*.8,g+Math.sin(k*.314)*g*.8,w,h);a.globalCompositeOperation='source-in';a.fillStyle='#fff';a.fillRect(0,0,m.width,m.height);a.globalCompositeOperation='source-over';a.drawImage(i,g,g,w,h);im[n]=m;r()};i.onerror=r;i.src='fotos/'+n+'.webp'}))).then(()=>document.fonts?.load?.('60px "Bowlby One"')).catch(()=>{}).then(()=>ok=true);
+  for(let k=0;k<20;k++)a.drawImage(i,g+Math.cos(k*.314)*g*.8,g+Math.sin(k*.314)*g*.8,w,h);a.globalCompositeOperation='source-in';a.fillStyle='#fff';a.fillRect(0,0,m.width,m.height);a.globalCompositeOperation='source-over';a.drawImage(i,g,g,w,h);im[n]=m;r()};i.onerror=r;i.src='fotos/'+n+'.webp?v=2'}))).then(()=>document.fonts?.load?.('60px "Bowlby One"')).catch(()=>{}).then(()=>ok=true);
 const tam=()=>{D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D;U=Math.min(W,H*.72)};
 const cor=c=>{x.fillStyle=c;x.fillRect(0,0,W,H)};
 const fig=(n,cx,base,h,{r=0,s=1,sx=1,a=1}={})=>{const i=im[n];if(!i)return;x.save();x.globalAlpha=a;x.translate(cx,base);x.rotate(r);x.scale(s*sx,s);const w=h*i.width/i.height;x.drawImage(i,-w/2,-h,w,h);x.restore()};
