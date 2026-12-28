@@ -141,6 +141,8 @@ const dm=uD?new Date(uD.getFullYear(),uD.getMonth()+1,0).getDate():31;
 const diasF=Math.max(dm-dia,1); // dias que faltam depois do corte
 // 12/12/2026: dias para fechar o mês contados a partir de HOJE (horário de Brasília), contando hoje
 const hojeSP=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
+// 28/12/2026: na virada do mês os dados ainda são do mês anterior: "mês encerrado", e não os dias do mês novo
+const encerrou=!!uD&&(hojeSP[0]*12+hojeSP[1])>(uD.getFullYear()*12+uD.getMonth()+1),fechado=encerrou||(!!uD&&dia>=dm),parcial=fechado&&dia<dm,ateD=String(dia).padStart(2,'0')+'/'+mm; // parcial: o mês virou e ainda falta lançar os últimos dias
 const diasRest=Math.max(new Date(Date.UTC(hojeSP[0],hojeSP[1],0)).getUTCDate()-hojeSP[2]+1,1);
 const SEM=D.semanas.map(([a,b])=>[+a.slice(0,2),+b.slice(0,2)]);
 // meta de um intervalo de dias = soma das metas das semanas, proporcional aos dias que caem dentro dele
@@ -150,7 +152,7 @@ const BL=CS.map((c,k)=>{const ant=CS[k-1],i=ant?+ant.ate.slice(8)+1:1,f=+c.ate.s
  const ws=SEM.map(([s,e],w)=>Math.min(f,e)>=Math.max(i,s)?w+1:0).filter(Boolean);
  return {i,f,c,ant,tit:ws.map(w=>w+'ª').join('+')+' sem',rot:p2(i)+'–'+p2(f)+'/'+mm}});
 let per=BL.length; // índice do bloco ou BL.length = mês
-document.getElementById('dr').textContent=diasRest;document.getElementById('dr').nextElementSibling.innerHTML=(diasRest===1?'dia para':'dias para')+'<br>fechar o mês';
+document.getElementById('dr').textContent=encerrou?'—':diasRest;document.getElementById('dr').nextElementSibling.innerHTML=encerrou?'mês<br>encerrado':(diasRest===1?'dia para':'dias para')+'<br>fechar o mês';
 document.getElementById('ex').hidden=!D.exemplo;
 document.getElementById('sub').textContent='12 lojas · '+(D.atualizado?'vendas de 01/'+mm+' até '+D.atualizado:'aguardando o 1º resultado');
 document.getElementById('rod').textContent='SUPER VISÃO · Arnold Suheth';
@@ -190,23 +192,23 @@ function tudo(){if(vazio)return soMetas();seg();const L=dados(),M=mes();
  document.getElementById('k').innerHTML=`
  <div class="box hl"><span class="lb">Atingido ${nome}</span><span class="vl">${dec(TR/TM*100)}%</span><div class="bar"><i style="width:${Math.min(TR/TM,1)*100}%"></i></div></div>
  <div class="box"><span class="lb">Vendido</span><span class="vl">${brl(TR)}</span><span class="ds">${M?'01/'+mm+' a '+D.atualizado:'meta '+brl(TM)}</span></div>
- <div class="box"><span class="lb">Meta do mês</span><span class="vl">${brl(TMES)}</span><span class="ds">falta ${brl(TF)}</span></div>
- <div class="box"><span class="lb">Projeção do mês</span><span class="vl">${brl(TP)}</span><span class="ds">${pc(TP/TMES)} da meta</span></div>`;
+ <div class="box"><span class="lb">Meta do mês</span><span class="vl">${brl(TMES)}</span><span class="ds">${parcial?'faltava':fechado?'faltou':'falta'} ${brl(TF)}</span></div>
+ <div class="box"><span class="lb">${fechado&&!parcial?'Resultado do mês':'Projeção do mês'}</span><span class="vl">${brl(TP)}</span><span class="ds">${pc(TP/TMES)} da meta</span></div>`;
  const ok=L.filter(x=>x.s>=1),pt=L.filter(x=>x.s>=.85&&x.s<1),ab=L.filter(x=>x.s<.85);
- document.getElementById('st').innerHTML=`<div class="sok"><b>${ok.length}</b><span>${M?'no ritmo':'bateram'}</span></div><div class="sat"><b>${pt.length}</b><span>perto</span></div><div class="sur"><b>${ab.length}</b><span>abaixo</span></div>`;
+ document.getElementById('st').innerHTML=`<div class="sok"><b>${ok.length}</b><span>${M&&!fechado?'no ritmo':M&&parcial?'iam bater':'bateram'}</span></div><div class="sat"><b>${pt.length}</b><span>perto</span></div><div class="sur"><b>${ab.length}</b><span>abaixo</span></div>`;
  const pior=L[L.length-1],TC=TR25?TR/TR25-1:0;
  document.getElementById('dq').innerHTML=`<div><span>Líder</span><b>${nm(L[0].n)}</b><small>${M?'projeção '+pc(L[0].pp):pc(L[0].p)+' da meta'}</small></div>
  <div><span>${pior.s>=1?'Menor resultado':'Mais longe da meta'}</span><b class="${pior.s>=1?'ok':'no'}">${nm(pior.n)}</b><small>${M?'projeção '+pc(pior.pp):pc(pior.p)+' da meta'}</small></div>
  <div><span>Vs dez/25</span><b class="${TC>=0?'ok':'no'}">${sn(TC)}</b><small>dez/25 <span class="nb">${brl(TR25)}</span></small></div>
- <div><span>Precisa por dia</span><b>${brl(TF/diasF)}</b><small>nos ${diasF} dias que faltam</small></div>`;
+ <div><span>${parcial?'Faltava até '+ateD:fechado?'Faltou no mês':'Precisa por dia'}</span><b>${brl(fechado?TF:TF/diasF)}</b><small>${parcial?'falta lançar até '+dm+'/'+mm:fechado?'mês encerrado':diasF===1?'no último dia':'de '+(dia+1)+' a '+dm+'/'+mm}</small></div>`;
  document.getElementById('pod').innerHTML=L.slice(0,3).map((x,i)=>`<div class="pd p${i+1}"><div class="md">${i+1}º</div><div class="nm">${nm(x.n)}</div><div class="pc">${pc(x.p)}</div>${M?`<div class="pj">projeção <span>${pc(x.pp)}</span></div>`:''}</div>`).join('');
  document.getElementById('grid').innerHTML=L.map((x,i)=>`<article class="c"><div class="hd"><span class="ps">${i+1}º</span><span class="nm">${nm(x.n)}</span></div><div class="bd">${anel(x.p,x.s)}<div class="rows">
-  <div class="rw big"><span>Vendido</span><b>${brl(x.rl)}</b></div><div class="rw"><span>${M?'Meta do mês':'Meta '+BL[per].rot}</span><b>${brl(x.meta)}</b></div><div class="rw"><span>Falta no mês</span><b>${brl(x.falta)}</b></div><div class="rw fx"><span>Precisa por dia</span><b>${brl(x.dia)}</b></div></div></div>
+  <div class="rw big"><span>Vendido</span><b>${brl(x.rl)}</b></div><div class="rw"><span>${M?'Meta do mês':'Meta '+BL[per].rot}</span><b>${brl(x.meta)}</b></div><div class="rw"><span>${parcial?'Faltava até '+ateD:fechado?'Faltou no mês':'Falta no mês'}</span><b>${brl(x.falta)}</b></div>${fechado?'':`<div class="rw fx"><span>Precisa por dia</span><b>${brl(x.dia)}</b></div>`}</div></div>
   <div class="ind"><div><span>Vs dez/25<small>${brl(x.rl25)}</small></span><b class="${x.cr>=0?'ok':'no'}">${sn(x.cr)}</b></div><div><span>Projeção<small>${brl(x.proj)}</small></span><b class="${x.pp>=1?'ok':'no'}">${pc(x.pp)}</b></div></div></article>`).join('');
  document.getElementById('pa-w').hidden=!ab.length;
  document.getElementById('pa').innerHTML=ab.map(x=>{
   const tags=[`<i${x.pp>=1?' class="ok"':''}>Projeção ${pc(x.pp)} da meta</i>`,x.cr<0?`<i>${sn(x.cr)} vs dez/25</i>`:''].join('');
-  return `<div class="pa"><div class="nm"><span>${nm(x.n)}</span><em>${pc(x.p)}</em></div><div class="rows"><div class="rw"><span>${M?'Falta para a meta do mês':'Faltou em '+BL[per].rot}</span><b>${brl(M?x.falta:Math.max(x.meta-x.rl,0))}</b></div><div class="rw fx"><span>Precisa por dia até ${dm}/${mm}</span><b>${brl(x.dia)}</b></div></div><div class="tg">${tags}</div></div>`}).join('');
+  return `<div class="pa"><div class="nm"><span>${nm(x.n)}</span><em>${pc(x.p)}</em></div><div class="rows"><div class="rw"><span>${M?(parcial?'Faltava até '+ateD:fechado?'Faltou para a meta do mês':'Falta para a meta do mês'):'Faltou em '+BL[per].rot}</span><b>${brl(M?x.falta:Math.max(x.meta-x.rl,0))}</b></div>${fechado?'':`<div class="rw fx"><span>Precisa por dia até ${dm}/${mm}</span><b>${brl(x.dia)}</b></div>`}</div><div class="tg">${tags}</div></div>`}).join('');
  // evolução: blocos já fechados + semanas que ainda não tiveram corte (só a meta)
  const EV=BL.map(b=>({m:D.lojas.reduce((a,l)=>a+metaDias(l,b.i,b.f),0),r:D.lojas.reduce((a,l)=>a+b.c.dez26[l.n]-(b.ant?b.ant.dez26[l.n]:0),0),t:b.rot}))
   .concat(SEM.map(([s,e],w)=>({s,e,w})).filter(o=>o.s>dia).map(o=>({m:D.lojas.reduce((a,l)=>a+l.metas[o.w],0),r:null,t:p2(o.s)+'–'+p2(o.e)+'/'+mm})));
