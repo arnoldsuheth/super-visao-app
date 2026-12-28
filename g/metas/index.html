@@ -24,11 +24,11 @@ h1{margin:8px 0 4px;font-size:clamp(26px,6.5vw,34px);line-height:1.1;letter-spac
 .seg button:disabled{opacity:.35;cursor:default}
 /* números */
 .k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.box{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:13px 14px;min-width:0}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:13px 14px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 .box .lb{display:block;color:var(--mut);font:700 10.5px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
-.box .vl{display:block;margin-top:6px;font-size:clamp(18px,4.8vw,22px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.box .ds{display:block;margin-top:3px;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.box.hl{border-color:#f9731688;background:linear-gradient(160deg,#21160d,var(--card) 60%)}.box.hl .vl{font-size:clamp(30px,8vw,36px);color:var(--or)}
+.box .vl{display:block;margin-top:6px;font-size:clamp(15px,4.8vw,22px);font-weight:800;white-space:nowrap}
+.box .ds{display:block;margin-top:3px;color:var(--mut);font-size:11.5px;line-height:1.25}
+.box.hl{border-color:#f9731688;background:linear-gradient(160deg,#21160d,var(--card) 60%)}.box.hl .vl{font-size:clamp(25px,8vw,36px);color:var(--or)}
 .bar{height:7px;background:#2a2d33;border-radius:6px;margin-top:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--or),var(--or2))}
 @media(min-width:760px){.k{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* placar */
@@ -44,7 +44,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--ln)}
 .dq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}@media(min-width:760px){.dq{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dq div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:3px}
 .dq span{font:700 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
-.dq b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dq small{font-size:12px;color:var(--mut);white-space:nowrap}
+.dq div{justify-content:space-between}.dq b{font-size:15px;font-weight:800;line-height:1.2}.dq small{font-size:12px;color:var(--mut)}
 .dq .ok{color:var(--okt)}.dq .no{color:var(--urt)}
 /* pódio */
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
@@ -78,12 +78,12 @@ h2::after{content:"";flex:1;height:1px;background:var(--ln)}
 .pa .rows{margin-top:8px}.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.tg i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--urt);background:#ef44441c;border-radius:999px;padding:4px 9px;white-space:nowrap}
 /* evolução */
 .ev{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:16px 14px 12px}
-.evb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;height:150px}
-.evb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
-.evb i{display:block;width:100%;max-width:64px;border-radius:8px 8px 3px 3px;background:#2a2d33;position:relative}
+.evb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;min-height:150px}
+.evb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.evb i{display:block;flex:none;width:100%;max-width:64px;border-radius:8px 8px 3px 3px;background:#2a2d33;position:relative}
 .evb i u{position:absolute;left:0;right:0;bottom:0;border-radius:8px 8px 3px 3px;background:linear-gradient(0deg,var(--or),var(--or2))}
-.evb small{font-size:11.5px;color:var(--mut);text-align:center;line-height:1.2}.evb b{font-size:12.5px}
-.leg{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.evb i s{position:absolute;left:-5px;right:-5px;height:0;border-top:2px dashed #fff}.evb small{font-size:11.5px;color:var(--mut);text-align:center;line-height:1.2}.evb b{font-size:12.5px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:10px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 /* tabela */
 .tw{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -97,6 +97,11 @@ tfoot td{font-weight:800;border-top:1px solid var(--or);border-bottom:0;backgrou
 @media(max-width:560px){.hpv{display:none}table{font-size:11.5px}td,th{padding-left:3px;padding-right:3px}th{letter-spacing:.02em}td.l{white-space:normal;line-height:1.2}.pl{min-width:40px;padding:3px 4px;font-size:11.5px}.dt{margin-right:5px}}
 .rod{margin-top:26px;text-align:center;color:var(--mut);font-size:12px}
 .vazio{background:var(--card);border:1px dashed var(--ln);border-radius:var(--r);padding:26px 16px;text-align:center;color:var(--mut)}
+/* 28/12/2026 (agentes): verde quando está bom; telas estreitas sem cortar número */
+.tg i.ok{color:var(--okt);background:#22c55e1c}.pd .pj{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.2}
+td.l>span{display:flex;align-items:baseline}td.l .dt{flex:none}
+.dq small .nb{font:inherit;letter-spacing:0;color:inherit;white-space:nowrap}
+@media(max-width:374px){.pd{padding-left:4px;padding-right:4px}.pd .nm{font-size:12px}.pd .pj span{display:block}.dq div{padding:10px}.dq span{letter-spacing:0;font-size:9.5px;white-space:nowrap}.dq b{font-size:14px;white-space:nowrap}.box{padding:12px 11px}.box .lb{letter-spacing:.04em}.c .bd{grid-template-columns:68px 1fr;gap:10px}.ring,.ring svg{width:68px;height:68px}.rw{font-size:12.5px;gap:6px}.rw span{white-space:nowrap}.rw.big b{font-size:14.5px}.ind div{flex-direction:column;align-items:flex-start;gap:3px}.tw td:first-child,.tw th:first-child{padding-left:9px}.tw td:last-child,.tw th:last-child{padding-right:8px}table{font-size:11px}}
 </style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head><body><div id="gate" class="gt"><p class="eb">SUPER VISÃO · PLACAR DE METAS</p><h1 id="gt-t">Abrindo…</h1><p class="sub" id="gt-m">Conferindo o seu acesso.</p><a class="gtb" href="../" id="gt-b" hidden>Voltar ao painel</a></div>
 <style>.gt{max-width:520px;margin:12vh auto 0;padding:0 20px;text-align:center}.gt h1{margin-top:10px}.gtb{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;min-height:46px;padding:0 22px;border-radius:12px;background:#f97316;color:#160b02;font-weight:800;text-decoration:none}.wrap.off{display:none}</style>
 <div class="wrap off" id="main">
@@ -110,13 +115,13 @@ tfoot td{font-weight:800;border-top:1px solid var(--or);border-bottom:0;backgrou
 <h2>Pódio</h2><section class="pod" id="pod"></section>
 <h2>Lojas · do melhor para o pior</h2><section class="grid" id="grid"></section>
 <div id="pa-w"><h2>Precisam de atenção</h2><section class="pa-l" id="pa"></section></div>
-<h2>Evolução das semanas</h2><section class="ev"><div class="evb" id="ev"></div><div class="leg"><span><i style="background:linear-gradient(0deg,#f97316,#fbbf24)"></i>Vendido</span><span><i style="background:#2a2d33"></i>Meta</span></div></section>
+<h2>Evolução das semanas</h2><section class="ev"><div class="evb" id="ev"></div><div class="leg"><span><i style="background:linear-gradient(0deg,#f97316,#fbbf24)"></i>Vendido</span><span><i style="background:#2a2d33"></i>Meta</span><span id="lgm" hidden><i style="height:0;width:16px;border-top:2px dashed #fff;border-radius:0;vertical-align:4px"></i>Meta batida</span></div></section>
 <h2>Resumo para a diretoria</h2><section class="tw"><table><thead><tr><th>LOJA</th><th>META (R$)</th><th>VENDIDO (R$)</th><th>%</th><th class="hpv">PROJEÇÃO</th><th class="hpv">VS DEZ/25</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></section>
 <p class="rod" id="rod"></p>
 </div>
 <script type="text/plain" id="tpl">
 const D=window.__D;
-const NB=' ';
+const NB='\u00a0';
 const brl=v=>'R$'+NB+Math.round(v).toLocaleString('pt-BR');
 const num=v=>Math.round(v).toLocaleString('pt-BR');
 const pc=v=>Math.round(v*100)+'%';
@@ -171,7 +176,7 @@ function soMetas(){document.getElementById('seg').hidden=true;
  [0,1,2].map(i=>`<div class="box"><span class="lb">Meta da ${i+1}ª semana</span><span class="vl">${brl(S[i])}</span><span class="ds">${D.semanas[i][0]} a ${D.semanas[i][1]}</span></div>`).join('');
  const ex=document.getElementById('ex');ex.hidden=false;ex.textContent='Aguardando o 1º resultado. Por enquanto, só as metas do mês.';
  const mx=Math.max(...S);
- document.getElementById('ev').innerHTML=S.map((m,i)=>`<div><b>${(m/1e6).toFixed(2).replace('.',',')} mi</b><i style="height:${m/mx*100}%"></i><small>${i+1}ª semana<br>${D.semanas[i][0].slice(0,2)}–${D.semanas[i][1]}</small></div>`).join('');
+ document.getElementById('ev').innerHTML=S.map((m,i)=>`<div><b>${(m/1e6).toFixed(2).replace('.',',')} mi</b><i style="height:${Math.round(m/mx*96)}px"></i><small>${i+1}ª semana<br>${D.semanas[i][0].slice(0,2)}–${D.semanas[i][1]}</small></div>`).join('');
  document.querySelector('.leg').hidden=true;document.querySelector('#ev').closest('section').previousElementSibling.textContent='Metas das semanas';
  const L=[...D.lojas].sort((a,b)=>b.mes-a.mes);
  document.querySelector('thead tr').innerHTML='<th>LOJA</th><th>1ª SEM (R$)</th><th>MÊS (R$)</th>';
@@ -186,30 +191,31 @@ function tudo(){if(vazio)return soMetas();seg();const L=dados(),M=mes();
  <div class="box hl"><span class="lb">Atingido ${nome}</span><span class="vl">${dec(TR/TM*100)}%</span><div class="bar"><i style="width:${Math.min(TR/TM,1)*100}%"></i></div></div>
  <div class="box"><span class="lb">Vendido</span><span class="vl">${brl(TR)}</span><span class="ds">${M?'01/'+mm+' a '+D.atualizado:'meta '+brl(TM)}</span></div>
  <div class="box"><span class="lb">Meta do mês</span><span class="vl">${brl(TMES)}</span><span class="ds">falta ${brl(TF)}</span></div>
- <div class="box"><span class="lb">Projeção do mês</span><span class="vl">${brl(TP)}</span><span class="ds">${pc(TP/TMES)} da meta do mês</span></div>`;
+ <div class="box"><span class="lb">Projeção do mês</span><span class="vl">${brl(TP)}</span><span class="ds">${pc(TP/TMES)} da meta</span></div>`;
  const ok=L.filter(x=>x.s>=1),pt=L.filter(x=>x.s>=.85&&x.s<1),ab=L.filter(x=>x.s<.85);
  document.getElementById('st').innerHTML=`<div class="sok"><b>${ok.length}</b><span>${M?'no ritmo':'bateram'}</span></div><div class="sat"><b>${pt.length}</b><span>perto</span></div><div class="sur"><b>${ab.length}</b><span>abaixo</span></div>`;
  const pior=L[L.length-1],TC=TR25?TR/TR25-1:0;
  document.getElementById('dq').innerHTML=`<div><span>Líder</span><b>${nm(L[0].n)}</b><small>${M?'projeção '+pc(L[0].pp):pc(L[0].p)+' da meta'}</small></div>
- <div><span>Mais longe da meta</span><b class="no">${nm(pior.n)}</b><small>${M?'projeção '+pc(pior.pp):pc(pior.p)+' da meta'}</small></div>
- <div><span>Vs dez/25</span><b class="${TC>=0?'ok':'no'}">${sn(TC)}</b><small>dez/25 ${brl(TR25)}</small></div>
+ <div><span>${pior.s>=1?'Menor resultado':'Mais longe da meta'}</span><b class="${pior.s>=1?'ok':'no'}">${nm(pior.n)}</b><small>${M?'projeção '+pc(pior.pp):pc(pior.p)+' da meta'}</small></div>
+ <div><span>Vs dez/25</span><b class="${TC>=0?'ok':'no'}">${sn(TC)}</b><small>dez/25 <span class="nb">${brl(TR25)}</span></small></div>
  <div><span>Precisa por dia</span><b>${brl(TF/diasF)}</b><small>nos ${diasF} dias que faltam</small></div>`;
- document.getElementById('pod').innerHTML=L.slice(0,3).map((x,i)=>`<div class="pd p${i+1}"><div class="md">${i+1}º</div><div class="nm">${nm(x.n)}</div><div class="pc">${pc(x.p)}</div></div>`).join('');
+ document.getElementById('pod').innerHTML=L.slice(0,3).map((x,i)=>`<div class="pd p${i+1}"><div class="md">${i+1}º</div><div class="nm">${nm(x.n)}</div><div class="pc">${pc(x.p)}</div>${M?`<div class="pj">projeção <span>${pc(x.pp)}</span></div>`:''}</div>`).join('');
  document.getElementById('grid').innerHTML=L.map((x,i)=>`<article class="c"><div class="hd"><span class="ps">${i+1}º</span><span class="nm">${nm(x.n)}</span></div><div class="bd">${anel(x.p,x.s)}<div class="rows">
   <div class="rw big"><span>Vendido</span><b>${brl(x.rl)}</b></div><div class="rw"><span>${M?'Meta do mês':'Meta '+BL[per].rot}</span><b>${brl(x.meta)}</b></div><div class="rw"><span>Falta no mês</span><b>${brl(x.falta)}</b></div><div class="rw fx"><span>Precisa por dia</span><b>${brl(x.dia)}</b></div></div></div>
   <div class="ind"><div><span>Vs dez/25<small>${brl(x.rl25)}</small></span><b class="${x.cr>=0?'ok':'no'}">${sn(x.cr)}</b></div><div><span>Projeção<small>${brl(x.proj)}</small></span><b class="${x.pp>=1?'ok':'no'}">${pc(x.pp)}</b></div></div></article>`).join('');
  document.getElementById('pa-w').hidden=!ab.length;
  document.getElementById('pa').innerHTML=ab.map(x=>{
-  const tags=[`<i>Projeção ${pc(x.pp)} da meta</i>`,x.cr<0?`<i>${sn(x.cr)} vs dez/25</i>`:''].join('');
+  const tags=[`<i${x.pp>=1?' class="ok"':''}>Projeção ${pc(x.pp)} da meta</i>`,x.cr<0?`<i>${sn(x.cr)} vs dez/25</i>`:''].join('');
   return `<div class="pa"><div class="nm"><span>${nm(x.n)}</span><em>${pc(x.p)}</em></div><div class="rows"><div class="rw"><span>${M?'Falta para a meta do mês':'Faltou em '+BL[per].rot}</span><b>${brl(M?x.falta:Math.max(x.meta-x.rl,0))}</b></div><div class="rw fx"><span>Precisa por dia até ${dm}/${mm}</span><b>${brl(x.dia)}</b></div></div><div class="tg">${tags}</div></div>`}).join('');
  // evolução: blocos já fechados + semanas que ainda não tiveram corte (só a meta)
  const EV=BL.map(b=>({m:D.lojas.reduce((a,l)=>a+metaDias(l,b.i,b.f),0),r:D.lojas.reduce((a,l)=>a+b.c.dez26[l.n]-(b.ant?b.ant.dez26[l.n]:0),0),t:b.rot}))
   .concat(SEM.map(([s,e],w)=>({s,e,w})).filter(o=>o.s>dia).map(o=>({m:D.lojas.reduce((a,l)=>a+l.metas[o.w],0),r:null,t:p2(o.s)+'–'+p2(o.e)+'/'+mm})));
  const mx=Math.max(...EV.map(s=>Math.max(s.m,s.r||0)));const ev=document.getElementById('ev');ev.style.gridTemplateColumns=`repeat(${EV.length},minmax(0,1fr))`;
- ev.innerHTML=EV.map(s=>`<div><b>${s.r!=null?pc(s.r/s.m):'—'}</b><i style="height:${s.m/mx*100}%">${s.r!=null?`<u style="height:${Math.min(s.r/s.m,1.15)*100}%"></u>`:''}</i><small>${s.t}<br>meta ${(s.m/1e6).toFixed(2).replace('.',',')} mi</small></div>`).join('');
+ ev.innerHTML=EV.map(s=>`<div><b>${s.r!=null?pc(s.r/s.m):'—'}</b><i style="height:${Math.round(Math.max(s.m,s.r||0)/mx*96)}px;${s.r>s.m?'background:none':''}">${s.r!=null?`<u style="height:${Math.round(s.r/mx*96)}px"></u>`:''}${s.r>s.m?`<s style="bottom:${Math.round(s.m/mx*96)}px"></s>`:''}</i><small>${s.t}<br>meta ${(s.m/1e6).toFixed(2).replace('.',',')} mi</small></div>`).join('');
+ document.getElementById('lgm').hidden=!EV.some(s=>s.r>s.m);
  document.querySelector('thead tr').innerHTML=`<th>LOJA</th><th>META (R$)</th><th>VENDIDO (R$)</th><th>%</th><th class="hpv">PROJEÇÃO</th><th class="hpv">VS DEZ/25</th>`;
- document.getElementById('tb').innerHTML=L.map(x=>`<tr><td class="l"><i class="dt" style="background:${COR[cor(x.s)]}"></i>${nm(x.n)}</td><td>${num(x.meta)}</td><td><b>${num(x.rl)}</b></td><td><span class="pl ${cor(x.s)}">${pc(x.p)}</span></td><td class="hpv">${pc(x.pp)}</td><td class="hpv">${sn(x.cr)}</td></tr>`).join('');
- document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(TM)}</td><td>${num(TR)}</td><td>${dec(TR/TM*100)}%</td><td class="hpv">${pc(TP/TMES)}</td><td class="hpv">${sn(TC)}</td></tr>`;}
+ document.getElementById('tb').innerHTML=L.map(x=>`<tr><td class="l"><span><i class="dt" style="background:${COR[cor(x.s)]}"></i>${nm(x.n)}</span></td><td>${num(x.meta)}</td><td><b>${num(x.rl)}</b></td><td><span class="pl ${cor(x.s)}">${pc(x.p)}</span></td><td class="hpv">${pc(x.pp)}</td><td class="hpv">${sn(x.cr)}</td></tr>`).join('');
+ document.getElementById('tf').innerHTML=`<tr><td>Total da rota</td><td>${num(TM)}</td><td>${num(TR)}</td><td>${pc(TR/TM)}</td><td class="hpv">${pc(TP/TMES)}</td><td class="hpv">${sn(TC)}</td></tr>`;}
 tudo();
 </script>
 <script>
@@ -241,5 +247,6 @@ b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke=
 b.style.cssText='position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;margin:0;border-radius:50%;border:1.5px solid #ff8a2a;background:#121316e6;color:#ff8a2a;box-shadow:0 4px 14px #0007;cursor:pointer;-webkit-tap-highlight-color:transparent';
 b.onclick=function(){if(mesmo&&history.length>1)history.back();else location.href=pai||r};
 document.body.appendChild(b);
-if(emp){var el=document.querySelector(emp);if(el){var p=parseFloat(getComputedStyle(el).paddingTop)||0;el.style.paddingTop='calc('+p+'px + 52px)'}}}
+/* 28/12/2026: empurra o conteudo pela posicao REAL do botao (no iPhone a barra de cima desce o botao e ele cobria o titulo) */
+if(emp){var el=document.querySelector(emp);if(el){var p=parseFloat(getComputedStyle(el).paddingTop)||0,aj=function(){var t=el.getBoundingClientRect().top+scrollY,f=b.getBoundingClientRect().bottom+scrollY;el.style.paddingTop=Math.max(p+52,f-t+10)+'px'};aj();addEventListener('resize',aj)}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',por);else por()})();</script></body></html>
