@@ -1,88 +1,83 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Comando com a mão</title><meta name="theme-color" content="#05090e"><link rel="icon" href="../favicon-v6.png">
+<!-- 28/12/2026: refeito no estilo do vídeo de referência (fatihmakes): a câmera é o fundo, a mão é a de verdade, janelas flutuam e são pegas com a pinça. -->
 <style>
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#05090e;color:#e9f6fb;font:17px/1.45 Bahnschrift,"Segoe UI",system-ui,sans-serif}
-#busto{position:fixed;left:50%;bottom:0;height:min(82vh,900px);transform:translateX(-50%);opacity:.34;filter:saturate(1.1);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent);pointer-events:none}
-#tela{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;filter:grayscale(1) brightness(.55) sepia(1) hue-rotate(155deg) saturate(3);transition:opacity .3s}.ver video{opacity:.6}
-button{font:inherit;color:#e9f6fb;background:#0b1c28;border:1.5px solid #5ac8f0;border-radius:8px;min-height:46px;padding:0 20px;cursor:pointer}button:hover{background:#12354a}:focus-visible{outline:3px solid #a6ecff;outline-offset:3px}
-#ini{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;gap:14px;background:#05090ecc}#ini h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:0;font-weight:600}#ini p{margin:0;max-width:44ch;color:#b9d3df}#ini .g{min-height:56px;font-size:19px;background:#5ac8f0;color:#04141d;font-weight:700}#ini .g:hover{background:#a6ecff}#ini .g:disabled{opacity:.6}#av{color:#ffd08a!important;min-height:1.5em}
-#pe{position:fixed;left:20px;right:20px;bottom:16px;z-index:7;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#dizer{flex:1;color:#b9d3df;text-shadow:0 0 8px #05090e}
-#jan{position:fixed;z-index:5;top:5vh;height:78vh;width:min(46vw,620px);border:1.5px solid #5ac8f0;border-radius:12px;overflow:hidden;background:#0b1c28;display:grid;grid-template-rows:auto 1fr;box-shadow:0 0 40px #5ac8f044;animation:ab .3s cubic-bezier(.2,.9,.3,1)}#jan.d{right:3vw}#jan.e{left:3vw}#jan div{display:flex;align-items:center;padding:6px 8px 6px 16px;gap:8px}#jan b{flex:1}#jan button{min-height:38px;padding:0 14px}#jan iframe{width:100%;height:100%;border:0;background:#fff}
-.leg{position:fixed;z-index:4;top:50%;width:230px;transform:translateY(-50%);opacity:0;transition:opacity .35s;pointer-events:none}.leg.on{opacity:1}#Ld{right:24px}#Le{left:24px}.leg h2{margin:0 0 10px;font-size:15px;font-weight:600;color:#8fdcf5}
-.leg div{position:relative;display:flex;align-items:center;gap:12px;padding:9px 12px;margin-bottom:8px;background:linear-gradient(#8fdcf5,#8fdcf5) 0 0/14px 2px,linear-gradient(#8fdcf5,#8fdcf5) 0 0/2px 14px,linear-gradient(#8fdcf5,#8fdcf5) 100% 100%/14px 2px,linear-gradient(#8fdcf5,#8fdcf5) 100% 100%/2px 14px,#07151fc9;background-repeat:no-repeat}.leg div.t{background-color:#17648a}.leg svg{width:34px;height:34px;flex:none;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.leg .vira{transform:scaleX(-1)}.leg .p{stroke:#3d6f86}.leg .a{stroke:#fff;stroke-width:3}.leg b,.leg small{display:block;line-height:1.2}.leg b{font-size:18px}.leg small{font-size:14px;color:#a9cbd9}.leg i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;transform:scaleX(0);transform-origin:0 0}
-@media(max-width:700px){.leg{top:12px;transform:none;width:auto;left:12px!important;right:12px!important}.leg.on{display:grid;grid-template-columns:1fr 1fr;gap:6px}.leg h2{display:none}.leg div{margin:0;padding:6px 8px;gap:8px}.leg b{font-size:15px}.leg small{font-size:13px}.leg svg{width:26px;height:26px}#dizer{flex-basis:100%}#Ld.on+#Le.on{top:142px}}
-@keyframes ab{from{opacity:0;transform:scale(.9)}}@media(max-width:700px){#jan{width:94vw;height:60vh}#jan.d,#jan.e{left:3vw;right:auto}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><img id="busto" src="../soldado-busto.webp" alt=""><video id="v" playsinline muted></video><canvas id="tela"></canvas>
-<div id="ini"><h1>Comando com a mão</h1><p>Mostre a mão aberta para a câmera. Cada dedo ganha um atalho. Encoste o polegar no dedo para abrir. Feche a mão para fechar.</p><button class="g" id="liga">Ligar a câmera</button><p>A imagem não sai do seu computador e nada é gravado.</p><p id="av" role="status"></p></div>
-<section class="leg" id="Ld" aria-label="Atalhos da mão direita"></section><section class="leg" id="Le" aria-label="Atalhos da mão esquerda"></section>
-<div id="pe" hidden><span id="dizer" role="status">Mostre a mão aberta</span><button id="olho" aria-pressed="false">Ver a câmera</button><button id="desl">Desligar</button></div>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#05090e;color:#e9f6fb;font:17px/1.4 Bahnschrift,"Segoe UI",system-ui,sans-serif}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:brightness(.82) contrast(1.06)}
+#luz{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+button{font:inherit;color:#e9f6fb;background:#07151fd9;border:1.5px solid #5ac8f0;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}button:hover{background:#12354a}:focus-visible{outline:3px solid #a6ecff;outline-offset:3px}
+#ini{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;gap:14px;background:#05090eee}#ini h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:0;font-weight:600}#ini p{margin:0;max-width:46ch;color:#b9d3df}#ini .g{min-height:56px;font-size:19px;background:#5ac8f0;color:#04141d;font-weight:700;padding:0 28px}#ini .g:hover{background:#a6ecff}#ini .g:disabled{opacity:.6}#av{color:#ffd08a!important;min-height:1.5em}
+/* legenda ao lado: também é o menu */
+#menu{position:fixed;z-index:20;left:28px;top:50%;transform:translateY(-50%);display:grid;gap:8px;width:218px}
+#menu button{--m:#8fdcf5;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px;text-align:left;border:0;border-radius:0;font-size:18px;font-weight:600;position:relative;transition:transform .18s,background-color .18s;background:linear-gradient(var(--m),var(--m)) 0 0/13px 2px,linear-gradient(var(--m),var(--m)) 0 0/2px 13px,linear-gradient(var(--m),var(--m)) 100% 100%/13px 2px,linear-gradient(var(--m),var(--m)) 100% 100%/2px 13px,#07151fb8;background-repeat:no-repeat}
+#menu button.m,#menu button:hover{background-color:#17648ae0;transform:translateX(10px)}#menu button.p{background-color:#5ac8f0;color:#04141d}#menu svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ob{position:fixed;left:0;top:0;z-index:10;transform-origin:50% 50%;will-change:transform;touch-action:none}
+.jan{display:grid;grid-template-rows:46px 1fr;border:1.5px solid #5ac8f0b0;border-radius:10px;overflow:hidden;background:#07151fe0;box-shadow:0 0 34px #5ac8f03d,0 18px 50px #000a;transition:box-shadow .2s,border-color .2s,opacity .25s}
+.jan.m{border-color:#c9f2ff;box-shadow:0 0 44px #5ac8f080}.ob.pega{z-index:30}.jan.pega{border-color:#fff;box-shadow:0 0 70px #5ac8f0c0}
+.jan header{display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;cursor:grab;background:linear-gradient(#103246d9,#07151fd9)}.jan b{flex:1;font-size:18px}.jan header button{width:36px;min-height:36px;padding:0;border:0;background:none;display:grid;place-items:center}.jan header button.m{background:#c0392b}.jan header svg{width:20px;height:20px;stroke:#fff;stroke-width:2;fill:none}.jan iframe{width:100%;height:100%;border:0;background:#fff;opacity:.94}
+#sold{height:min(56vh,560px);filter:drop-shadow(0 0 22px #5ac8f055);transition:filter .2s;cursor:grab}#sold img{height:100%;display:block;pointer-events:none;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}#sold.m,#sold.pega{filter:drop-shadow(0 0 34px #5ac8f0cc)}
+#pe{position:fixed;left:28px;right:28px;bottom:18px;z-index:21;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#dizer{flex:1;color:#fff;font-size:18px;text-shadow:0 1px 4px #000,0 0 12px #000}
+.grava #pe{opacity:0;pointer-events:none}.grava #menu{opacity:.88}
+@media(max-width:700px){#menu{left:12px;width:auto;gap:6px}#menu span{display:none}#menu button{width:50px;min-height:46px;padding:0 12px}#pe{left:12px;right:12px}#dizer{flex-basis:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><video id="v" playsinline muted></video>
+<nav id="menu" aria-label="Atalhos" hidden></nav><div id="sold" class="ob" hidden><img src="../soldado-busto.webp" alt="Holograma do assistente"></div><canvas id="luz"></canvas>
+<div id="ini"><h1>Comando com a mão</h1><p>Junte o polegar e o indicador, como uma pinça, para pegar as coisas da tela. Com as duas mãos em pinça você aumenta e diminui.</p><button class="g" id="liga">Ligar a câmera</button><p>A imagem não sai do seu computador e nada é gravado.</p><p id="av" role="status"></p></div>
+<div id="pe" hidden><span id="dizer" role="status">Mostre a mão</span><button id="cheia">Tela cheia</button><button id="grava">Modo gravação</button><button id="desl">Desligar</button></div>
 <script src="mao/hands.js"></script><script>
 'use strict';{
-/* ATALHOS: para trocar, mude o nome, o endereço e o desenho. Ordem: indicador, médio, anelar, mindinho. */
+/* ATALHOS: para trocar, mude o nome, o endereço e o desenho. */
 const D={olho:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',fala:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',cod:'m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',quadro:'M4 4h16v16H4zM8 9h8M8 13h8M8 17h4',no:'M12 3v5M12 16v5M3 12h5M16 12h5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',livro:'M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14',aviao:'M21 15v-2l-8-5V4a1.500 1.500 0 0 0-3 0v4l-8 5v2l8-2.500V18l-2 1.500V21l3.500-1 3.500 1v-1.500L13 18v-5.500z',camisa:'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z'};
-const MAO={direita:[['SUPER VISÃO','../','olho'],['Inglês','../ingles/','fala'],['Treino de código','../codigo/','cod'],['Quadro','../quadro/','quadro']],esquerda:[['AI Node','../ainold/','no'],['INSIGHT','../insight/','livro'],['Viagem','../viagem/','aviao'],['BLESSAINT','https://www.blessaint.com.br/','camisa']]};
-const $=i=>document.getElementById(i),cv=$('tela'),x=cv.getContext('2d'),v=$('v'),P={};for(const k in D)P[k]=new Path2D(D[k]);
-const PONTA=[8,12,16,20];
-let H,fluxo,ligado=false,est={},jan=null,punho=0,semMao=0,ultimo=0;const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const tam=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)};addEventListener('resize',tam);tam();
-/* ponto da câmera -> ponto da tela (espelhado e cortado igual ao vídeo) */
+const APPS=[['SUPER VISÃO','../','olho'],['AI Node','../ainold/','no'],['Quadro','../quadro/','quadro'],['Inglês','../ingles/','fala'],['Treino de código','../codigo/','cod'],['INSIGHT','../insight/','livro'],['Viagem','../viagem/','aviao'],['BLESSAINT','https://www.blessaint.com.br/','camisa']];
+const $=i=>document.getElementById(i),cv=$('luz'),x=cv.getContext('2d'),v=$('v'),svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+let H,fluxo,ligado=false,est={},obs=[],semMao=0,ultimo=0,punho=0,par=null,topo=10;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),lim=(a,b,c)=>Math.max(a,Math.min(b,c));
+const tam=()=>{const d=Math.min(1.5,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0);for(const o of obs)poe(o)};addEventListener('resize',tam);
+/* objetos que flutuam: x e y são o centro, s é o tamanho */
+const poe=o=>{const w=o.w*o.s/2,h=o.h*o.s/2;o.x=lim(-w*.5,innerWidth+w*.5,o.x);o.y=lim(Math.min(h*.6,innerHeight/2),innerHeight-20,o.y);o.el.style.transform=`translate(${o.x-o.w/2}px,${o.y-o.h/2}px) scale(${o.s})`};
+const frente=o=>{o.el.style.zIndex=o.z=++topo>19?(obs.sort((a,b)=>a.z-b.z).forEach((q,i)=>q.el.style.zIndex=q.z=10+i),topo=19):topo};
+const mouse=(o,pega)=>{pega.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const dx=o.x-e.clientX,dy=o.y-e.clientY;pega.setPointerCapture(e.pointerId);frente(o);const m=e=>{o.x=e.clientX+dx;o.y=e.clientY+dy;poe(o)},f=()=>{pega.removeEventListener('pointermove',m);pega.removeEventListener('pointerup',f)};pega.addEventListener('pointermove',m);pega.addEventListener('pointerup',f)});pega.addEventListener('wheel',e=>{o.s=lim(.35,2.2,o.s*(e.deltaY<0?1.08:.93));poe(o)},{passive:true})};
+const abre=(a,px,py)=>{let o=obs.find(q=>q.nome===a[0]);if(o){frente(o);return o}
+ const jans=obs.filter(q=>q.jan);if(jans.length>=4)fecha(jans.sort((a,b)=>a.z-b.z)[0]);
+ const el=document.createElement('section'),w=Math.min(innerWidth*.9,460),h=Math.min(innerHeight*.72,620);el.className='ob jan';el.style.width=w+'px';el.style.height=h+'px';el.setAttribute('aria-label',a[0]);el.innerHTML=`<header><b></b><button aria-label="Fechar">${svg('M6 6l12 12M18 6 6 18')}</button></header><iframe></iframe>`;el.querySelector('b').textContent=a[0];const f=el.querySelector('iframe');f.title=a[0];f.src=a[1];
+ const n=obs.filter(q=>q.jan).length;o={el,w,h,s:1,z:10,nome:a[0],jan:true,x:px??lim(w/2+(innerWidth>700?270:0),innerWidth-w/2-10,innerWidth*.34+n*w*.8),y:py??innerHeight*.45};el.querySelector('button').onclick=()=>fecha(o);document.body.append(el);obs.push(o);poe(o);frente(o);mouse(o,el.querySelector('header'));return o};
+const fecha=o=>{obs=obs.filter(q=>q!==o);for(const k in est)if(est[k].o===o)est[k].o=null;o.el.style.opacity=0;setTimeout(()=>o.el.remove(),250)};
+/* menu ao lado */
+APPS.forEach(a=>{const b=document.createElement('button');b.innerHTML=svg(D[a[2]])+'<span></span>';b.lastChild.textContent=a[0];b.setAttribute('aria-label','Abrir '+a[0]);b.onclick=()=>abre(a);b._a=a;$('menu').append(b)});
+const sold={el:$('sold'),w:300,h:400,s:1,z:9,nome:'assistente',x:0,y:0};mouse(sold,sold.el);
+/* câmera -> tela (espelhado e cortado igual ao vídeo) */
 const naTela=(l,w,h)=>{const e=Math.max(innerWidth/w,innerHeight/h);return l.map(p=>({x:innerWidth/2-(p.x-.5)*w*e,y:innerHeight/2+(p.y-.5)*h*e}))};
-/* 28/12/2026: mão de holograma (contorno de mão de verdade, no lugar dos palitos), inteira e do tamanho certo em qualquer monitor */
-const FORA=document.createElement('canvas'),o=FORA.getContext('2d'),DEDO=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],GROSSO=[[.2,.18,.155,.12],[.17,.15,.13,.105],[.175,.155,.135,.11],[.165,.145,.125,.1],[.145,.125,.11,.09]];
-/* o centro da mão anda pela tela toda; o tamanho fica entre 15% e 21% da altura. Com a câmera à mostra, fica em cima da mão real. */
-const ajeita=(p,s)=>{const c={x:(p[0].x+p[5].x+p[17].x)/3,y:(p[0].y+p[5].y+p[17].y)/3},t=dist(p[0],p[9])||1;let q=p;
- if(!document.body.classList.contains('ver')){const mg=innerWidth>1000?285:0,a=Math.max(innerHeight*.15,Math.min(innerHeight*.21,t)),k=a/t,cx=Math.max(mg+a*.95,Math.min(innerWidth-mg-a*.95,c.x)),cy=Math.max(a*2.3,Math.min(innerHeight-a*1.25,c.y));q=p.map(z=>({x:cx+(z.x-c.x)*k,y:cy+(z.y-c.y)*k}))}
- if(s.p){const m=dist(q[9],s.p[9])/(dist(q[0],q[9])||1),f=Math.min(.85,.35+m*2.5);q=q.map((z,i)=>({x:s.p[i].x+(z.x-s.p[i].x)*f,y:s.p[i].y+(z.y-s.p[i].y)*f}))}return s.p=q};
-/* linha macia pelas juntas, com a grossura de cada pedaço do dedo */
-const macio=(P4,g)=>{const r=[],n=P4.length;for(let i=0;i<n-1;i++){const a=P4[Math.max(0,i-1)],b=P4[i],c=P4[i+1],d=P4[Math.min(n-1,i+2)];for(let u=0;u<1;u+=.1){const h=(A,B,C,D)=>.5*(2*B+(C-A)*u+(2*A-5*B+4*C-D)*u*u+(3*B-A-3*C+D)*u*u*u);r.push([h(a.x,b.x,c.x,d.x),h(a.y,b.y,c.y,d.y),g[i]+(g[i+1]-g[i])*u])}}r.push([P4[n-1].x,P4[n-1].y,g[n-1]]);return r};
-const pecas=(q,t)=>{const mx=(q[5].x+q[17].x)/2-q[0].x,my=(q[5].y+q[17].y)/2-q[0].y,m=Math.hypot(mx,my)||1,ux=mx/m,uy=my/m,lado=Math.sign((q[5].x-q[17].x)*-uy+(q[5].y-q[17].y)*ux)||1,vx=-uy*lado,vy=ux*lado,W=(a,b)=>({x:q[0].x+ux*a*t+vx*b*t,y:q[0].y+uy*a*t+vy*b*t});
- return {dedos:DEDO.map((d,i)=>macio(d.map(k=>q[k]),GROSSO[i].map(z=>z*t))),palma:[W(-.42,-.25),W(-.05,-.27),W(.4,-.4),q[17],q[13],q[9],q[5],{x:q[5].x*.42+q[2].x*.4+q[3].x*.18,y:q[5].y*.42+q[2].y*.4+q[3].y*.18},q[2],q[1],W(.04,.36),W(-.12,.27),W(-.42,.25)],pulso:W(-.5,0),fim:W(.15,0)}};
-const pinta=(k,e)=>{for(const d of k.dedos)dedo(d,e);palma(k,e)};
-const dedo=(d,e)=>{const E=[],D=[],n=d.length;d.forEach(([a,b,r],i)=>{const A=d[Math.max(0,i-1)],B=d[Math.min(n-1,i+1)],m=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/m*(r+e),ny=(B[0]-A[0])/m*(r+e);E.push([a+nx,b+ny]);D.push([a-nx,b-ny])});o.beginPath();[...E,...D.reverse()].forEach((a,i)=>i?o.lineTo(...a):o.moveTo(...a));o.closePath();o.fill();o.beginPath();for(const i of [0,10,15,20,25,n-1]){const [a,b,r]=d[i];o.moveTo(a+r+e,b);o.arc(a,b,Math.max(.5,r+e),0,7)}o.fill()};
-const palma=(k,e)=>{const z=k.palma,n=z.length;o.beginPath();z.forEach((a,i)=>{const b=z[(i+1)%n],m=[(a.x+b.x)/2,(a.y+b.y)/2];i?o.quadraticCurveTo(a.x,a.y,...m):o.moveTo(...m)});o.quadraticCurveTo(z[0].x,z[0].y,(z[0].x+z[1].x)/2,(z[0].y+z[1].y)/2);o.closePath();o.fill();o.lineJoin='round';const w=k.t*.26+e*2;if(w>0){o.lineWidth=w;o.stroke()}};
-const mao=(q,t,forca,img,e0)=>{const k=pecas(q,t);k.t=t;const xs=q.map(a=>a.x),ys=q.map(a=>a.y),m=t*.75,x0=Math.min(...xs)-m,y0=Math.min(...ys)-m,w=Math.max(...xs)-x0+m,h=Math.max(...ys)-y0+m,d=Math.min(1.5,devicePixelRatio||1);
- const cam=f=>{FORA.width=Math.ceil(w*d);FORA.height=Math.ceil(h*d);o.setTransform(d,0,0,d,-x0*d,-y0*d);o.fillStyle=o.strokeStyle='#000';f();o.globalCompositeOperation='destination-out';const g=o.createLinearGradient(k.pulso.x,k.pulso.y,k.fim.x,k.fim.y);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');o.fillStyle=g;o.fillRect(x0,y0,w,h);o.globalCompositeOperation='source-over';x.drawImage(FORA,x0,y0,w,h)};
- const cor=c=>{o.globalCompositeOperation='source-in';o.fillStyle=c;o.fillRect(x0,y0,w,h);o.globalCompositeOperation='source-over'},fio=Math.max(1.6,t*.014);
- x.globalAlpha=forca*.5;cam(()=>{pinta(k,t*.045);cor('#3fb8ea55')});
- x.globalAlpha=forca;
- cam(()=>{pinta(k,0);const g=o.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'#1f6f94f2');g.addColorStop(.55,'#0f3e58f2');g.addColorStop(1,'#08202ff2');cor(g);o.globalCompositeOperation='source-atop';if(img){o.save();o.filter='grayscale(1) contrast(1.35) brightness(1.15)';o.globalAlpha=.62;o.translate(e0.x,e0.y);o.scale(-e0.k,e0.k);o.drawImage(img,0,0);o.restore();o.globalAlpha=1;o.filter='none';o.fillStyle='#1b9bd066';o.fillRect(x0,y0,w,h)}o.fillStyle='#7fdcff1c';for(let y=y0-y0%5;y<y0+h;y+=5)o.fillRect(x0,y,w,1.6);
-  /* volume: luz no meio de cada dedo e da palma */
-  for(const z of k.dedos){o.lineCap=o.lineJoin='round';for(const [f,c] of [[1.3,'#7fdcff09'],[1.1,'#7fdcff09'],[.9,'#8fe0ff0b'],[.7,'#8fe0ff0b'],[.5,'#b8ecff0c'],[.3,'#d8f5ff0e']]){o.strokeStyle=c;o.lineWidth=z[8][2]*2*f;o.beginPath();z.forEach((a,i)=>i?o.lineTo(a[0],a[1]):o.moveTo(a[0],a[1]));o.stroke()}}
-  const c={x:(q[0].x+q[5].x+q[17].x)/3,y:(q[0].y+q[5].y+q[17].y)/3},r=o.createRadialGradient(c.x,c.y,0,c.x,c.y,t*.7);r.addColorStop(0,'#6fd4fa30');r.addColorStop(1,'#6fd4fa00');o.fillStyle=r;o.fillRect(x0,y0,w,h);
-  /* linhas da palma e dobras dos dedos */
-  o.strokeStyle='#a6ecff66';o.lineWidth=fio*.8;const L=(a,b,c)=>{o.beginPath();o.moveTo(a.x,a.y);o.quadraticCurveTo(b.x,b.y,c.x,c.y);o.stroke()},M=(a,b,f)=>({x:q[a].x+(q[b].x-q[a].x)*f,y:q[a].y+(q[b].y-q[a].y)*f});L(M(5,2,.35),M(9,0,.45),M(0,1,.3));L(M(5,0,.18),M(9,0,.3),M(17,0,.5));L(M(9,0,.08),M(13,0,.26),M(17,0,.22));
-  DEDO.forEach((D,i)=>[1,2].forEach(j=>{const a=q[D[j]],b=q[D[j+1]],n=dist(a,b)||1,r=GROSSO[i][j]*t*.62,px=-(b.y-a.y)/n*r,py=(b.x-a.x)/n*r;o.beginPath();o.moveTo(a.x-px,a.y-py);o.lineTo(a.x+px,a.y+py);o.stroke()}));o.globalCompositeOperation='source-over'});
- /* contorno único em volta da mão */
- cam(()=>{pinta(k,fio*.5);o.globalCompositeOperation='destination-out';pinta(k,-fio*.5);o.globalCompositeOperation='source-over';cor('#a6ecff')});x.globalAlpha=1};
-/* legenda ao lado: qual dedo abre o quê. O desenho da mãozinha acende o dedo certo. */
-const NOME=['Indicador','Médio','Anelar','Mindinho'],TR=['M15.5 13V6.500','M12 12.500V4','M8.500 13V5.500','M5 14.500V8.500'],mini=(i,e)=>`<svg viewBox="0 0 24 24" class="${e?'vira':''}"><path class="p" d="M5 15h10.500v5.500H7zM16.500 18l4-4.500"/>${TR.map((d,j)=>`<path class="${i===j?'a':'p'}" d="${d}"/>`).join('')}</svg>`;
-for(const k in MAO)$('L'+k[0]).innerHTML='<h2>Mão '+k+'</h2>'+MAO[k].map((a,i)=>`<div>${mini(i,k==='esquerda')}<span><b>${a[0]}</b><small>${NOME[i]}</small></span><i></i></div>`).join('');
-/* cópia da imagem que some aos poucos nas bordas, para não ficar corte seco no braço */
-const FT=document.createElement('canvas'),fc=FT.getContext('2d');let fi=null,ft=0;const foto=(img,w,h)=>{const n=Math.round(ultimo);if(fi===img&&ft===n)return FT;fi=img;ft=n;if(FT.width!==w||FT.height!==h){FT.width=w;FT.height=h}fc.globalCompositeOperation='copy';fc.drawImage(img,0,0,w,h);fc.globalCompositeOperation='destination-out';for(const [a,b,c,d] of [[0,h,0,h*.8],[0,0,w*.08,0],[w,0,w*.92,0]]){const g=fc.createLinearGradient(a,b,c,d);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');fc.fillStyle=g;fc.fillRect(0,0,w,h)}return FT};
-const legenda=(lado,i,s)=>$('L'+lado[0]).querySelectorAll('div').forEach((e,j)=>{e.classList.toggle('t',i===j);e.lastChild.style.transform='scaleX('+(i===j?(s.solto?Math.min(1,s.q/420):1):0)+')'});
-/* o que a mão está fazendo */
-const gesto=p=>{const t=dist(p[0],p[9])||1,estica=[5,9,13,17].map((b,i)=>dist(p[b+3],p[0])>dist(p[b+1],p[0])*1.08);const n=estica.filter(Boolean).length,ds=PONTA.map(i=>dist(p[4],p[i])/t),m=ds.indexOf(Math.min(...ds));
- return {t,estica,punho:n===0&&dist(p[12],p[0])<t*1.25,toque:ds[m]<.3&&estica.some((e,i)=>e&&i!==m)?m:-1}};
-const abre=(a,lado)=>{fecha();jan=document.createElement('div');jan.id='jan';jan.className=lado==='direita'?'e':'d';jan.innerHTML='<div><b></b><button>Fechar</button></div><iframe></iframe>';jan.querySelector('b').textContent=a[0];const f=jan.querySelector('iframe');f.title=a[0];f.src=a[1];jan.querySelector('button').onclick=fecha;document.body.append(jan);$('dizer').textContent=a[0]+' aberto. Feche a mão para fechar'};
-const fecha=()=>{if(jan){jan.remove();jan=null;$('dizer').textContent='Mostre a mão aberta'}};
-const res=r=>{if(!ligado)return;const agora=performance.now(),dt=Math.min(120,agora-ultimo);ultimo=agora;x.clearRect(0,0,innerWidth,innerHeight);const L=r.multiHandLandmarks||[];let fechada=false;
- L.forEach((l,i)=>{const lado=r.multiHandedness[i].label==='Right'?'esquerda':'direita',p=naTela(l,r.image.width||v.videoWidth,r.image.height||v.videoHeight),g=gesto(p),s=est[lado]=est[lado]||{d:-1,q:0,solto:true};s.visto=agora;fechada=fechada||g.punho;
-  const q=ajeita(p,s),t=dist(q[0],q[9])||1,w0=r.image.width||v.videoWidth,h0=r.image.height||v.videoHeight,k0=Math.max(innerWidth/w0,innerHeight/h0)*t/g.t,md=[0,5,9,13,17],md2=f=>md.reduce((a,z)=>a+f(z),0)/5,X=md2(z=>l[z].x)*w0,Y=md2(z=>l[z].y)*h0;
-  mao(q,t,jan?.75:1,foto(r.image,w0,h0),{k:k0,x:md2(z=>q[z].x)+X*k0,y:md2(z=>q[z].y)-Y*k0});legenda(lado,g.punho?-1:g.toque,s);
-  if(g.punho)return;
-  if(g.toque<0){s.d=-1;s.q=0;s.solto=true}else if(g.toque!==s.d){s.d=g.toque;s.q=0}else if(s.solto){s.q+=dt;if(s.q>420){s.solto=false;s.q=0;abre(MAO[lado][g.toque],lado)}}
-  /* so uma luz leve quando o polegar encosta: a ponta dos dedos fica livre */
-  if(g.toque>=0){const a=q[4],b=q[PONTA[g.toque]],cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,R=t*.42,z=x.createRadialGradient(cx,cy,0,cx,cy,R);z.addColorStop(0,'#e6faffcc');z.addColorStop(.35,'#8fe0ff66');z.addColorStop(1,'#5ac8f000');x.fillStyle=z;x.fillRect(cx-R,cy-R,R*2,R*2)}});
- if(fechada&&jan){punho+=dt;if(punho>700){fecha();punho=0}}else punho=0;
- for(const k of ['direita','esquerda']){const s=est[k],tem=s&&agora-s.visto<400;if(s&&!tem)s.p=null;$('L'+k[0]).classList.toggle('on',!!tem)}
- semMao=L.length?0:semMao+dt;if(!jan)$('dizer').textContent=fechada?'Mão fechada. Abra os dedos':L.length?'Encoste o polegar num dedo':semMao>2500?'Não vejo a mão. Chegue mais perto ou acenda uma luz':'Mostre a mão aberta';window.__maos=L.length};
+const gesto=p=>{const t=dist(p[0],p[9])||1,est=[5,9,13,17].filter(b=>dist(p[b+3],p[0])>dist(p[b+1],p[0])*1.08).length;return{t,pin:dist(p[4],p[8])/t,punho:est===0&&dist(p[12],p[0])<t*1.25&&dist(p[8],p[0])<t*1.3}};
+const alvo=(X,Y)=>{for(const b of $('menu').children){const r=b.getBoundingClientRect();if(X>r.left-14&&X<r.right+14&&Y>r.top-4&&Y<r.bottom+4)return{b}}
+ for(const o of [...obs].sort((a,b)=>b.z-a.z)){const r=o.el.getBoundingClientRect();if(X>r.left-12&&X<r.right+12&&Y>r.top-12&&Y<r.bottom+12){const c=o.jan&&o.el.querySelector('button'),q=c&&c.getBoundingClientRect();return q&&X>q.left-16&&X<q.right+14&&Y>q.top-14&&Y<q.bottom+14?{o,c}:{o}}}return{}};
+const res=r=>{if(!ligado)return;const ag=performance.now(),dt=lim(1,120,ag-ultimo);ultimo=ag;x.clearRect(0,0,innerWidth,innerHeight);const L=r.multiHandLandmarks||[],vis=new Set();let fechada=0,mira=[];
+ L.forEach((l,i)=>{let k=r.multiHandedness[i].label;if(vis.has(k))k+='2';vis.add(k);const p=naTela(l,r.image.width||v.videoWidth,r.image.height||v.videoHeight),g=gesto(p),s=est[k]=est[k]||{pin:false,o:null},m={x:(p[4].x+p[8].x)/2,y:(p[4].y+p[8].y)/2};
+  if(s.x===undefined||ag-s.visto>400){s.x=m.x;s.y=m.y;s.pin=g.pin<.3;s.o=null}else{const f=1-Math.exp(-dt/(12+90/(1+dist(m,s)/7)));s.x+=(m.x-s.x)*f;s.y+=(m.y-s.y)*f}s.visto=ag;s.g=g;
+  if(g.punho&&!s.o){fechada++;s.pin=false;return}
+  const a=alvo(s.x,s.y);
+  if(!s.pin&&g.pin<.3){s.pin=true;s.solta=0;
+   if(a.b){a.b.classList.add('p');setTimeout(()=>a.b.classList.remove('p'),350);const o=abre(a.b._a,s.x+180,Math.max(s.y,innerHeight*.4));s.o=o;s.dx=o.x-s.x;s.dy=o.y-s.y}
+   else if(a.c)fecha(a.o);else if(a.o){s.o=a.o;s.dx=a.o.x-s.x;s.dy=a.o.y-s.y;frente(a.o)}}
+  else if(s.pin&&g.pin>.44){s.solta=(s.solta||0)+dt;if(s.solta>70){s.pin=false;s.o=null}}else s.solta=0;
+  if(!s.pin)mira.push(a);
+  /* luz só entre os dois dedos, mais forte quando fecha a pinça. Nada desenhado em cima da mão. */
+  const q=s.pin?1:lim(0,1,1-(g.pin-.3)/.6);if(q>0){const R=g.t*(s.pin?.36:.24),z=x.createRadialGradient(s.x,s.y,0,s.x,s.y,R);z.addColorStop(0,`rgba(230,250,255,${.95*q})`);z.addColorStop(.25,`rgba(120,220,255,${.6*q})`);z.addColorStop(1,'rgba(90,200,240,0)');x.fillStyle=z;x.fillRect(s.x-R,s.y-R,R*2,R*2)}});
+ for(const k in est)if(!vis.has(k)&&ag-est[k].visto>350){est[k].o=null;est[k].pin=false}
+ /* mover com uma mão, mudar o tamanho com as duas */
+ const P=Object.keys(est).filter(k=>vis.has(k)&&est[k].pin).map(k=>est[k]),dono=P.find(s=>s.o);
+ if(P.length===2&&dono){const [a,b]=P,o=dono.o,d=dist(a,b)||1,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;if(!par||par.o!==o)par={o,d,s:o.s,dx:o.x-cx,dy:o.y-cy};o.s=lim(.35,2.2,par.s*d/par.d);const e=o.s/par.s;o.x=cx+par.dx*e;o.y=cy+par.dy*e;poe(o);x.strokeStyle='#a6ecff';x.lineWidth=2;x.setLineDash([4,8]);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.setLineDash([])}
+ else{if(par){for(const s of P)if(s.o){s.dx=s.o.x-s.x;s.dy=s.o.y-s.y}par=null}for(const s of P)if(s.o){s.o.x=s.x+s.dx;s.o.y=s.y+s.dy;poe(s.o)}}
+ for(const o of obs){o.el.classList.toggle('pega',P.some(s=>s.o===o));o.el.classList.toggle('m',mira.some(a=>a.o===o));if(o.jan)o.el.querySelector('button').classList.toggle('m',mira.some(a=>a.o===o&&a.c))}for(const b of $('menu').children)b.classList.toggle('m',mira.some(a=>a.b===b));
+ /* mão fechada: fecha a janela da frente */
+ const jt=obs.filter(o=>o.jan).sort((a,b)=>b.z-a.z)[0];if(fechada&&jt&&!dono){punho+=dt;if(punho>800){fecha(jt);punho=-600}}else punho=0;
+ semMao=L.length?0:semMao+dt;$('dizer').textContent=dono?(P.length===2?'Afaste ou junte as mãos para mudar o tamanho':'Leve para onde quiser e abra os dedos para soltar'):fechada?'Mão fechada: fechando a janela da frente':L.length?'Faça a pinça em cima de um nome para abrir':semMao>2500?'Não vejo a mão. Chegue mais perto ou acenda uma luz':'Mostre a mão'};
 const gira=async()=>{if(!ligado)return;try{if(v.readyState>=2&&!document.hidden)await H.send({image:v})}catch(e){$('dizer').textContent='O detector parou. Recarregue a página.';return}requestAnimationFrame(gira)};
 $('liga').onclick=async()=>{const b=$('liga');b.disabled=true;b.textContent='Ligando...';$('av').textContent='';
- try{if(!navigator.mediaDevices?.getUserMedia)throw {name:'SemCamera'};fluxo=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false});v.srcObject=fluxo;await v.play();b.textContent='Carregando o detector...';
+ try{if(!navigator.mediaDevices?.getUserMedia)throw {name:'SemCamera'};fluxo=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30},facingMode:'user'},audio:false});v.srcObject=fluxo;await v.play();b.textContent='Carregando o detector...';
   if(!H){H=new Hands({locateFile:f=>'mao/'+f});H.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.55});H.onResults(res);await H.initialize()}
-  ligado=true;ultimo=performance.now();$('ini').hidden=true;$('pe').hidden=false;gira()}
+  ligado=true;ultimo=performance.now();$('ini').hidden=true;$('pe').hidden=$('menu').hidden=$('sold').hidden=false;const S=$('sold');sold.w=S.offsetWidth||300;sold.h=S.offsetHeight||400;sold.s=innerWidth>700?1:.6;sold.x=innerWidth>700?innerWidth*.8:innerWidth*.7;sold.y=innerHeight*.45;if(!obs.includes(sold))obs.push(sold);tam();gira()}
  catch(e){para();$('av').textContent=({NotAllowedError:'O navegador bloqueou a câmera. Clique no desenho da câmera ao lado do endereço e escolha Permitir.',NotFoundError:'Não achei nenhuma câmera. Confira o cabo da webcam.',NotReadableError:'A câmera está sendo usada por outro programa. Feche ele e tente de novo.'})[e.name]||'Não consegui ligar. Abra no Chrome do computador e tente de novo.'}
  b.disabled=false;b.textContent='Ligar a câmera'};
-const para=()=>{ligado=false;fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;v.srcObject=null;x.clearRect(0,0,innerWidth,innerHeight);est={};fecha();$('ini').hidden=false;$('pe').hidden=true};
-$('desl').onclick=para;$('olho').onclick=()=>{const o=document.body.classList.toggle('ver');$('olho').setAttribute('aria-pressed',o);$('olho').textContent=o?'Esconder a câmera':'Ver a câmera'};addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});window.__t={gesto,abre,fecha,MAO,res};}
+const para=()=>{ligado=false;fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;v.srcObject=null;x.clearRect(0,0,innerWidth,innerHeight);est={};par=null;obs.filter(o=>o.jan).forEach(fecha);$('ini').hidden=false;$('pe').hidden=$('menu').hidden=$('sold').hidden=true;document.body.classList.remove('grava')};
+$('desl').onclick=para;$('cheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});$('grava').onclick=()=>document.body.classList.add('grava');
+addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('grava')});window.__t={res,abre,obs:()=>obs,gesto};}
 </script></body></html>
