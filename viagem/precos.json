@@ -1,5 +1,5 @@
 {
- "atualizado":"2026-12-27",
+ "atualizado":"2026-12-28",
  "cambio":{"CLP":0.0058,"ARS":0.00365,"nota":"Peso chileno a R$ 5,80 por mil e argentino a R$ 3,65 por mil, com folga para o imposto do cartão."},
  "chile":{
   "voo":{"rota":"Vitória para Santiago","link":"https://www.kayak.com.br/flights/VIX-SCL/2027-03-09/2027-03-13/2adults?sort=bestflight_a","limite":4600,
@@ -32,5 +32,18 @@
    {"id":"simples","grupo":"Comida","nome":"Outras refeições, lanches e aeroporto","valor":520,"estimado":true},
    {"id":"andar","grupo":"Transporte","nome":"Metrô e carro de aplicativo","valor":280,"estimado":true},
    {"id":"casa","grupo":"Transporte","nome":"Casa até o aeroporto, ida e volta","valor":90,"estimado":true},
-   {"id":"papel","grupo":"Papelada","nome":"Seguro viagem e chip para os dois","valor":180,"estimado":true}]}
+   {"id":"papel","grupo":"Papelada","nome":"Seguro viagem e chip para os dois","valor":180,"estimado":true}]},
+ "bahia":{
+  "voo":{"rota":"Vitória para Porto Seguro","link":"https://www.kayak.com.br/flights/VIX-BPS/2027-03-09/2027-03-13/2adults?sort=bestflight_a","limite":2000,"detalhe":"LATAM, uma parada. Ida 5h55, chega 10h20. Volta 13h55, chega 18h55. Tarifa sem mala despachada.","nota":"Direto no site da LATAM, o mesmo voo aparece por R$ 2.154.","fontes":[{"nome":"LATAM pelo Kayak","valor":1905,"conferido":"2026-12-28"}],"hist":[{"d":"2026-12-28","f":"LATAM pelo Kayak","v":1905}]},
+  "itens":[
+   {"id":"arco","grupo":"Hospedagem","nome":"Resort Arcobaleno, 4 noites com tudo incluído","valor":7744,"fonte":"Booking","conferido":"2026-12-28"},
+   {"id":"coroa","grupo":"Hospedagem","nome":"Coroa Vermelha Beach, 4 noites com tudo incluído","valor":6925,"fonte":"Booking","conferido":"2026-12-28","extra":true},
+   {"id":"torre","grupo":"Hospedagem","nome":"La Torre Resort, 4 noites com tudo incluído","valor":9549,"fonte":"Booking","conferido":"2026-12-28","extra":true},
+   {"id":"espelho","grupo":"Passeios","nome":"Passeio à Praia do Espelho, para dois","valor":220,"estimado":true},
+   {"id":"almoco","grupo":"Comida","nome":"Almoço na Praia do Espelho, para dois","valor":200,"estimado":true},
+   {"id":"arraial","grupo":"Passeios","nome":"Balsa e carro até Arraial, ida e volta","valor":130,"estimado":true},
+   {"id":"trancoso","grupo":"Passeios","nome":"Passeio a Trancoso, para dois","valor":170,"estimado":true,"extra":true},
+   {"id":"simples","grupo":"Comida","nome":"Lanches no aeroporto e na rua","valor":150,"estimado":true},
+   {"id":"andar","grupo":"Transporte","nome":"Carro de aplicativo, aeroporto e resort","valor":90,"estimado":true},
+   {"id":"casa","grupo":"Transporte","nome":"Casa até o aeroporto, ida e volta","valor":90,"estimado":true}]}
 }
