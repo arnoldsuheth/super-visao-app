@@ -209,11 +209,11 @@ const helena=(s,cam)=>{s.add(cam);const lag=borda(tela(60,90,x=>{x.fillStyle='#4
   g.vive=(t,z=.02)=>{c.rotation.z=Math.sin(t*17)*.022;c.scale.y=1+Math.sin(t*17)*.014;G.forEach(q=>{const e=(t*1.5+q.f*(q.d>0?1:1.13))%1;if(tem){const[a,b,r]=CAB[k==='chora'?'pula':k];q.position.set(a+q.d*(r+e*.2),b+Math.sin(e*2.6)*.13-e*e*.42,z)}else q.position.set(q.d*(.125+e*.2),olho+Math.sin(e*2.4)*.07-e*e*.5,z);q.scale.setScalar(Math.min(1,e*5)*(1-Math.max(0,e-.82)*5));q.rotation.z=q.d*(.5-e*.7)})};g.bal=b;g.c=c;g.visible=false;return g};
  const A=cria('pede',['DEIXA EU','IR TAMBÉM!'],4,1),B=cria('espia',['PSIU...','E EU?'],4),D=cria('chora',['BUÁÁÁ!','EU QUERO IR!'],12,1),E=cria('mala',['EU CAIBO','NA MALA!'],4,1);
  const moita=emPe(borda(DES.pinheiro('#1f8a6a','#166b54')),0,0,2.5);s.add(moita);
- const canto=(g,t,a,b,lado,R,H)=>{const e=t-a;g.visible=t>a&&t<b;if(!g.visible)return;const hh=4*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect,h=Math.min(hw*1.05,hh*.8)*H,k=vol(p(t,a,.34))*(1-io(p(t,b-.3,.3)));g.scale.setScalar(h);g.position.set(lado*(hw-h*.43),-hh-h*1.02+k*h*1.0,-4);g.vive(t);const f=vol(p(e,.32,.3));g.bal.scale.setScalar(Math.max(.001,f*.88));R<1?g.bal.position.set(.93,1.02,0):g.bal.position.set(.2,1.24,0)};
+ const canto=(g,t,a,b,lado,R,H)=>{const e=t-a;g.visible=t>a&&t<b;if(!g.visible)return;const hh=4*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect,h=Math.min(hw*1.05,hh*.8)*H,k=vol(p(t,a,.34))*(1-io(p(t,b-.3,.3)));g.scale.setScalar(h);g.position.set(lado*(hw-h*.43),-hh-h*1.02+k*h*1.0,-4);g.vive(t);const f=vol(p(e,.32,.3));g.bal.scale.setScalar(Math.max(.001,f*.56));R<1?g.bal.position.set(.72,.95,0):g.bal.position.set(.16,1.15,0)};
  return(t,R)=>{canto(A,t,4.9,7,-1,R,1);canto(D,t,14.2,16.4,-1,R,1);canto(E,t,20.5,25,-1,R,1);
   /* atrás da árvore, no Chile */
-  const r=R<1,a=9,b=11.35,X=r?-1.55:-5.15,Z=r?4.3:.9,k=vol(p(t,a,.45))*(1-io(p(t,b-.35,.35))),mk=vol(p(t,7.9,.6))*(1-io(p(t,11.05,.4)));moita.visible=mk>.01;moita.position.set(X,0,Z);moita.rotation.x=-(1-mk)*Math.PI/2*.995;
-  B.visible=t>a&&t<b;if(B.visible){const h=(r?1.6:1.75)*(tem?1.25:1);B.scale.setScalar(h);B.position.set(X+k*h*.56,.02,Z-.06);B.vive(t);B.c.rotation.z-=k*.16;const f=vol(p(t,a+.35,.3));B.bal.scale.setScalar(Math.max(.001,f*.85));B.bal.position.set(r?.62:.3,1.32,.3)}}};
+  const r=R<1,a=9,b=11.35,X=r?-1.25:-5.15,Z=r?4.3:.9,k=vol(p(t,a,.45))*(1-io(p(t,b-.35,.35))),mk=vol(p(t,7.9,.6))*(1-io(p(t,11.05,.4)));moita.visible=mk>.01;moita.position.set(X,0,Z);moita.rotation.x=-(1-mk)*Math.PI/2*.995;
+  B.visible=t>a&&t<b;if(B.visible){const h=(r?1.6:1.75)*(tem?1.25:1);B.scale.setScalar(h);B.position.set(X+k*h*.56,.02,Z-.06);B.vive(t);B.c.rotation.z-=k*.16;const f=vol(p(t,a+.35,.3));B.bal.scale.setScalar(Math.max(.001,f*.56));B.bal.position.set(r?.68:.26,r?.86:1.16,.3)}}};
 
 /* ---------- 3. LIVRO DE DOBRAR ---------- */
 const livro=(amb,comHelena)=>()=>{const s=new T.Scene,cam=new T.PerspectiveCamera(42,1,.1,140),AM=amb(s),HE=comHelena&&helena(s,cam);
