@@ -2,7 +2,8 @@
 <!-- 28/12/2026: refeito no estilo do vídeo de referência (fatihmakes): a câmera é o fundo, a mão é a de verdade, janelas flutuam e são pegas com a pinça. -->
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#05090e;color:#e9f6fb;font:17px/1.4 Bahnschrift,"Segoe UI",system-ui,sans-serif}
-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:brightness(.82) contrast(1.06)}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:brightness(.82) contrast(1.06);opacity:0;transition:opacity .3s}.ver video{opacity:1}
+#fundo{position:fixed;inset:0;pointer-events:none;background:radial-gradient(60vw 60vh at 50% 46%,#0d3a52 0,#071b28 45%,#04090e 100%)}#fundo::after{content:'';position:absolute;inset:0;background:linear-gradient(#5ac8f012 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,#5ac8f012 1px,transparent 1px) 0 0/64px 64px;-webkit-mask:radial-gradient(70vw 70vh at 50% 50%,#000,transparent);mask:radial-gradient(70vw 70vh at 50% 50%,#000,transparent)}
 #luz{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 button{font:inherit;color:#e9f6fb;background:#07151fd9;border:1.5px solid #5ac8f0;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}button:hover{background:#12354a}:focus-visible{outline:3px solid #a6ecff;outline-offset:3px}
 #ini{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;gap:14px;background:#05090eee}#ini h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:0;font-weight:600}#ini p{margin:0;max-width:46ch;color:#b9d3df}#ini .g{min-height:56px;font-size:19px;background:#5ac8f0;color:#04141d;font-weight:700;padding:0 28px}#ini .g:hover{background:#a6ecff}#ini .g:disabled{opacity:.6}#av{color:#ffd08a!important;min-height:1.5em}
@@ -19,10 +20,10 @@ button{font:inherit;color:#e9f6fb;background:#07151fd9;border:1.5px solid #5ac8f
 .grava #pe{opacity:0;pointer-events:none}.grava #menu{opacity:.88}
 @media(max-width:700px){#menu{left:12px;width:auto;gap:6px}#menu span{display:none}#menu button{width:50px;min-height:46px;padding:0 12px}#pe{left:12px;right:12px}#dizer{flex-basis:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><video id="v" playsinline muted></video>
+</style></head><body><div id="fundo"></div><video id="v" playsinline muted></video>
 <nav id="menu" aria-label="Atalhos" hidden></nav><div id="sold" class="ob" hidden><img src="../soldado-busto.webp" alt="Holograma do assistente"></div><canvas id="luz"></canvas>
 <div id="ini"><h1>Comando com a mão</h1><p>Junte o polegar e o indicador, como uma pinça, para pegar as coisas da tela. Com as duas mãos em pinça você aumenta e diminui.</p><button class="g" id="liga">Ligar a câmera</button><p>A imagem não sai do seu computador e nada é gravado.</p><p id="av" role="status"></p></div>
-<div id="pe" hidden><span id="dizer" role="status">Mostre a mão</span><button id="cheia">Tela cheia</button><button id="grava">Modo gravação</button><button id="desl">Desligar</button></div>
+<div id="pe" hidden><span id="dizer" role="status">Mostre a mão</span><button id="ver" aria-pressed="false">Ver a câmera</button><button id="cheia">Tela cheia</button><button id="grava">Modo gravação</button><button id="desl">Desligar</button></div>
 <script src="mao/hands.js"></script><script>
 'use strict';{
 /* ATALHOS: para trocar, mude o nome, o endereço e o desenho. */
@@ -44,13 +45,15 @@ const fecha=o=>{obs=obs.filter(q=>q!==o);for(const k in est)if(est[k].o===o)est[
 /* menu ao lado */
 APPS.forEach(a=>{const b=document.createElement('button');b.innerHTML=svg(D[a[2]])+'<span></span>';b.lastChild.textContent=a[0];b.setAttribute('aria-label','Abrir '+a[0]);b.onclick=()=>abre(a);b._a=a;$('menu').append(b)});
 const sold={el:$('sold'),w:300,h:400,s:1,z:9,nome:'assistente',x:0,y:0};mouse(sold,sold.el);
+/* sem a câmera no fundo (28/12, o Arnold não quer aparecer): o miolo da imagem já alcança a tela toda, para não precisar esticar o braço */
+const vendo=()=>document.body.classList.contains('ver'),livre=l=>l.map(p=>({x:innerWidth*(.5-(p.x-.5)/.68),y:innerHeight*(.5+(p.y-.45)/.62)}));
 /* câmera -> tela (espelhado e cortado igual ao vídeo) */
 const naTela=(l,w,h)=>{const e=Math.max(innerWidth/w,innerHeight/h);return l.map(p=>({x:innerWidth/2-(p.x-.5)*w*e,y:innerHeight/2+(p.y-.5)*h*e}))};
 const gesto=p=>{const t=dist(p[0],p[9])||1,est=[5,9,13,17].filter(b=>dist(p[b+3],p[0])>dist(p[b+1],p[0])*1.08).length;return{t,pin:dist(p[4],p[8])/t,punho:est===0&&dist(p[12],p[0])<t*1.25&&dist(p[8],p[0])<t*1.3}};
 const alvo=(X,Y)=>{for(const b of $('menu').children){const r=b.getBoundingClientRect();if(X>r.left-14&&X<r.right+14&&Y>r.top-4&&Y<r.bottom+4)return{b}}
  for(const o of [...obs].sort((a,b)=>b.z-a.z)){const r=o.el.getBoundingClientRect();if(X>r.left-12&&X<r.right+12&&Y>r.top-12&&Y<r.bottom+12){const c=o.jan&&o.el.querySelector('button'),q=c&&c.getBoundingClientRect();return q&&X>q.left-16&&X<q.right+14&&Y>q.top-14&&Y<q.bottom+14?{o,c}:{o}}}return{}};
 const res=r=>{if(!ligado)return;const ag=performance.now(),dt=lim(1,120,ag-ultimo);ultimo=ag;x.clearRect(0,0,innerWidth,innerHeight);const L=r.multiHandLandmarks||[],vis=new Set();let fechada=0,mira=[];
- L.forEach((l,i)=>{let k=r.multiHandedness[i].label;if(vis.has(k))k+='2';vis.add(k);const p=naTela(l,r.image.width||v.videoWidth,r.image.height||v.videoHeight),g=gesto(p),s=est[k]=est[k]||{pin:false,o:null},m={x:(p[4].x+p[8].x)/2,y:(p[4].y+p[8].y)/2};
+ L.forEach((l,i)=>{let k=r.multiHandedness[i].label;if(vis.has(k))k+='2';vis.add(k);const p=naTela(l,r.image.width||v.videoWidth,r.image.height||v.videoHeight),g=gesto(p),s=est[k]=est[k]||{pin:false,o:null},z0=vendo()?p:livre(l),m={x:lim(6,innerWidth-6,(z0[4].x+z0[8].x)/2),y:lim(6,innerHeight-6,(z0[4].y+z0[8].y)/2)};if(!vendo())g.t=130;
   if(s.x===undefined||ag-s.visto>400){s.x=m.x;s.y=m.y;s.pin=g.pin<.3;s.o=null}else{const f=1-Math.exp(-dt/(12+90/(1+dist(m,s)/7)));s.x+=(m.x-s.x)*f;s.y+=(m.y-s.y)*f}s.visto=ag;s.g=g;
   if(g.punho&&!s.o){fechada++;s.pin=false;return}
   const a=alvo(s.x,s.y);
@@ -59,7 +62,8 @@ const res=r=>{if(!ligado)return;const ag=performance.now(),dt=lim(1,120,ag-ultim
    else if(a.c)fecha(a.o);else if(a.o){s.o=a.o;s.dx=a.o.x-s.x;s.dy=a.o.y-s.y;frente(a.o)}}
   else if(s.pin&&g.pin>.44){s.solta=(s.solta||0)+dt;if(s.solta>70){s.pin=false;s.o=null}}else s.solta=0;
   if(!s.pin)mira.push(a);
-  /* luz só entre os dois dedos, mais forte quando fecha a pinça. Nada desenhado em cima da mão. */
+  /* sem câmera: mira de comando que fecha junto com a pinça. Com câmera: só a luz entre os dedos. */
+  if(!vendo()){const F=s.pin?0:lim(0,1,(g.pin-.3)/.9),M=13+F*20,C=9,al=a.b||a.o;x.save();x.shadowColor='#5ac8f0';x.shadowBlur=12;x.strokeStyle=s.pin?'#fff':al?'#d8f5ff':'#8fdcf5';x.lineWidth=s.pin?4:3;x.lineCap='square';x.beginPath();for(const [u,w] of [[-1,-1],[1,-1],[1,1],[-1,1]]){x.moveTo(s.x+u*M,s.y+w*(M-C));x.lineTo(s.x+u*M,s.y+w*M);x.lineTo(s.x+u*(M-C),s.y+w*M)}x.moveTo(s.x-3,s.y);x.lineTo(s.x+3,s.y);x.moveTo(s.x,s.y-3);x.lineTo(s.x,s.y+3);x.stroke();x.restore()}
   const q=s.pin?1:lim(0,1,1-(g.pin-.3)/.6);if(q>0){const R=g.t*(s.pin?.36:.24),z=x.createRadialGradient(s.x,s.y,0,s.x,s.y,R);z.addColorStop(0,`rgba(230,250,255,${.95*q})`);z.addColorStop(.25,`rgba(120,220,255,${.6*q})`);z.addColorStop(1,'rgba(90,200,240,0)');x.fillStyle=z;x.fillRect(s.x-R,s.y-R,R*2,R*2)}});
  for(const k in est)if(!vis.has(k)&&ag-est[k].visto>350){est[k].o=null;est[k].pin=false}
  /* mover com uma mão, mudar o tamanho com as duas */
@@ -74,10 +78,10 @@ const gira=async()=>{if(!ligado)return;try{if(v.readyState>=2&&!document.hidden)
 $('liga').onclick=async()=>{const b=$('liga');b.disabled=true;b.textContent='Ligando...';$('av').textContent='';
  try{if(!navigator.mediaDevices?.getUserMedia)throw {name:'SemCamera'};fluxo=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30},facingMode:'user'},audio:false});v.srcObject=fluxo;await v.play();b.textContent='Carregando o detector...';
   if(!H){H=new Hands({locateFile:f=>'mao/'+f});H.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.55});H.onResults(res);await H.initialize()}
-  ligado=true;ultimo=performance.now();$('ini').hidden=true;$('pe').hidden=$('menu').hidden=$('sold').hidden=false;const S=$('sold');sold.w=S.offsetWidth||300;sold.h=S.offsetHeight||400;sold.s=innerWidth>700?1:.6;sold.x=innerWidth>700?innerWidth*.8:innerWidth*.7;sold.y=innerHeight*.45;if(!obs.includes(sold))obs.push(sold);tam();gira()}
+  ligado=true;ultimo=performance.now();$('ini').hidden=true;$('pe').hidden=$('menu').hidden=$('sold').hidden=false;const S=$('sold');sold.w=S.offsetWidth||300;sold.h=S.offsetHeight||400;sold.s=innerWidth>700?1:.6;sold.x=innerWidth*(innerWidth>700?.5:.6);sold.y=innerHeight*.47;if(!obs.includes(sold))obs.push(sold);tam();gira()}
  catch(e){para();$('av').textContent=({NotAllowedError:'O navegador bloqueou a câmera. Clique no desenho da câmera ao lado do endereço e escolha Permitir.',NotFoundError:'Não achei nenhuma câmera. Confira o cabo da webcam.',NotReadableError:'A câmera está sendo usada por outro programa. Feche ele e tente de novo.'})[e.name]||'Não consegui ligar. Abra no Chrome do computador e tente de novo.'}
  b.disabled=false;b.textContent='Ligar a câmera'};
 const para=()=>{ligado=false;fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;v.srcObject=null;x.clearRect(0,0,innerWidth,innerHeight);est={};par=null;obs.filter(o=>o.jan).forEach(fecha);$('ini').hidden=false;$('pe').hidden=$('menu').hidden=$('sold').hidden=true;document.body.classList.remove('grava')};
-$('desl').onclick=para;$('cheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});$('grava').onclick=()=>document.body.classList.add('grava');
+$('desl').onclick=para;$('ver').onclick=()=>{const o=document.body.classList.toggle('ver');$('ver').setAttribute('aria-pressed',o);$('ver').textContent=o?'Esconder a câmera':'Ver a câmera';est={};par=null};$('cheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});$('grava').onclick=()=>document.body.classList.add('grava');
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('grava')});window.__t={res,abre,obs:()=>obs,gesto};}
 </script></body></html>
