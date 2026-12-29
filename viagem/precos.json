@@ -1,12 +1,12 @@
 {
- "atualizado":"2026-12-28",
+ "atualizado":"2026-12-29",
  "cambio":{"CLP":0.00586,"ARS":0.00366,"nota":"Peso chileno a R$ 5,86 por mil e argentino a R$ 3,66 por mil, já com 5% a mais para o imposto do cartão."},
  "chile":{
   "voo":{"rota":"Vitória para Santiago","link":"https://www.kayak.com.br/flights/VIX-SCL/2027-03-09/2027-03-13/2adults?sort=bestflight_a","limite":4600,
    "detalhe":"LATAM, uma parada em Guarulhos. Ida 5h15, chega 13h10. Volta 14h10, chega 21h50. Mala despachada é à parte.",
    "nota":"Em outubro, março aparecia com média de R$ 3.624 para dois.",
-   "fontes":[{"nome":"LATAM pelo Kayak","valor":5209,"conferido":"2026-12-27"},{"nome":"Decolar, datas próximas","valor":5538,"conferido":"2026-12-27"}],
-   "hist":[{"d":"2026-12-26","f":"LATAM pelo Kayak","v":5232},{"d":"2026-12-27","f":"LATAM pelo Kayak","v":5209},{"d":"2026-12-27","f":"Decolar, datas próximas","v":5538}]},
+   "fontes":[{"nome":"LATAM pelo Kayak","valor":5209,"conferido":"2026-12-27"},{"nome":"Decolar, datas próximas","valor":5538,"conferido":"2026-12-29"}],
+   "hist":[{"d":"2026-12-26","f":"LATAM pelo Kayak","v":5232},{"d":"2026-12-27","f":"LATAM pelo Kayak","v":5209},{"d":"2026-12-27","f":"Decolar, datas próximas","v":5538},{"d":"2026-12-29","f":"Decolar, datas próximas","v":5538}]},
   "itens":[
    {"id":"loft","grupo":"Hospedagem","nome":"LOFT Hotel, 4 noites com café","valor":1089,"fonte":"Booking","conferido":"2026-12-27"},
    {"id":"funi","grupo":"Passeios","nome":"Funicular do San Cristóbal, para dois","valor":60,"estimado":true},
