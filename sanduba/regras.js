@@ -66,8 +66,11 @@ experiencia:{dias:90,partes:[30,60],ok:'resumo',fonte:'Convenção ES000650/2025
  porque:{
   sem:{t:'Quem manda embora sem motivo grave paga o aviso (30 dias, mais 3 por ano), 13º e férias proporcionais e 40% do FGTS.',f:'CLT, arts. 477 e 487; Lei 12.506/2011; Lei 8.036/1990, art. 18',em:'30/12/2026',ok:'resumo'},
   acordo:{t:'Os dois precisam querer. Metade do aviso e metade da multa do FGTS. O trabalhador saca até 80% do FGTS e fica sem seguro-desemprego.',f:'CLT, art. 484-A',em:'30/12/2026',ok:true},
-  justa:{t:'Só com falta grave da lista da lei, e quem acusa precisa provar. Paga o salário dos dias e as férias vencidas.',f:'CLT, arts. 146, 482 e 818',em:'30/12/2026',ok:'resumo'},
+  justa:{t:'Precisa de falta grave que está na lei, e de prova. Advertência e suspensão ajudam a provar falta repetida, mas não garantem: a Justiça pode discordar. Paga os dias trabalhados e as férias vencidas.',f:'CLT, arts. 146, 482 e 818',em:'30/12/2026',ok:'resumo',quem:'RH ou advogado'},
   antes:{t:'Encerrar antes do prazo da experiência custa metade do que a pessoa ainda ia receber. Muda se o contrato tiver cláusula de saída antecipada.',f:'CLT, arts. 479 e 481',em:'30/12/2026',ok:true},
   fim:{t:'No fim do prazo combinado não há aviso nem multa. Se passar do prazo sem ninguém falar nada, o contrato fica sem prazo.',f:'CLT, arts. 445 e 451; Convenção ES000650/2025, cláusula 26ª',em:'30/12/2026',ok:'resumo'},
+nasFerias:{t:'Nas férias o contrato continua e a pessoa precisa descansar. A orientação é não dar aviso de saída nem encerrar: espere a volta.',f:'Orientação da IN SRT 15/2010, art. 19, revogada em 2021 (Portaria MTP 671, art. 400). Sem texto de lei em vigor lido',em:'30/12/2026',ok:false,quem:'RH ou advogado'},
+  afastado:{t:'Com atestado ou acidente, a pessoa está em tratamento: espere a volta. Depois de acidente de trabalho com benefício do INSS, o emprego fica garantido por pelo menos 12 meses.',f:'Lei 8.213/1991, arts. 60 e 118; CLT, art. 476',em:'30/12/2026',ok:'resumo',quem:'RH ou advogado'},
+  palavras:{t:'FGTS é uma poupança do trabalhador: a loja deposita 8% do que paga, também sobre o aviso e o 13º. Guia é o boleto do mês em que a loja paga esse depósito.',f:'Lei 8.036/1990, art. 15',em:'30/12/2026',ok:'resumo',quem:'contador'},
   disciplina:{t:'A punição precisa caber na falta, vir logo, e a mesma falta não se pune duas vezes. Suspensão acima de 30 dias vale como demissão sem motivo.',f:'CLT, arts. 474 e 482',em:'30/12/2026',ok:'resumo'}},
  cardapio:{max:.4,ok:true,fonte:'Custo do item até 40% do preço (Saipos)'}};

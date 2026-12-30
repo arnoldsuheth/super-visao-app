@@ -21,3 +21,15 @@ Jogo de lanchonete em 3D (HTML, sem instalar).
 - 3D: three.js (licença MIT). Letra: Baloo 2 (licença OFL, Google Fonts).
 
 Os `.glb` de cenário são gerados por `teste-v4/empacota.mjs`.
+
+Bloco D (contrato e saída): `python3 teste-v4/juntar.py D` monta esta pasta (`v4d1`) com `contrato.py`, `contrato.js` e `contrato.css` por cima do calendário.
+
+Bloco D2 (situações e processo): `python3 teste-v4/juntar.py D2` monta esta pasta (`v4d2`). Ordem: contrato, e1, f1, decisoes, motor. Textos em `situacoes.js`; os seis cartões delicados ficam desligados pela chave `PROFISSIONAL_LEU`, no começo de `partes/motor.js`. Testes: `situ.js` e `mostrarF.js`.
+
+Bloco E (celular): `python3 teste-v4/juntar.py E1` monta esta pasta (`v4e1`), com `celular.py`, `.js` e `.css` por cima do D2. Testes: `celular-teste.js` e `mostrarH.js`.
+
+Bloco E2 (faixa e conversas): `python3 teste-v4/juntar.py E2` monta esta pasta (`v4e2`), com `mensagens.py`, `.js` e `.css` por cima do celular, já com os consertos do E1. Números no ar: a v4f usa `?v=9`, o D2 `?v=10` e o celular `?v=11`. Testes: `mensagens-teste.js`, `celular-teste.js`, `mostrarI.js` e `mostrarK.js`; `robo.js` e `longo.js` com `FX=1 SIT=1` respondem a faixa e os cartões.
+
+Bloco E3 (resumo da manhã, Foco, Agenda e Ajustes): `python3 teste-v4/juntar.py E3` monta esta pasta (`v4e3`). Ordem: `e2b.py` (consertos do verificador no E2), `resumo.py`, `.js` e `.css`, e `e2c.py` (consertos do revisor-visual no E2). O resumo toma o lugar dos avisos "dia" e "conta"; `S.foc` = 1 deixa aparecer só o que é grave ou vence hoje. Testes: `resumo-teste.js` e `mostrarL.js`. `manha.js` mede quantos clientes chegam a cada meia hora; `robo.js` aceita os modos `equipe-poupa` (guarda tudo para a Nova loja) e `equipe-meio` (gasta metade do lucro).
+
+Bloco E4: `python3 teste-v4/juntar.py E4` monta esta pasta (`v4e4`): E3 + `e3b.py` (7 consertos do verificador), `iphone2.py` e `.css` (tela inteira no iPhone, na Tela de Início), `h2.py` e `.css` (tocar num campo não fecha a janela; comprar direto na Lista) e `loja2.py` e `.css` (missão, quadrado e janela da Nova loja com o valor inteiro, sem mudar o preço). `manha.py` (movimento da manhã com 2 ou mais funcionários) ficou de fora: baixou o lucro da loja grande; `juntar.py E4m` monta com ele. Testes: `loja2-teste.js`, `iphone-teste.js` e `h2-teste.js`.
