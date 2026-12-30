@@ -35,3 +35,9 @@ Bloco E3 (resumo da manhã, Foco, Agenda e Ajustes): `python3 teste-v4/juntar.py
 Bloco E4: `python3 teste-v4/juntar.py E4` monta esta pasta (`v4e4`): E3 + `e3b.py` (7 consertos do verificador), `iphone2.py` e `.css` (tela inteira no iPhone, na Tela de Início), `h2.py` e `.css` (tocar num campo não fecha a janela; comprar direto na Lista) e `loja2.py` e `.css` (missão, quadrado e janela da Nova loja com o valor inteiro, sem mudar o preço). `manha.py` (movimento da manhã com 2 ou mais funcionários) ficou de fora: baixou o lucro da loja grande; `juntar.py E4m` monta com ele. Testes: `loja2-teste.js`, `iphone-teste.js` e `h2-teste.js`.
 
 v4g (`?v=12`): `python3 teste-v4/juntar.py G` monta com a marca nova em `v4g`; `juntar.py Gs` monta sem ela em `v4g-semlogo`. Ordem, por cima do E4: `cargos.py` (roupas, plaquinhas e memória), `gerente.py`, `placas.py`, `logo.py` (com `marca.js` e `tela.js`) e `logo2.py`. Esta pasta: E4 + cargos + gerente + placas + `logo.py` e `logo2.py` (marca nova). Testes: `placas-teste.js`, `logo-teste.js` e `gerente/prova.js`. Por último, `peso.py` e `peso.js` (cada pessoa vira um desenho só); para tirar, `SEM_PESO=1 python3 teste-v4/juntar.py G`.
+
+v5b, parte A (`?v=13`): `python3 teste-v4/juntar.py H` monta esta pasta: v4g + `peq.py` (a ficha diz quem cobre, uniforme acompanha o símbolo da loja, plaquinha some embaixo do botão do celular, "Almoço" em tela de 320, a janela de ingredientes chama "Comprar"). Teste: `peq-teste.js`.
+
+v5b2, parte B (`?v=14`): `python3 teste-v4/juntar.py H2` monta esta pasta: v5b + quadro de pedidos (congelada-v13c) + `lista.py` (equipe em lista por dentro, sem mudança na tela; jogo salvo na chave `sanduba-v5`, a `sanduba-v4` só é lida). Testes: `lista-teste.js` (conversão), `lista-jogo.js` (jogo idêntico, com códigos trocados), `troca14.js` (troca de versão). `ponte.js` traduz os testes antigos.
+
+v5b3 (espera das 13h): v5b2 + `espera.py`. Teste: `espera-teste.js`.
