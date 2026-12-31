@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Gravar a carta aberta</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Mesmo verde e amarelo do vídeo. Uma frase por tela, botão de gravar grande embaixo. */
+:root{--bg:#10231f;--ink:#eef3ee;--mut:#a9c2b8;--am:#ffb547;--pn:#1a352f;--ln:#2f5048;--red:#ff5a4d}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Barlow,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip}
+button,.arq{font:700 17px Barlow,system-ui,sans-serif;min-height:50px;border-radius:12px;border:1.5px solid var(--ln);background:var(--pn);color:var(--ink);padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:disabled{opacity:.4}button:focus-visible,.arq:focus-within{outline:3px solid #fff;outline-offset:2px}
+.pri{background:var(--am);border-color:var(--am);color:var(--bg)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:wght@700&display=swap">
+</head><body>
+<style>
+header{padding:14px 18px 0;max-width:760px;width:100%;margin:0 auto}
+header div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h1{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}#cont{color:var(--mut);white-space:nowrap}
+#bar{display:flex;gap:4px;margin-top:6px}
+#bar button{flex:1;min-height:44px;padding:0;border:0;background:none}#bar i{display:block;width:100%;height:8px;border-radius:4px;background:var(--ln)}
+#bar .ok i{background:var(--am)}#bar .at i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+main{flex:1;max-width:760px;width:100%;margin:0 auto;padding:14px 18px 20px}
+#tom{display:inline-block;background:var(--pn);color:var(--am);font-weight:700;border-radius:8px;padding:4px 12px}
+#fala{font-size:clamp(27px,7.2vw,40px);line-height:1.42;margin:14px 0 12px}
+#fala.lg{font-size:clamp(23px,6vw,36px);line-height:1.34;margin:10px 0 8px}
+#fala b{color:var(--am)}#fala s{text-decoration:none;color:var(--am);font-weight:700;padding:0 .12em}
+#dica{color:var(--mut);margin:0}
+</style>
+<header><div><h1>Gravar a carta aberta</h1><span id="cont"></span></div><div id="bar"></div></header>
+<main><span id="tom"></span><p id="fala"></p><p id="dica"></p></main>
+<style>
+footer{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--ln);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+footer>div{max-width:760px;padding:0 18px;margin:0 auto}
+#st{min-height:26px;text-align:center;color:var(--mut);margin:0 0 8px}#st.er{color:#ffc9c4}
+#niv{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin-bottom:12px}#niv i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--am)}
+#rec{width:100%;min-height:66px;font-size:21px;background:var(--red);border-color:var(--red);color:#22100e}
+#rec.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lin{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+#env{width:100%;margin-top:8px;min-height:58px;font-size:19px}
+.arq{width:100%;margin-top:8px;font-size:15px;min-height:44px;position:relative;background:none;color:var(--mut)}.arq input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+</style>
+<footer><div>
+<p id="st" role="status">Abrindo suas gravações...</p>
+<div id="niv"><i></i></div>
+<button id="rec">Gravar</button>
+<div class="lin"><button id="ant">Voltar</button><button id="ouv" disabled>Ouvir</button><button id="prox" class="pri">Próxima</button></div>
+<button id="env" class="pri" hidden>Juntar tudo</button>
+<label class="arq">Enviar áudio do Gravador<input id="arq" type="file" accept="audio/*,video/*,.m4a"></label>
+</div></footer>
+<script>
+{
+// / = pausa curta, // = pausa longa, *texto* = ênfase
+const L=[
+['Alegre, sorrindo','*Carta aberta* para: // Adriana, / Aldicineia, / Ana\u00a0Paula, / Julian, / Katiúscia, / Manoela, / Michele, / Regiane, / Renata, / Rogério, / Viviane / e\u00a0Wayna.','Um nome de cada vez, como quem olha para cada pessoa.'],
+['Calmo, de amigo','O ano está chegando ao fim e, / antes de qualquer planejamento, meta ou balanço, / tem algo que eu preciso dizer para vocês. // *De verdade.*','"De verdade" mais baixo e devagar.'],
+['Orgulho, com peso','Eu tenho *ORGULHO* / da gente.','É a frase mais importante. Sem pressa nenhuma.'],
+['Firme','Da forma como *crescemos*. // Da forma como *seguramos juntos* / o que precisava ser segurado.','Peso em "seguramos juntos".'],
+['Sincero, mais baixo','Não foi um ano leve. // Teve ajuste, / teve conversa que ninguém queria ter, / teve dia que parecia *maior do que a nossa energia*.','Como quem lembra do que passou.'],
+['Subindo a energia','Mas teve uma coisa que *nunca* faltou: // *vontade de fazer dar certo.*','Comece baixo e cresça até o fim.'],
+['Orgulhoso, sorrindo','Eu vi vocês *evoluírem*. // Vi vocês entenderem melhor / o impacto do trabalho que fazem.','Pense em alguém da equipe que melhorou muito este ano.'],
+['De coração aberto','Cresci como líder, / como pessoa, / como alguém que aprendeu / que conduzir um time não é sobre perfeição, // é sobre *caminhar lado a lado.*','Aqui é você falando de você. Bem natural.'],
+['Com força','Se eu pudesse resumir 2026 em uma frase, / seria: // *nós evoluímos juntos.*','Faça a pausa antes da frase final. Ela segura a atenção.'],
+['Esperança','Vamos encerrar esse ano / honrando o caminho que fizemos. // Agradecendo o que construímos. // E preparando espaço / para o que ainda *vamos construir.*','Termine para cima, olhando para o ano que vem.'],
+['Caloroso','Com carinho, / *Arnold Suheth.*','Sorrindo, mais baixo.'],
+['Festa, bem alegre','*Feliz Ano Novo!* // Que 2027 seja de saúde, / união / e muitas conquistas / para a nossa equipe.','Solte a alegria no "Feliz Ano Novo". Espere 1 segundo antes de parar.']
+];
+const $=i=>document.getElementById(i),N=L.length,salvas={},blobs={};
+let k=0,db=null,pronto=null,gravando=false,ocup=true,mr=null,timer=0,raf=0,au=new Audio(),url='';
+try{k=Math.min(N-1,Math.max(0,+localStorage.getItem('carta-k')||0))}catch(e){}
+const st=(t,er)=>{$('st').textContent=t;$('st').classList.toggle('er',!!er)};
+const seg=s=>s.toFixed(1).replace('.',',')+' s';
+$('bar').innerHTML=L.map((_,i)=>`<button aria-label="Frase ${i+1}"><i></i></button>`).join('');
+[...$('bar').children].forEach((b,i)=>b.onclick=()=>vai(i));
+const texto=t=>t.replace(/\*(.+?)\*/g,'<b>$1</b>').replace(/ (\/\/?) /g,'\u00a0<s>$1</s> ');
+function botoes(){
+ [...$('bar').children].forEach((b,i)=>{b.className=(salvas[i]?'ok ':'')+(i===k?'at':'');b.disabled=gravando||ocup});
+ $('ouv').disabled=gravando||ocup||!salvas[k]&&!blobs[k];$('ant').disabled=gravando||ocup||k===0;$('prox').disabled=gravando||ocup||k===N-1;
+ $('rec').disabled=ocup;$('arq').disabled=gravando||ocup;$('rec').classList.toggle('on',gravando);
+ const q=Object.keys(salvas).length;$('env').hidden=q<N;document.querySelector('.arq').hidden=q===N;$('env').disabled=gravando||ocup;$('env').textContent=pronto?'Mandar o áudio':'Juntar tudo';
+ $('rec').textContent=gravando?'Parar e salvar':salvas[k]||blobs[k]?'Gravar de novo':'Gravar';
+}
+function estado(){
+ const q=Object.keys(salvas).length;
+ if(q===N)st(pronto?'Áudio pronto. Toque em Mandar o áudio.':'Tudo gravado! Toque em Juntar tudo.');
+ else st(salvas[k]?`Frase salva (${seg(salvas[k].dur||0)}). ${q} de ${N} prontas.`:`${q} de ${N} prontas.`);
+}
+function mostra(){$('cont').textContent=`Frase ${k+1} de ${N}`;$('tom').textContent=L[k][0];$('fala').innerHTML=texto(L[k][1]);$('fala').classList.toggle('lg',L[k][1].length>140);$('dica').textContent=L[k][2];botoes();estado()}
+function vai(i){if(gravando||ocup)return;au.pause();k=i;try{localStorage.setItem('carta-k',k)}catch(e){}mostra();scrollTo(0,0)}
+const abre=()=>new Promise((r,x)=>{const q=indexedDB.open('carta-aberta',1);q.onupgradeneeded=()=>q.result.createObjectStore('frases');q.onsuccess=()=>r(q.result);q.onerror=()=>x(q.error)});
+const tx=(m,f)=>new Promise((r,x)=>{const t=db.transaction('frases',m),q=f(t.objectStore('frases'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>x(t.error)});
+const guarda=async(d,i)=>{const f=()=>tx('readwrite',o=>o.put(d,i));try{if(!db)db=await abre();await f()}catch(e){db=await abre();await f()}}; // o Safari pode derrubar a conexão em segundo plano
+async function salvar(i,blob,dur){
+ ocup=true;pronto=null;botoes();st('Salvando...');
+ blobs[i]=blob;
+ try{
+  const d={frase:i+1,tipo:blob.type||'audio/mp4',dur,dados:await blob.arrayBuffer()};
+  await guarda(d,i);
+  salvas[i]={dur};ocup=false;botoes();estado();
+ }catch(e){salvas[i]={dur};ocup=false;botoes();st('Gravou, mas só até fechar a página. Não feche antes de enviar.',1)}
+}
+function semMic(nome){st(nome==='NotFoundError'?'Não achei microfone neste aparelho.':'O microfone não abriu aqui. Toque em Gravar de novo e permita o microfone. Se preferir, envie um áudio do Gravador no botão de baixo.',1)}
+async function comeca(){
+ au.pause();const i=k;ocup=true;botoes();st('Abrindo o microfone...');
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(e){ocup=false;botoes();semMic(e.name);return}
+ const tipo=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>self.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+ if(!tipo){s.getTracks().forEach(t=>t.stop());ocup=false;botoes();semMic();return}
+ const ped=[];let t0=0,ctx=null;mr=new MediaRecorder(s,{mimeType:tipo,audioBitsPerSecond:128000});
+ mr.ondataavailable=e=>e.data.size&&ped.push(e.data);
+ mr.onstart=()=>{t0=performance.now();ocup=false;gravando=true;botoes();const f=()=>st('Gravando... '+seg((performance.now()-t0)/1000));f();timer=setInterval(f,100);
+  try{ctx=new AudioContext();const a=ctx.createAnalyser();a.fftSize=512;ctx.createMediaStreamSource(s).connect(a);const d=new Uint8Array(512);
+   const v=()=>{a.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));$('niv').firstChild.style.transform=`scaleX(${Math.min(1,m/90)})`;raf=requestAnimationFrame(v)};v()}catch(e){}};
+ mr.onstop=()=>{clearInterval(timer);cancelAnimationFrame(raf);$('niv').firstChild.style.transform='scaleX(0)';if(ctx)ctx.close();s.getTracks().forEach(t=>t.stop());gravando=false;
+  const b=new Blob(ped,{type:tipo.split(';')[0]});if(!b.size){botoes();st('Não gravou nada. Tente de novo.',1);return}salvar(i,b,(performance.now()-t0)/1000)};
+ try{mr.start()}catch(e){s.getTracks().forEach(t=>t.stop());ocup=false;botoes();semMic()}
+}
+$('rec').onclick=()=>gravando?mr.stop():comeca();
+$('ant').onclick=()=>vai(k-1);$('prox').onclick=()=>vai(k+1);
+$('arq').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>12e6){st('Arquivo muito grande. Envie só o áudio desta frase.',1);return}salvar(k,f,0)};
+$('ouv').onclick=async()=>{
+ if(!au.paused){au.pause();estado();return}
+ const i=k;
+ try{
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blobs[i]);au.src=url;await au.play();st('Tocando...');
+ }catch(e){st('Toque em Ouvir mais uma vez.',1)}};
+// junta as frases num WAV mono, com 1,5 s de silêncio total entre elas
+async function junta(){
+ const A=self.AudioContext||self.webkitAudioContext,c=new A(),SR=44100,p=[];
+ try{for(let i=0;i<N;i++){st(`Juntando... ${i+1} de ${N}`);
+  let b;try{b=await c.decodeAudioData(await blobs[i].arrayBuffer())}catch(e){throw new Error('A frase '+(i+1)+' não abriu. Grave essa de novo.')}
+  const o=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*SR)),SR),s=o.createBufferSource();s.buffer=b;s.connect(o.destination);s.start();p.push((await o.startRendering()).getChannelData(0))}
+ }finally{c.close()}
+ const G=Math.round(1.5*SR),n=p.reduce((a,x)=>a+x.length+G,-G),v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ let o=44;p.forEach((x,j)=>{for(let i=0;i<x.length;i++,o+=2){let q=Math.round(Math.max(-1,Math.min(1,x[i]))*32767);v.setInt16(o,q||1,true)}if(j<N-1)o+=G*2});
+ return new File([v.buffer],'narracao-carta-aberta.wav',{type:'audio/wav'});
+}
+$('env').onclick=async()=>{
+ au.pause();
+ if(!pronto){const falta=[...Array(N).keys()].filter(i=>!blobs[i]);if(falta.length){st('Falta gravar a frase '+(falta[0]+1)+'.',1);return}
+  ocup=true;botoes();try{pronto=await junta();ocup=false;botoes();estado()}catch(e){ocup=false;botoes();st(e.message||'Não consegui juntar. Tente de novo.',1)}return}
+ try{if(navigator.canShare&&navigator.canShare({files:[pronto]})){await navigator.share({files:[pronto]});st('Pronto! Se salvou em Arquivos, anexe o áudio no chat do Claude.');return}}
+ catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a'),u=URL.createObjectURL(pronto);a.href=u;a.download=pronto.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);st('Áudio baixado. Anexe no chat do Claude.');
+};
+au.onended=estado;
+mostra();
+(async()=>{
+ try{db=await abre();const v=await tx('readonly',o=>o.getAll());v.forEach(d=>{const i=d.frase-1;if(i>=0&&i<N){salvas[i]={dur:d.dur};blobs[i]=new Blob([d.dados],{type:d.tipo})}})}catch(e){}
+ ocup=false;botoes();estado();
+})();
+}
+</script></body></html>
