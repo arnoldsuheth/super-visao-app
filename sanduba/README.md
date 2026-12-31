@@ -41,3 +41,7 @@ v5b, parte A (`?v=13`): `python3 teste-v4/juntar.py H` monta esta pasta: v4g + `
 v5b2, parte B (`?v=14`): `python3 teste-v4/juntar.py H2` monta esta pasta: v5b + quadro de pedidos (congelada-v13c) + `lista.py` (equipe em lista por dentro, sem mudança na tela; jogo salvo na chave `sanduba-v5`, a `sanduba-v4` só é lida). Testes: `lista-teste.js` (conversão), `lista-jogo.js` (jogo idêntico, com códigos trocados), `troca14.js` (troca de versão). `ponte.js` traduz os testes antigos.
 
 v5b3 (espera das 13h): v5b2 + `espera.py`. Teste: `espera-teste.js`.
+
+v5b4 (pequenos): congelada-v14c + `peq2.py` (confirma "Rosa almoça às 12h", resumo da manhã em 320, atendente só anota antes com gerente ou outro atendente).
+
+v5b5 (`?v=15`): v5b4 + `peq3.py`. Teste: `peq3-teste.js`.
