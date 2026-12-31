@@ -4,6 +4,13 @@
    O jogo ensina o básico. Não substitui RH, contador, sindicato nem a convenção coletiva.
    ==================================================================== */
 window.REGRAS={
+ /* barraca: escolha do jogo, é aqui que se equilibra. Receita e preço de venda são os da loja (LANCHES e INGR). horas = movimento por hora; dois = chance de pedir 2 lanches (sem e com mesinhas) */
+ barraca:{din:300,nota:4.2,abre:10,fecha:18,noite:22,pacote:10,max:80,tempo:[3.4,4.4],maos:3,alcance:.68,paciencia:55,intervalo:15,burger:.5,dois:[.15,.3],
+  horas:{10:.7,11:1.1,12:1.6,13:1.3,14:.7,15:.7,16:.95,17:1.25,18:1.35,19:1.6,20:1.4,21:.9},
+  fiado:{parte:.3},truck:6000,
+  compras:{bur:{n:'Burger',c:'Burger',p:180,x:'Lanche novo, vende por R$ 24',ok:'Burger no cardápio!'},mes:{n:'Mesinhas',c:'Mesinhas',p:350,x:'Cabe mais gente e cada um pede mais',ok:'Agora dá para sentar!'},ch2:{n:'Segunda chapa',c:'2ª chapa',p:600,x:'Faz 2 lanches ao mesmo tempo',ok:'Duas chapas!'},luz:{n:'Luz',c:'Luz',p:250,x:'Fica aberta até 22h',ok:'Agora vende à noite!'}},
+  ok:false,fonte:'Escolha do jogo (30/12/2026): preços provisórios, sem fonte'},
+
  conferido:'30/12/2026',
  /* 1 dia de jogo = 1 dia. Começa numa segunda, dia 22: o primeiro salário, dos dias trabalhados, chega em cerca de 1 hora. Para o dia durar mais ou menos, mude segundosDoDia: hora, almoço, rush e contas acompanham */
  tempo:{segundosDoDia:600,inicio:'2027-02-22',clientes:1,feriados:['1-1','4-21','5-1','9-7','10-12','11-2','11-15','11-20','12-25'],ok:true,fonte:'Escolha do Arnold (30/12/2026). Feriados nacionais fixos'},
