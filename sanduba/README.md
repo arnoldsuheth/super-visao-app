@@ -49,3 +49,5 @@ v5b5 (`?v=15`): v5b4 + `peq3.py`. Teste: `peq3-teste.js`.
 v5d (`?v=16`, chave `sanduba-v6`): v5b5 + `carreira.py` + `turnos.py` (turnos, reserva, promoção, salários sobre vendas, trava de toque duplo). Testes: `turnos-teste.js`, `abas-teste.js`, `dedo-teste.js`, `mostrarC5.js`; com o salão de 12: `cx2lista.py` e `cx2lista-teste.js`.
 
 v5e (`?v=16`, chave `sanduba-v6`): congelada-v5d + `ajuste5e.py`. Avisos ao promover (nível que cai, posto que fica vazio), confirmação no alto da janela, 25% sempre com a mesma palavra, segundo toque em Reserva, almoço com mais de um atendente, aumento depois da promoção, salário do posto só para o mesmo cargo, rescisão dia por dia. Saiu a regra do prato de 12 s. Testes: `ajuste5e-teste.js` e `dinheiro5e-teste.js`.
+
+v18 (`?v=18`, chave `sanduba-v7`, só lê a `sanduba-v6`): food truck, MEI, curso e autorização da rua, metas, passagem para a loja de 6 mesas (v7h) e os acertos leves de v17b/ajuste.py. Montagem: loja sem barraca (congelada-v5e + v6f + ajuste) e `v7h/monta18.sh`. `REGRAS.barraca.liga` desliga metas, curso e compras pequenas. Testes: `volta18.js`, `saida2.js`, `toque.js`, `das.js`.

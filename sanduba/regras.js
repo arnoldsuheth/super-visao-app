@@ -5,11 +5,28 @@
    ==================================================================== */
 window.REGRAS={
  /* barraca: escolha do jogo, é aqui que se equilibra. Receita e preço de venda são os da loja (LANCHES e INGR). horas = movimento por hora; dois = chance de pedir 2 lanches (sem e com mesinhas) */
- barraca:{din:300,nota:4.2,abre:10,fecha:18,noite:22,pacote:10,max:80,tempo:[3.4,4.4],maos:3,alcance:.68,paciencia:55,intervalo:15,burger:.5,dois:[.15,.3],
+ /* liga: 1 = aparece no jogo, 0 = some sem quebrar nada. O dono ainda não aprovou estes três */
+ barraca:{liga:{metas:1,curso:1,pequenas:1},din:300,nota:4.2,abre:10,fecha:18,noite:22,pacote:10,max:80,maxG:160,quente:.8,tempo:[3.4,4.4],maos:3,alcance:.68,paciencia:55,intervalo:15,burger:.5,dois:[.15,.3],
   horas:{10:.7,11:1.1,12:1.6,13:1.3,14:.7,15:.7,16:.95,17:1.25,18:1.35,19:1.6,20:1.4,21:.9},
-  fiado:{parte:.3},truck:6000,
-  compras:{bur:{n:'Burger',c:'Burger',p:180,x:'Lanche novo, vende por R$ 24',ok:'Burger no cardápio!'},mes:{n:'Mesinhas',c:'Mesinhas',p:350,x:'Cabe mais gente e cada um pede mais',ok:'Agora dá para sentar!'},ch2:{n:'Segunda chapa',c:'2ª chapa',p:600,x:'Faz 2 lanches ao mesmo tempo',ok:'Duas chapas!'},luz:{n:'Luz',c:'Luz',p:250,x:'Fica aberta até 22h',ok:'Agora vende à noite!'}},
+  fiado:{parte:.3},truck:6000,notaT:4.5,loja:14000,giro:1200,revenda:4200,fama:.05,
+  /* gerador: tanque cheio dura pouco mais de um dia. preco = um tanque. sem gasolina não tem refri gelado nem luz */
+  gas:{preco:110,horas:14,semLuz:.35},refri:{chance:.62,segundo:.6},
+  /* papéis: convite = dia em que o jogo fala do MEI; prazo em dias de jogo */
+  papeis:{convite:4,curso:1,aut:{taxa:120,dias:2}},das:88.15,diaDas:20,tetoMei:110000,
+  compras:{bur:{n:'Burger',c:'Burger',p:180,x:'Lanche novo, vende por R$ 24',ok:'Burger no cardápio!'},mes:{n:'Mesinhas',c:'Mesinhas',p:350,x:'Cabe mais gente e cada um pede mais',ok:'Agora dá para sentar!'},ch2:{n:'Segunda chapa',c:'2ª chapa',p:600,x:'Faz 2 lanches ao mesmo tempo',ok:'Duas chapas!'},luz:{n:'Luz',c:'Luz',p:250,x:'Fica aberta até 22h',ok:'Agora vende à noite!'},
+   iso:{n:'Isopor grande',c:'Isopor',p:120,mt:2,x:'Guarda o dobro de ingredientes',ok:'Cabe o dobro no isopor!',so:1},qte:{n:'Chapa mais quente',c:'Chapa',p:320,mt:5,x:'O lanche fica pronto mais rápido',ok:'Chapa mais quente!',so:1},me3:{n:'Mais uma mesinha',c:'Mesinha',p:260,mt:4,x:'Mais um lugar para sentar',ok:'Mais uma mesinha!',so:1,de:'mes'}},
+  /* metas curtas, uma por dia: cumpriu, a próxima vem amanhã. cada uma traz mais movimento (fama), e as compras pequenas abrem com elas (mt). k: b burger, r refri, at atendidos, v vendas do dia; s atendidos seguidos; z dia sem ninguém ir embora; pt pontos diferentes */
+  metas:{b:[['b',15,'Venda 15 burgers no dia'],['s',25,'Atenda 25 seguidos sem ninguém ir embora'],['at',50,'Atenda 50 clientes no dia'],['v',1500,'Venda R$ 1.500 no dia'],['z',1,'Feche um dia sem ninguém ir embora'],['b',40,'Venda 40 burgers no dia']],t:[['r',20,'Venda 20 refris no dia'],['pt',3,'Trabalhe em 3 pontos diferentes'],['at',80,'Atenda 80 clientes no dia'],['v',2500,'Venda R$ 2.500 no dia'],['z',1,'Feche um dia sem ninguém ir embora'],['s',100,'Atenda 100 seguidos sem ninguém ir embora']]},
+  /* ponto do dia: m = manhã e almoço (até 15h), t = tarde (até 18h), no = noite, fs = fim de semana, dias = só nesses (0 domingo) */
+  pontos:{pra:{c:'Praça',n:'Praça do bairro',x:'Movimento igual o dia todo. Melhor no fim de semana',taxa:0,m:1.05,t:1.05,no:1.05,fs:1.2},esc:{c:'Escritórios',n:'Perto dos escritórios',x:'Almoço cheio e noite fraca. Fim de semana parado',taxa:30,m:1.75,t:1.05,no:.7,fs:.4},fac:{c:'Faculdade',n:'Perto da faculdade',x:'Noite cheia e manhã fraca. Fim de semana parado',taxa:30,m:.75,t:1.2,no:1.7,fs:.45},eve:{c:'Evento',n:'Evento na cidade',x:'Só sexta, sábado e domingo. Enche o dia inteiro',taxa:180,m:1.35,t:1.6,no:1.7,fs:1,dias:[0,5,6]}},
   ok:false,fonte:'Escolha do jogo (30/12/2026): preços provisórios, sem fonte'},
+ porque7:{
+  mei:{t:'MEI é a empresa de quem trabalha por conta própria. Abrir é de graça, pela internet. Em 2027 pode vender até R$ 110.000 no ano; quem abre no meio do ano tem um limite menor, contado pelos meses.',f:'LC 238/2026, art. 2º; LC 123/2006, arts. 4º e 18-A',em:'30/12/2026',ok:'resumo',quem:'contador'},
+  das:{t:'O MEI paga uma guia por mês, o DAS, mesmo se não vender nada. Vence no dia 20 do mês seguinte. Para quem vende comida na rua, em 2027, são R$ 88,15: 5% do salário mínimo para o INSS e R$ 1 de ICMS.',f:'Receita Federal, manual do PGMEI; Agência Sebrae, 24/12/2026; tabela de ocupações do MEI',em:'30/12/2026',ok:'resumo',quem:'contador'},
+  aut:{t:'O MEI não precisa de alvará de funcionamento para abrir, mas usar a rua depende da prefeitura. Cada cidade tem a sua regra, a sua taxa e o seu prazo. A taxa e o prazo daqui são do jogo.',f:'Resolução CGSIM 59/2020; taxa e prazo sem fonte',em:'30/12/2026',ok:false,quem:'a prefeitura da sua cidade'},
+  curso:{t:'Quem mexe com comida precisa aprender a guardar, lavar e cozinhar do jeito certo. Em São Paulo, por exemplo, a prefeitura pede o certificado e oferece o curso de graça.',f:'Prefeitura de São Paulo, documentos para comida de rua',em:'30/12/2026',ok:'resumo',quem:'a prefeitura da sua cidade'},
+  me:{t:'A loja com equipe passa do MEI: o MEI tem limite de vendas no ano e, em 2027, no máximo 2 empregados. A empresa vira ME e paga imposto sobre o que vende.',f:'LC 238/2026, arts. 2º e 10; LC 123/2006, art. 18-A',em:'30/12/2026',ok:'resumo',quem:'contador'},
+  gas:{t:'O preço da gasolina e o consumo do gerador mudam muito. Aqui um tanque custa R$ 110 e dura 14 horas.',f:'Escolha do jogo, sem fonte',em:'30/12/2026',ok:false,quem:'o posto e o manual do gerador'}},
 
  conferido:'30/12/2026',
  /* 1 dia de jogo = 1 dia. Começa numa segunda, dia 22: o primeiro salário, dos dias trabalhados, chega em cerca de 1 hora. Para o dia durar mais ou menos, mude segundosDoDia: hora, almoço, rush e contas acompanham */
