@@ -45,3 +45,7 @@ v5b3 (espera das 13h): v5b2 + `espera.py`. Teste: `espera-teste.js`.
 v5b4 (pequenos): congelada-v14c + `peq2.py` (confirma "Rosa almoça às 12h", resumo da manhã em 320, atendente só anota antes com gerente ou outro atendente).
 
 v5b5 (`?v=15`): v5b4 + `peq3.py`. Teste: `peq3-teste.js`.
+
+v5d (`?v=16`, chave `sanduba-v6`): v5b5 + `carreira.py` + `turnos.py` (turnos, reserva, promoção, salários sobre vendas, trava de toque duplo). Testes: `turnos-teste.js`, `abas-teste.js`, `dedo-teste.js`, `mostrarC5.js`; com o salão de 12: `cx2lista.py` e `cx2lista-teste.js`.
+
+v5e (`?v=16`, chave `sanduba-v6`): congelada-v5d + `ajuste5e.py`. Avisos ao promover (nível que cai, posto que fica vazio), confirmação no alto da janela, 25% sempre com a mesma palavra, segundo toque em Reserva, almoço com mais de um atendente, aumento depois da promoção, salário do posto só para o mesmo cargo, rescisão dia por dia. Saiu a regra do prato de 12 s. Testes: `ajuste5e-teste.js` e `dinheiro5e-teste.js`.

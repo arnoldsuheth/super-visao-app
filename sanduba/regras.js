@@ -20,6 +20,14 @@ window.REGRAS={
   minimo:{v:1743,desde:'01/01/2027',ok:'resumo',fonte:'Decreto 13.219/2026'},
   jornada:{h:42,folgas:2,domingo:3,domingoMulher:2,ate:'15/12/2027',ok:true,fonte:'Emenda Constitucional 141/2026; MTE'},
 experiencia:{dias:90,partes:[30,60],ok:'resumo',fonte:'Convenção ES000650/2025, cláusula 26ª; CLT, art. 445'},
+  /* PROFISSIONAL PRECISA CONFIRMAR (docs/rh.md). Meio período: 5 h por dia x 5 dias = 25 h por semana. Jornada cheia: 42 h. Conta: 25 / 42 = 0,595. Salário de R$ 1.743 vira R$ 1.037,50, nunca só a metade */
+  parcial:{h:25,limite:30,intervalo:15,conta:'25 h / 42 h = 59,5%',confirmar:'RH ou advogado',ok:'resumo',fonte:'CLT, art. 58-A, caput e § 1º; piso e mínimo proporcionais: TST, OJ 358 da SDI-1. A convenção ES000650/2025 não fala de meio período'},
+  parcialTroca:{confirmar:'RH ou advogado',ok:'resumo',fonte:'CLT, art. 58-A, § 2º: quem já é dia todo só vira meio período por opção prevista em acordo ou convenção. A ES000650/2025 não tem cláusula sobre isso (a jornada está na 35ª e na 36ª): o jogo não deixa'},
+  parcialVales:{ok:false,fonte:'Vale-transporte e refeição por dia trabalhado, inteiros: as cláusulas 20ª e 21ª não pedem mínimo de horas. Conferir com RH'},
+  parcialInss:{ok:false,fonte:'Salário abaixo do mínimo: o mês pode não contar para a aposentadoria sem complementar (Emenda 103/2019). O jogo não cobra isso. Conferir com o contador'},
+  substituto:{ok:'resumo',fonte:'Convenção ES000650/2025, cláusula 9ª: quem cobre férias de 30 dias ganha como o substituído. No jogo, vale para a reserva'},
+  /* escolhas do jogo: aumento mínimo ao promover, dias errando mais (saiu do nível 3, do nível 4) e chance de erro por dia. Líder e chefe: salário sobre o do atendente */
+  promocao:{aumento:.1,dias:[20,10],erro:.35,ok:false,fonte:'Escolha do jogo, aprovada pelo Arnold em 30/12/2026'},
   fgts:{p:.08,ok:true,fonte:'Lei 8.036/1990'},
   decimo:{p:1/12,ok:true,fonte:'Lei 4.090/1962'},
   ferias:{p:1/12*4/3,ok:true,fonte:'Constituição, art. 7º, XVII (salário + 1/3)'},
@@ -41,7 +49,8 @@ experiencia:{dias:90,partes:[30,60],ok:'resumo',fonte:'Convenção ES000650/2025
   decimoDatas:{primeira:{ateMes:11,p:.5},segunda:{dia:20,mes:12},ok:'resumo',fonte:'Lei 4.749/1965, arts. 1º e 2º'},
   /* salário por mês, do nível 1 ao 5; o chapeiro ganha um pouco mais */
   niveis:{v:[1743,1920,2150,2480,2900],ok:false,fonte:'Estimativa a partir do mínimo'},
-  funcao:{caixa:1,chap1:1.12,chap2:1.12,atend:1,estq:1,moto1:1.3,moto2:1.3,ger:1.69},
+  funcao:{caixa:1,chap1:1.12,chap2:1.12,atend:1,estq:1,moto1:1.3,moto2:1.3,ger:1.69,lid:1.3,chef:1.4},
+  okLider:false,fonteLider:'Líder de turno e chefe de cozinha: estimativa entre o atendente ou chapeiro e o gerente. Conferir',
   /* motoboy: salário + 30% de periculosidade sobre o salário-base. Gerente: média de R$ 2.945 no ES */
   moto:{p:.3,ok:true,fonte:'CLT, art. 193, § 4º (Lei 12.997/2014); portaria do MTE em vigor desde 03/04/2026'},
   gerente:{v:2945,ok:true,fonte:'salario.com.br, gerente de restaurante no ES, dez/2026 (média, não é o piso)'},
